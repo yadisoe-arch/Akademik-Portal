@@ -63,7 +63,7 @@
             </div>
             <div class="min-w-0">
               <h1 id="login-campus-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Portal Akademik & LMS</h1>
-              <p class="text-xs text-slate-500">Presensi, Aktivitas Pembelajaran, CBT & Penilaian v2.5</p>
+              <p class="text-xs text-slate-500">Presensi, Aktivitas Pembelajaran, CBT & Penilaian</p>
             </div>
           </div>
           <button onclick="toggleLoginConfigBox()" title="Pengaturan Server & Kampus" class="p-2 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-xl border border-slate-200 transition shrink-0">
@@ -81,12 +81,20 @@
             <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">URL Web App Google Apps Script (/exec)</label>
             <div class="flex gap-2">
               <input id="input-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
-                class="flex-1 text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                class="flex-1 min-w-0 text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
               <button type="button" onclick="saveAndTestApiUrl()" class="px-3 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg transition shrink-0">
                 Simpan & Tes
               </button>
             </div>
-            <p id="api-connection-status" class="text-[11px] text-slate-500 mt-1">Status: Belum diuji</p>
+            <div class="flex items-start justify-between gap-2 mt-1.5">
+              <p id="api-connection-status" class="text-[11px] text-slate-500 leading-snug">Status: Belum diuji</p>
+              <button type="button" onclick="resetDefaultApiUrl()" class="text-[11px] font-bold text-sky-700 hover:underline shrink-0">
+                Reset Default
+              </button>
+            </div>
+          </div>
+          <div id="file-protocol-warning" class="hidden p-2.5 bg-amber-50 border border-amber-300 rounded-lg text-[11px] text-amber-900 leading-relaxed">
+            <b>Perhatian (Mode Lokal file://):</b> File dibuka langsung dari folder lokal (<code class="font-mono-code">file://</code>). Browser Chrome/Edge sering memblokir koneksi POST ke Google Apps Script (<code class="font-mono-code">Failed to fetch</code>) pada mode ini. Disarankan membuka lewat hosting HTTPS (mis. Cloudflare Pages) atau <code class="font-mono-code">http://localhost</code>.
           </div>
         </div>
 
@@ -277,14 +285,16 @@
       </div>
 
       <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="flex overflow-x-auto border-b border-slate-200 bg-slate-50/70">
-          <button id="dtab-ringkasan" onclick="switchDosenTab('ringkasan')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap tab-active transition">1. Ringkasan</button>
-          <button id="dtab-absensi" onclick="switchDosenTab('absensi')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">2. Matriks Absensi</button>
-          <button id="dtab-materi" onclick="switchDosenTab('materi')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">3. Alur Belajar & Materi</button>
-          <button id="dtab-kuis" onclick="switchDosenTab('kuis')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">4. Kuis & Bank Soal CBT</button>
-          <button id="dtab-tugas" onclick="switchDosenTab('tugas')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">5. Penilaian Tugas</button>
-          <button id="dtab-forum" onclick="switchDosenTab('forum')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">6. Forum & Pengumuman</button>
-          <button id="dtab-rekap" onclick="switchDosenTab('rekap')" class="px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">7. Rekap Nilai Akhir</button>
+        <div class="flex flex-wrap border-b border-slate-200 bg-slate-50/70">
+          <button id="dtab-ringkasan" onclick="switchDosenTab('ringkasan')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap tab-active transition">1. Ringkasan</button>
+          <button id="dtab-absensi" onclick="switchDosenTab('absensi')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">2. Matriks Absensi</button>
+          <button id="dtab-materi" onclick="switchDosenTab('materi')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">3. Alur Belajar &amp; Materi</button>
+          <button id="dtab-kuis" onclick="switchDosenTab('kuis')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">4. Kuis &amp; Bank Soal CBT</button>
+          <button id="dtab-progres" onclick="switchDosenTab('progres')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">5. Progres &amp; CBT</button>
+          <button id="dtab-tugas" onclick="switchDosenTab('tugas')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">6. Penilaian Tugas</button>
+          <button id="dtab-forum" onclick="switchDosenTab('forum')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">7. Forum &amp; Pengumuman</button>
+          <button id="dtab-rekap" onclick="switchDosenTab('rekap')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">8. Rekap Nilai Akhir</button>
+          <button id="dtab-bkd" onclick="switchDosenTab('bkd')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">9. Tridarma &amp; BKD</button>
         </div>
 
         <div id="dpanel-ringkasan" class="p-4 sm:p-6 space-y-6">
@@ -531,10 +541,33 @@
           </div>
         </div>
 
+        <div id="dpanel-progres" class="hidden p-4 sm:p-6 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Nilai CBT per Pertemuan &amp; Progres Alur Mahasiswa</h3>
+              <p class="text-xs text-slate-500">Pretest &amp; Posttest dirata-ratakan per pertemuan, lalu diakumulasikan dengan Kuis Harian antar pertemuan menjadi Akhir Kuis CBT.</p>
+            </div>
+            <select id="cbt-filter-pertemuan" onchange="renderProgresCbtDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+              <option value="ALL">Semua Pertemuan (Kumulatif)</option>
+              <option value="1">Pertemuan 1</option><option value="2">Pertemuan 2</option><option value="3">Pertemuan 3</option>
+              <option value="4">Pertemuan 4</option><option value="5">Pertemuan 5</option><option value="6">Pertemuan 6</option>
+              <option value="7">Pertemuan 7</option><option value="8">Pertemuan 8</option><option value="9">Pertemuan 9</option>
+              <option value="10">Pertemuan 10</option><option value="11">Pertemuan 11</option><option value="12">Pertemuan 12</option>
+              <option value="13">Pertemuan 13</option><option value="14">Pertemuan 14</option>
+            </select>
+          </div>
+          <div id="cbt-pertemuan-table-container" class="overflow-x-auto border border-slate-200 rounded-xl"></div>
+          <div class="space-y-2.5 pt-2 border-t border-slate-200">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">Progres Penyelesaian Alur Pembelajaran per Mahasiswa</h4>
+            <div id="progres-alur-mhs-container" class="overflow-x-auto border border-slate-200 rounded-xl"></div>
+          </div>
+        </div>
+
         <div id="dpanel-rekap" class="hidden p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="bobot-info-badge" class="text-xs text-slate-600 bg-slate-100 px-3 py-2 rounded-lg font-medium"></div>
             <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openBuatSlotKuisManual()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition">+ Slot Kuis Manual</button>
               <button onclick="openAturBobotModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
                 <i data-lucide="percent" class="w-3.5 h-3.5"></i><span>Atur Bobot RPS</span>
               </button>
@@ -552,13 +585,47 @@
                 <tr>
                   <th class="p-3">NIM</th><th class="p-3">Nama Mahasiswa</th><th class="p-3">Kelompok</th>
                   <th class="p-3 text-center">Absen</th><th class="p-3 text-center">Tugas Ind</th><th class="p-3 text-center">Tugas Kel</th>
-                  <th class="p-3 text-center">Kuis CBT</th><th class="p-3 text-center">UTS</th><th class="p-3 text-center">UAS</th>
+                  <th class="p-3 text-center">Akhir Kuis CBT</th><th class="p-3 text-center">UTS</th><th class="p-3 text-center">UAS</th>
                   <th class="p-3 text-center">Akhir</th><th class="p-3 text-center">Mutu</th><th class="p-3 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody id="tbody-rekap-nilai" class="divide-y divide-slate-200"></tbody>
             </table>
           </div>
+        </div>
+
+        <div id="dpanel-bkd" class="hidden p-4 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Tracking Jafung, BKD &amp; Integrasi Tridarma PT</h3>
+              <p class="text-xs text-slate-500">Pelacakan beban kerja Pengajaran, Penelitian, Pengabdian (PkM), dan Penunjang lintas periode (Harian, Mingguan, Bulanan, Trimester, Semester, Tahun Ajaran).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="bkd-granularity" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                <option value="Harian">Harian</option>
+                <option value="Mingguan">Mingguan</option>
+                <option value="Bulanan" selected>Bulanan</option>
+                <option value="Trimester">Trimester</option>
+                <option value="Semester">Semester</option>
+                <option value="Tahun Ajaran">Tahun Ajaran</option>
+              </select>
+              <select id="bkd-filter-pilar" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                <option value="ALL">Semua Pilar Tridarma</option>
+                <option value="Pengajaran">Pengajaran</option>
+                <option value="Penelitian">Penelitian</option>
+                <option value="Pengabdian">Pengabdian (PkM)</option>
+                <option value="Penunjang">Penunjang</option>
+              </select>
+            </div>
+          </div>
+          <form onsubmit="submitBkdTridarma(event)" class="p-4 bg-sky-50/70 border border-sky-200 rounded-2xl grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal</label><input id="bkd-in-tgl" type="date" required class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Pilar Tridarma</label><select id="bkd-in-pilar" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"><option value="Pengajaran">Pengajaran</option><option value="Penelitian">Penelitian</option><option value="Pengabdian">Pengabdian</option><option value="Penunjang">Penunjang</option></select></div>
+            <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-700 mb-1">Judul Kegiatan / Luaran</label><input id="bkd-in-judul" type="text" required placeholder="Contoh: Publikasi Sinta 2 / Mengajar" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Beban SKS</label><input id="bkd-in-sks" type="number" step="0.25" min="0.25" value="1" required class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" /></div>
+            <button type="submit" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">+ Simpan BKD</button>
+          </form>
+          <div id="bkd-summary-container" class="space-y-4"></div>
         </div>
       </div>
     </div>
@@ -1091,10 +1158,11 @@
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Buat Paket Kuis / Bank Soal CBT</h3><button onclick="closeModal('modal-buat-kuis')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <form onsubmit="submitBuatKuis(event)" class="space-y-3.5">
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Paket Kuis / Bank Soal</label><input id="kuis-judul" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
-        <div class="grid grid-cols-3 gap-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Status Awal</label><select id="kuis-status" onchange="onKuisStatusChange()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-bold"><option value="Draft">Draft (Bank Soal)</option><option value="Terbit">Terbit (Kelas Aktif)</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="kuis-kategori" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Kuis">Kuis Harian</option><option value="UTS">UTS</option><option value="UAS">UAS</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Durasi (Menit)</label><input id="kuis-durasi" type="number" min="5" max="180" value="25" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="kuis-kategori" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Pretest">Pretest</option><option value="Posttest">Posttest</option><option value="Kuis">Kuis Harian</option><option value="UTS">UTS</option><option value="UAS">UAS</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Pertemuan</label><select id="kuis-pertemuan" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option><option value="4">P4</option><option value="5">P5</option><option value="6">P6</option><option value="7">P7</option><option value="8">P8</option><option value="9">P9</option><option value="10">P10</option><option value="11">P11</option><option value="12">P12</option><option value="13">P13</option><option value="14">P14</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Durasi (Mnt)</label><input id="kuis-durasi" type="number" min="5" max="180" value="25" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         </div>
         <div id="kuis-jadwal-langsung-box" class="hidden grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Waktu Buka</label><input id="kuis-buka" type="datetime-local" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" /></div>
@@ -1301,14 +1369,18 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Input Nilai Ujian & Komponen Khusus</h3><button onclick="closeModal('modal-nilai-ujian')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <p id="ujian-mhs-info" class="text-xs font-bold text-slate-700"></p>
-      <form onsubmit="submitNilaiUjian(event)" class="space-y-3">
+      <form onsubmit="submitNilaiUjian(event)" class="space-y-3 max-h-[75vh] overflow-y-auto pr-1">
         <input type="hidden" id="ujian-nim" />
         <div class="grid grid-cols-2 gap-3">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Nilai UTS</label><input id="ujian-uts" type="number" min="0" max="100" step="0.01" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Nilai UAS</label><input id="ujian-uas" type="number" min="0" max="100" step="0.01" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <p class="text-[11px] font-extrabold uppercase text-purple-800">Input / Override Manual Pretest, Posttest &amp; Kuis Harian</p>
+          <div id="ujian-kuis-manual-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
         <div id="ujian-custom-komponen-list" class="space-y-2"></div>
-        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-nilai-ujian')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Simpan Nilai</button></div>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-nilai-ujian')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Simpan Semua Nilai</button></div>
       </form>
     </div>
   </div>
@@ -1362,16 +1434,39 @@
     const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbxmKTXAj4aNo21Svrk4X1SXYpF-eCQWiOzMWqGQ5BcrGIZwA3LGlj3Cir3UEgQblQFf/exec";
     const MAX_LOGO_CHARS = 42000;
 
+    function normalizeGasApiUrl(raw) {
+      return String(raw || "").trim().split(/[?#]/)[0];
+    }
+
+    function getGasUrlValidationError(rawUrl) {
+      const url = normalizeGasApiUrl(rawUrl);
+      if (!url) return "URL Web App belum diisi.";
+      if (!url.startsWith("https://script.google.com/")) {
+        return "URL tidak valid (harus diawali https://script.google.com/).";
+      }
+      if (/\/dev$/i.test(url)) {
+        return "URL berakhiran /dev hanya untuk uji editor. Gunakan URL Web App berakhiran /exec.";
+      }
+      const validPattern = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]{10,}\/exec$/;
+      if (!validPattern.test(url)) {
+        return "URL Web App belum lengkap! Salin URL lengkap dari Deploy > Manage deployments sampai berakhiran /exec.";
+      }
+      return "";
+    }
+
     const urlParams = new URLSearchParams(window.location.search);
-    const paramApi = urlParams.get("api");
+    const paramApi = normalizeGasApiUrl(urlParams.get("api"));
     const paramToken = urlParams.get("token");
 
-    if (paramApi && paramApi.startsWith("https://script.google.com/")) {
+    if (paramApi && !getGasUrlValidationError(paramApi)) {
       localStorage.setItem("gas_api_url", paramApi);
     }
 
+    const storedGasUrl = normalizeGasApiUrl(localStorage.getItem("gas_api_url") || "");
+    const initialGasUrl = storedGasUrl || DEFAULT_GAS_API_URL;
+
     let state = {
-      apiUrl: localStorage.getItem("gas_api_url") || DEFAULT_GAS_API_URL,
+      apiUrl: initialGasUrl,
       session: JSON.parse(sessionStorage.getItem("akademik_session") || "null"),
       initData: null,
       dosenData: null,
@@ -1389,24 +1484,100 @@
       lucide.createIcons();
       document.getElementById("input-api-url").value = state.apiUrl;
 
+      if (window.location.protocol === "file:") {
+        const fileWarn = document.getElementById("file-protocol-warning");
+        if (fileWarn) fileWarn.classList.remove("hidden");
+      }
+
       if (state.pendingQrToken) {
         document.getElementById("qr-url-detected-banner").classList.remove("hidden");
         document.getElementById("qr-url-token-preview").textContent = state.pendingQrToken;
       }
 
-      if (!state.apiUrl) {
+      const initUrlErr = getGasUrlValidationError(state.apiUrl);
+      if (initUrlErr) {
         document.getElementById("login-config-box").classList.remove("hidden");
+        setApiConnectionStatus(initUrlErr, false);
         return;
       }
 
-      await syncBrandingFromServer();
+      const syncOk = await syncBrandingFromServer();
+      if (!syncOk && window.location.protocol === "file:") {
+        document.getElementById("login-config-box").classList.remove("hidden");
+      }
       if (state.session) {
-        await restoreSession();
+        try {
+          await restoreSession();
+        } catch (err) {
+          sessionStorage.removeItem("akademik_session");
+          state.session = null;
+        }
       }
     });
 
+    function setApiConnectionStatus(message, isSuccess = null) {
+      const statusEl = document.getElementById("api-connection-status");
+      if (!statusEl) return;
+      statusEl.textContent = `Status: ${message}`;
+      if (isSuccess === true) {
+        statusEl.className = "text-[11px] text-emerald-600 font-bold leading-snug";
+      } else if (isSuccess === false) {
+        statusEl.className = "text-[11px] text-rose-600 font-bold leading-snug";
+      } else {
+        statusEl.className = "text-[11px] text-slate-500 leading-snug";
+      }
+    }
+
+    function probeGasServerWithJsonp(apiUrl, timeoutMs = 4500) {
+      return new Promise((resolve) => {
+        const cbName = "__gasPing_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const script = document.createElement("script");
+        let settled = false;
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(false);
+        }, timeoutMs);
+        window[cbName] = (res) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(Boolean(res && res.status === "success"));
+        };
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          cleanup();
+          resolve(false);
+        };
+        const sep = apiUrl.includes("?") ? "&" : "?";
+        script.src = `${apiUrl}${sep}action=ping&callback=${encodeURIComponent(cbName)}`;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function diagnoseFetchFailure(apiUrl) {
+      const urlErr = getGasUrlValidationError(apiUrl);
+      if (urlErr) return urlErr;
+      const jsonpOk = await probeGasServerWithJsonp(apiUrl);
+      if (jsonpOk && window.location.protocol === "file:") {
+        return "Server GAS aktif, namun browser memblokir POST dari file lokal (file://). Buka index.html lewat HTTPS (Cloudflare Pages) atau http://localhost.";
+      }
+      if (jsonpOk) {
+        return "Server GAS aktif, tetapi permintaan POST terblokir CORS/jaringan. Coba refresh atau cek ekstensi pemblokir browser.";
+      }
+      return "Gagal terhubung ke GAS. Cek: (1) URL /exec benar, (2) Manage deployments > Who has access: Anyone, (3) Izin akses sudah di-Authorize setelah Deploy New Version.";
+    }
+
     async function syncBrandingFromServer() {
-      if (!state.apiUrl) return;
+      if (!state.apiUrl || getGasUrlValidationError(state.apiUrl)) return false;
       try {
         const res = await fetch(state.apiUrl, {
           method: "POST",
@@ -1427,13 +1598,17 @@
           }
           applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
           populateLoginKampusSelector(initRes.kampus_list || []);
+          setApiConnectionStatus("Terhubung & Tersinkronisasi ✓", true);
+          return true;
         }
+        return false;
       } catch (e) {
         applyBrandingToUI(
           localStorage.getItem("lms_campus_name") || "Portal Akademik & LMS",
           localStorage.getItem("lms_campus_logo") || "",
           localStorage.getItem("lms_dosen_nama") || "Dosen Pengampu"
         );
+        return false;
       }
     }
 
@@ -1499,15 +1674,24 @@
     }
 
     async function callApi(action, data = {}, loadingMessage = "Memproses data...") {
-      const inputVal = document.getElementById("input-api-url").value.trim();
+      const inputVal = normalizeGasApiUrl(document.getElementById("input-api-url").value);
       if (inputVal && inputVal !== state.apiUrl) {
+        const inputErr = getGasUrlValidationError(inputVal);
+        if (inputErr) {
+          document.getElementById("login-config-box").classList.remove("hidden");
+          setApiConnectionStatus(inputErr, false);
+          showToast(inputErr, "error");
+          throw new Error(inputErr);
+        }
         state.apiUrl = inputVal;
         localStorage.setItem("gas_api_url", inputVal);
       }
-      if (!state.apiUrl) {
+      const activeUrlErr = getGasUrlValidationError(state.apiUrl);
+      if (activeUrlErr) {
         document.getElementById("login-config-box").classList.remove("hidden");
-        showToast("Masukkan URL Web App Google Apps Script (/exec) terlebih dahulu.", "error");
-        throw new Error("API URL kosong");
+        setApiConnectionStatus(activeUrlErr, false);
+        showToast(activeUrlErr, "error");
+        throw new Error(activeUrlErr);
       }
 
       showLoader(loadingMessage);
@@ -1524,8 +1708,14 @@
         if (result.status === "error") throw new Error(result.message || "Terjadi kesalahan pada server.");
         return result;
       } catch (err) {
-        showToast(err.message, "error");
-        throw err;
+        let finalMessage = err.message || "Terjadi kesalahan koneksi.";
+        if (err.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(finalMessage)) {
+          finalMessage = await diagnoseFetchFailure(state.apiUrl);
+          document.getElementById("login-config-box").classList.remove("hidden");
+          setApiConnectionStatus(finalMessage, false);
+        }
+        showToast(finalMessage, "error");
+        throw new Error(finalMessage);
       } finally {
         hideLoader();
       }
@@ -1533,12 +1723,20 @@
 
     function toggleLoginConfigBox() { document.getElementById("login-config-box").classList.toggle("hidden"); }
 
+    async function resetDefaultApiUrl() {
+      document.getElementById("input-api-url").value = DEFAULT_GAS_API_URL;
+      state.apiUrl = DEFAULT_GAS_API_URL;
+      localStorage.setItem("gas_api_url", DEFAULT_GAS_API_URL);
+      await saveAndTestApiUrl();
+    }
+
     async function saveAndTestApiUrl() {
-      const val = document.getElementById("input-api-url").value.trim();
-      const statusEl = document.getElementById("api-connection-status");
-      if (!val.startsWith("https://script.google.com/")) {
-        statusEl.textContent = "Status: URL tidak valid (harus diawali https://script.google.com/)";
-        statusEl.className = "text-[11px] text-rose-600 font-bold mt-1";
+      const val = normalizeGasApiUrl(document.getElementById("input-api-url").value);
+      document.getElementById("input-api-url").value = val;
+      const errMsg = getGasUrlValidationError(val);
+      if (errMsg) {
+        setApiConnectionStatus(errMsg, false);
+        showToast(errMsg, "error");
         return;
       }
       state.apiUrl = val;
@@ -1546,12 +1744,10 @@
       try {
         await callApi("getInitData", {}, "Menguji koneksi ke server...");
         await syncBrandingFromServer();
-        statusEl.textContent = "Status: Terhubung & Tersinkronisasi ✓";
-        statusEl.className = "text-[11px] text-emerald-600 font-bold mt-1";
+        setApiConnectionStatus("Terhubung & Tersinkronisasi ✓", true);
         showToast("Koneksi server berhasil!", "success");
       } catch (e) {
-        statusEl.textContent = "Status: Gagal terhubung ke server.";
-        statusEl.className = "text-[11px] text-rose-600 font-bold mt-1";
+        setApiConnectionStatus(e.message || "Gagal terhubung ke server.", false);
       }
     }
 
@@ -1577,11 +1773,15 @@
       const pin = role === "mahasiswa" ? document.getElementById("login-pin-mhs").value.trim() : document.getElementById("login-pin-dosen").value.trim();
       const kampusSel = document.getElementById("login-select-kampus");
       const id_kampus = kampusSel && !document.getElementById("login-kampus-selector-box").classList.contains("hidden") ? kampusSel.value : "";
-      const res = await callApi("login", { role, identifier, pin, id_kampus }, "Memverifikasi kredensial...");
-      state.session = { role: res.role, user: res.user };
-      sessionStorage.setItem("akademik_session", JSON.stringify(state.session));
-      showToast(`Selamat datang, ${res.user.nama}!`, "success");
-      await restoreSession();
+      try {
+        const res = await callApi("login", { role, identifier, pin, id_kampus }, "Memverifikasi kredensial...");
+        state.session = { role: res.role, user: res.user };
+        sessionStorage.setItem("akademik_session", JSON.stringify(state.session));
+        showToast(`Selamat datang, ${res.user.nama}!`, "success");
+        await restoreSession();
+      } catch (_) {
+        // Error diagnostic & toast already handled by callApi
+      }
     }
 
     async function restoreSession() {
@@ -1686,18 +1886,21 @@
       renderPenilaianTugas();
       renderForumAndPengumumanDosen();
       renderRekapNilai();
+      renderProgresCbtDashboard();
+      renderBkdTridarmaDashboard();
       lucide.createIcons();
     }
 
     function switchDosenTab(tabName) {
-      ["ringkasan", "absensi", "materi", "kuis", "tugas", "forum", "rekap"].forEach(t => {
+      ["ringkasan", "absensi", "materi", "kuis", "progres", "tugas", "forum", "rekap", "bkd"].forEach(t => {
         const btn = document.getElementById(`dtab-${t}`);
         const panel = document.getElementById(`dpanel-${t}`);
+        if (!btn || !panel) return;
         if (t === tabName) {
-          btn.className = "px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap tab-active transition";
+          btn.className = "px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap tab-active transition";
           panel.classList.remove("hidden");
         } else {
-          btn.className = "px-4 py-3.5 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition";
+          btn.className = "px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition";
           panel.classList.add("hidden");
         }
       });
@@ -2781,7 +2984,7 @@
     function onKuisStatusChange() { const st = document.getElementById("kuis-status").value; const box = document.getElementById("kuis-jadwal-langsung-box"); if (st === "Terbit") box.classList.remove("hidden"); else box.classList.add("hidden"); }
     async function submitBuatKuis(e) {
       e.preventDefault(); const status = document.getElementById("kuis-status").value;
-      const res = await callApi("buatKuis", { id_mk: document.getElementById("dosen-select-mk").value, kelas: document.getElementById("dosen-select-kelas").value, judul_kuis: document.getElementById("kuis-judul").value.trim(), kategori: document.getElementById("kuis-kategori").value, durasi_menit: Number(document.getElementById("kuis-durasi").value) || 25, waktu_buka: status === "Terbit" ? document.getElementById("kuis-buka").value.replace("T", " ") : "", waktu_tutup: status === "Terbit" ? document.getElementById("kuis-tutup").value.replace("T", " ") : "", acak_soal: document.getElementById("kuis-acak").checked, status, soal_list: [] }, "Menyimpan paket kuis...");
+      const res = await callApi("buatKuis", { id_mk: document.getElementById("dosen-select-mk").value, kelas: document.getElementById("dosen-select-kelas").value, judul_kuis: document.getElementById("kuis-judul").value.trim(), kategori: document.getElementById("kuis-kategori").value, pertemuan_ke: Number(document.getElementById("kuis-pertemuan").value) || 1, durasi_menit: Number(document.getElementById("kuis-durasi").value) || 25, waktu_buka: status === "Terbit" ? document.getElementById("kuis-buka").value.replace("T", " ") : "", waktu_tutup: status === "Terbit" ? document.getElementById("kuis-tutup").value.replace("T", " ") : "", acak_soal: document.getElementById("kuis-acak").checked, status, soal_list: [] }, "Menyimpan paket kuis...");
       closeModal("modal-buat-kuis"); showToast(res.message, "success"); await loadDashboardDosen();
     }
     function openEditKuisModal(k) {
@@ -3001,14 +3204,87 @@
     function openUjianModal(m) {
       document.getElementById("ujian-nim").value = m.nim; document.getElementById("ujian-mhs-info").textContent = `${m.nama} (${m.nim})`;
       document.getElementById("ujian-uts").value = m.nilai_uts; document.getElementById("ujian-uas").value = m.nilai_uas;
+      const dailyKuis = (state.dosenData.kuis_list || []).filter(k => (k.Status || "Terbit") === "Terbit" && (k.Kategori === "Pretest" || k.Kategori === "Posttest" || k.Kategori === "Kuis"));
+      const hasilList = state.dosenData.hasil_kuis_list || [];
+      const manualMap = m.manual_kuis_map || {};
+      document.getElementById("ujian-kuis-manual-list").innerHTML = dailyKuis.length === 0
+        ? `<p class="text-[11px] text-slate-400 col-span-2">Belum ada slot Pretest/Posttest/Kuis Harian terbit.</p>`
+        : dailyKuis.map(k => {
+            const cbt = hasilList.find(h => h.ID_Kuis === k.ID_Kuis && String(h.NIM) === String(m.nim));
+            const curVal = manualMap[k.ID_Kuis] !== undefined ? manualMap[k.ID_Kuis] : (cbt ? cbt.Skor : "");
+            return `<div><label class="block text-[11px] font-bold text-slate-700 mb-1">P${k.Pertemuan_Ke || 1} • ${k.Kategori}: ${escapeHtml(k.Judul_Kuis)}</label><input type="number" min="0" max="100" step="0.01" placeholder="Kosong / CBT" data-manual-kuis-id="${k.ID_Kuis}" value="${curVal}" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-lg" /></div>`;
+          }).join("");
       document.getElementById("ujian-custom-komponen-list").innerHTML = (state.dosenData.komponen_bobot || []).filter(c => c.sumber === "manual").map(c => `<div><label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(c.nama)} (Bobot ${c.bobot}%)</label><input type="number" min="0" max="100" step="0.01" data-custom-kode="${c.kode}" value="${(m.nilai_komponen && m.nilai_komponen[c.kode]) || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>`).join("");
       openModal("modal-nilai-ujian");
     }
     async function submitNilaiUjian(e) {
-      e.preventDefault(); const nilai_komponen = {};
+      e.preventDefault();
+      const nim = document.getElementById("ujian-nim").value;
+      const nilai_komponen = {};
       document.querySelectorAll("[data-custom-kode]").forEach(inp => { nilai_komponen[inp.getAttribute("data-custom-kode")] = Number(inp.value) || 0; });
-      const res = await callApi("simpanNilaiUjian", { nim: document.getElementById("ujian-nim").value, nilai_uts: document.getElementById("ujian-uts").value, nilai_uas: document.getElementById("ujian-uas").value, nilai_komponen }, "Menyimpan nilai...");
+      const manual_kuis_map = {};
+      document.querySelectorAll("[data-manual-kuis-id]").forEach(inp => {
+        const val = inp.value.trim();
+        manual_kuis_map[inp.getAttribute("data-manual-kuis-id")] = val === "" ? "" : (Number(val) || 0);
+      });
+      await callApi("simpanNilaiKuisManual", { nim, manual_kuis_map }, "Menyimpan nilai kuis manual...");
+      const res = await callApi("simpanNilaiUjian", { nim, nilai_uts: document.getElementById("ujian-uts").value, nilai_uas: document.getElementById("ujian-uas").value, nilai_komponen }, "Menyimpan nilai ujian...");
       closeModal("modal-nilai-ujian"); showToast(res.message, "success"); await loadDashboardDosen();
+    }
+    async function openBuatSlotKuisManual() {
+      const kat = "Kuis";
+      const res = await callApi("buatSlotKuisManual", {
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value,
+        pertemuan_ke: 1,
+        kategori: kat,
+        judul_kuis: "Kuis Harian Manual"
+      }, "Membuat slot kuis manual...");
+      showToast(res.message, "success"); await loadDashboardDosen();
+    }
+    function renderProgresCbtDashboard() {
+      const cbtCont = document.getElementById("cbt-pertemuan-table-container");
+      const progCont = document.getElementById("progres-alur-mhs-container");
+      if (!cbtCont || !progCont || !state.dosenData) return;
+      const rekap = state.dosenData.rekap_nilai || [];
+      const pFilter = document.getElementById("cbt-filter-pertemuan").value;
+      cbtCont.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase"><tr><th class="p-3">NIM &amp; Nama</th><th class="p-3">Rincian Pretest / Posttest / Kuis Harian</th><th class="p-3 text-center">Akhir Kuis CBT</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
+        const details = (m.cbt_pertemuan_details || []).filter(d => pFilter === "ALL" || String(d.pertemuan) === pFilter);
+        const badges = details.length === 0 ? '<span class="text-slate-400">Belum ada data</span>' : details.map(d => `<span class="inline-block mr-1.5 mb-1 px-2 py-1 rounded bg-slate-100 text-[11px]"><b>P${d.pertemuan}</b>: Pre ${d.pretest ?? '-'} / Post ${d.posttest ?? '-'} (Avg <b>${d.pre_post_avg ?? '-'}</b>)</span>`).join("");
+        return `<tr><td class="p-3"><b>${escapeHtml(m.nama)}</b><div class="text-[11px] font-mono text-slate-500">${m.nim}</div></td><td class="p-3">${badges}</td><td class="p-3 text-center font-extrabold text-purple-800">${m.rata_kuis}</td></tr>`;
+      }).join("")}</tbody></table>`;
+      const materiList = state.dosenData.materi_list || [];
+      const progresList = state.dosenData.progres_list || [];
+      progCont.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase"><tr><th class="p-3">Mahasiswa</th><th class="p-3">Capaian Tahap</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
+        const done = materiList.filter(mat => progresList.some(p => p.ID_Materi === mat.ID_Materi && String(p.NIM) === String(m.nim))).length;
+        const pct = materiList.length > 0 ? Math.round((done / materiList.length) * 100) : 0;
+        return `<tr><td class="p-3"><b>${escapeHtml(m.nama)}</b> (${m.nim})</td><td class="p-3 font-bold text-sky-700">${done}/${materiList.length} Tahap (${pct}%)</td><td class="p-3">${pct === 100 ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Selesai</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Berjalan</span>'}</td></tr>`;
+      }).join("")}</tbody></table>`;
+    }
+    function renderBkdTridarmaDashboard() {
+      const cont = document.getElementById("bkd-summary-container");
+      if (!cont || !state.dosenData) return;
+      const list = state.dosenData.bkd_list || [];
+      const pilarFilter = document.getElementById("bkd-filter-pilar").value;
+      const filtered = list.filter(x => pilarFilter === "ALL" || x.Pilar === pilarFilter);
+      const totalSks = filtered.reduce((a, b) => a + (Number(b.Beban_SKS) || 0), 0);
+      cont.innerHTML = `<div class="p-3 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center justify-between"><span>Total Beban Kinerja Terfilter (${filtered.length} Kegiatan)</span><span class="text-sky-400 text-sm">${totalSks} SKS</span></div><div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase"><tr><th class="p-3">Tanggal</th><th class="p-3">Pilar</th><th class="p-3">Judul Kegiatan</th><th class="p-3 text-center">SKS</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map(item => `<tr><td class="p-3 font-mono">${escapeHtml(item.Tanggal)}</td><td class="p-3 font-bold">${escapeHtml(item.Pilar)}</td><td class="p-3">${escapeHtml(item.Judul_Kegiatan)}</td><td class="p-3 text-center font-bold">${item.Beban_SKS}</td><td class="p-3 text-right"><button type="button" onclick="hapusBkdEntry('${item.ID_BKD}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join("")}</tbody></table></div>`;
+    }
+    async function submitBkdTridarma(e) {
+      e.preventDefault();
+      const res = await callApi("simpanBkdTridarma", {
+        tanggal: document.getElementById("bkd-in-tgl").value,
+        pilar: document.getElementById("bkd-in-pilar").value,
+        judul_kegiatan: document.getElementById("bkd-in-judul").value.trim(),
+        beban_sks: Number(document.getElementById("bkd-in-sks").value) || 1,
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value
+      }, "Menyimpan catatan Tridarma & BKD...");
+      document.getElementById("bkd-in-judul").value = ""; showToast(res.message, "success"); await loadDashboardDosen();
+    }
+    async function hapusBkdEntry(idBkd) {
+      const res = await callApi("hapusBkdTridarma", { id_bkd: idBkd }, "Menghapus catatan BKD...");
+      showToast(res.message, "success"); await loadDashboardDosen();
     }
     function openAturBobotModal() {
       const container = document.getElementById("bobot-rows-container"); container.innerHTML = "";
