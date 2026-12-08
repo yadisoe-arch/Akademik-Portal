@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Portal Akademik & LMS Terpadu v2.6</title>
+  <title>Portal Akademik &amp; LMS Terpadu</title>
+  <meta name="description" content="Portal Akademik, LMS Alur Pembelajaran, CBT Evaluasi, Rekapitulasi Capaian Transparan, dan Pelacakan Tridarma PO BKD." />
+  <meta property="og:title" content="Portal Akademik &amp; LMS Terpadu" />
+  <meta property="og:description" content="Portal Akademik, LMS Alur Pembelajaran, CBT Evaluasi, Rekapitulasi Capaian Transparan, dan Pelacakan Tridarma PO BKD." />
+  <meta property="og:type" content="website" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -13,6 +17,7 @@
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f8fafc; color: #0f172a; }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
     .tab-active { border-bottom: 2.5px solid #0284c7; color: #0284c7; font-weight: 700; background-color: #f0f9ff; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #f1f5f9; }
@@ -63,7 +68,7 @@
             </div>
             <div class="min-w-0">
               <h1 id="login-campus-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Portal Akademik & LMS</h1>
-              <p class="text-xs text-slate-500">Presensi, Alur 7 Aktivitas, CBT & Penilaian v2.6</p>
+              <p class="text-xs text-slate-500">Presensi, Alur 7 Aktivitas, CBT &amp; Penilaian v2.7</p>
             </div>
           </div>
           <button onclick="toggleLoginConfigBox()" title="Pengaturan Server & Kampus" class="p-2 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-xl border border-slate-200 transition shrink-0">
@@ -92,12 +97,12 @@
                   Reset Default
                 </button>
               </div>
-              <span class="text-[10px] font-semibold text-slate-400">v2.6</span>
+              <span class="text-[10px] font-semibold text-slate-400">v2.7</span>
             </div>
             <p id="api-connection-status" class="text-[11px] text-slate-500 leading-snug">Status: Belum diuji</p>
           </div>
           <div id="file-protocol-warning" class="hidden p-2.5 bg-sky-50 border border-sky-200 rounded-lg text-[11px] text-sky-900 leading-relaxed">
-            <b>Mode Uji Lokal (file://):</b> Dapat langsung menguji koneksi ke Google Apps Script sebelum hosting, selama backend <code class="font-mono-code">code.gs v2.6</code> sudah ter-deploy (<code class="font-mono-code">Anyone</code>) dan merespons JSON.
+            <b>Mode Uji Lokal (file://):</b> Dapat langsung menguji koneksi ke Google Apps Script sebelum hosting, selama backend <code class="font-mono-code">code.gs v2.7</code> sudah ter-deploy (<code class="font-mono-code">Anyone</code>) dan merespons JSON.
           </div>
         </div>
 
@@ -227,6 +232,11 @@
           <button onclick="openKelompokDinamisModal()" class="px-3.5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
             <i data-lucide="users-round" class="w-4 h-4"></i>
             <span>Kelompok Dinamis</span>
+          </button>
+          <button id="btn-pengaturan-kelas" onclick="openPengaturanKelasModal()" class="px-3.5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Pengaturan Kelas &amp; Tenggat</span>
+            <span id="dosen-kelas-status-badge" class="px-1.5 py-0.5 rounded bg-white/20 text-[10px] font-extrabold">Aktif</span>
           </button>
           <button onclick="openMasterDataModal()" class="px-3.5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
             <i data-lucide="database" class="w-4 h-4"></i>
@@ -382,6 +392,20 @@
                 <span>+ Tambah Tahap</span>
               </button>
             </div>
+          </div>
+          <div id="materi-batch-bar" class="hidden flex flex-wrap items-center justify-between gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                <input id="chk-all-materi" type="checkbox" onchange="toggleAllMateriSelection(this.checked)" class="rounded text-sky-600" />
+                <span>Pilih Semua Tampil</span>
+              </label>
+              <span id="materi-selected-count" class="text-xs font-bold text-slate-600 tabular-nums">0 tahap dipilih</span>
+              <button type="button" onclick="toggleAllMateriSelection(false)" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline">Kosongkan Pilihan</button>
+            </div>
+            <button type="button" id="btn-hapus-materi-batch" onclick="confirmDeleteMateriBatch()" disabled class="px-3.5 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:text-slate-500 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Hapus Terpilih (0)</span>
+            </button>
           </div>
           <div id="dosen-alur-list" class="space-y-4"></div>
         </div>
@@ -547,10 +571,10 @@
         <div id="dpanel-progres" class="hidden p-4 sm:p-6 space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-sm font-extrabold text-slate-900">Nilai CBT per Pertemuan &amp; Progres Alur Mahasiswa</h3>
-              <p class="text-xs text-slate-500">Pretest &amp; Posttest dirata-ratakan per pertemuan, lalu diakumulasikan dengan Kuis Harian antar pertemuan menjadi Akhir Kuis CBT.</p>
+              <h3 class="text-sm font-extrabold text-slate-900">Akumulasi Evaluasi Alur, Kuis CBT &amp; Progres Mahasiswa</h3>
+              <p class="text-xs text-slate-500">Nilai <b>Evaluasi pada Alur Pembelajaran</b> (CBT tertaut maupun input manual), Pretest/Posttest, dan <b>Kuis Terpisah</b> terakumulasi otomatis menjadi <b>Akhir Kuis CBT</b>.</p>
             </div>
-            <select id="cbt-filter-pertemuan" onchange="renderProgresCbtDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+            <select id="cbt-filter-pertemuan" aria-label="Filter Pertemuan CBT" onchange="renderProgresCbtDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
               <option value="ALL">Semua Pertemuan (Kumulatif)</option>
               <option value="1">Pertemuan 1</option><option value="2">Pertemuan 2</option><option value="3">Pertemuan 3</option>
               <option value="4">Pertemuan 4</option><option value="5">Pertemuan 5</option><option value="6">Pertemuan 6</option>
@@ -558,6 +582,28 @@
               <option value="10">Pertemuan 10</option><option value="11">Pertemuan 11</option><option value="12">Pertemuan 12</option>
               <option value="13">Pertemuan 13</option><option value="14">Pertemuan 14</option>
             </select>
+          </div>
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
+              <span class="text-[11px] font-bold uppercase text-purple-800 block">Rata Akhir Kuis CBT</span>
+              <span id="cbt-kpi-akhir" class="text-xl font-extrabold text-purple-900 tabular-nums">0</span>
+              <span class="text-[11px] text-purple-700 block">Gabungan Evaluasi Alur + Kuis</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200">
+              <span class="text-[11px] font-bold uppercase text-sky-800 block">Rata Evaluasi Alur</span>
+              <span id="cbt-kpi-eval" class="text-xl font-extrabold text-sky-900 tabular-nums">-</span>
+              <span class="text-[11px] text-sky-700 block">Tahap Evaluasi Pembelajaran</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200">
+              <span class="text-[11px] font-bold uppercase text-indigo-800 block">Rata Kuis Terpisah</span>
+              <span id="cbt-kpi-terpisah" class="text-xl font-extrabold text-indigo-900 tabular-nums">-</span>
+              <span class="text-[11px] text-indigo-700 block">Kuis Harian non-Alur</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <span class="text-[11px] font-bold uppercase text-emerald-800 block">Item Evaluasi Dinilai</span>
+              <span id="cbt-kpi-items" class="text-xl font-extrabold text-emerald-900 tabular-nums">0</span>
+              <span class="text-[11px] text-emerald-700 block">Rata item per mahasiswa</span>
+            </div>
           </div>
           <div id="cbt-pertemuan-table-container" class="overflow-x-auto border border-slate-200 rounded-xl"></div>
           <div class="space-y-2.5 pt-2 border-t border-slate-200">
@@ -570,18 +616,20 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div id="bobot-info-badge" class="text-xs text-slate-600 bg-slate-100 px-3 py-2 rounded-lg font-medium"></div>
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="openBuatSlotKuisManual()" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition">+ Slot Kuis Manual</button>
-              <button onclick="openAturBobotModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+              <button type="button" onclick="openBuatSlotKuisManual('Evaluasi')" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg transition">+ Slot Evaluasi Alur</button>
+              <button type="button" onclick="openBuatSlotKuisManual('Kuis')" class="px-3.5 py-2 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg transition">+ Slot Kuis Terpisah</button>
+              <button type="button" onclick="openAturBobotModal()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
                 <i data-lucide="percent" class="w-3.5 h-3.5"></i><span>Atur Bobot RPS</span>
               </button>
-              <button onclick="copyLaporanWA()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+              <button type="button" onclick="copyLaporanWA()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
                 <i data-lucide="message-square" class="w-3.5 h-3.5"></i><span>Salin Laporan WA</span>
               </button>
-              <button onclick="exportRekapCSV()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
+              <button type="button" onclick="exportRekapCSV()" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV</span>
               </button>
             </div>
           </div>
+          <div id="rekap-capaian-kelas-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-100 text-slate-700 uppercase font-bold">
@@ -592,7 +640,7 @@
                   <th class="p-3 text-center">Akhir</th><th class="p-3 text-center">Mutu</th><th class="p-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody id="tbody-rekap-nilai" class="divide-y divide-slate-200"></tbody>
+              <tbody id="tbody-rekap-nilai" class="divide-y divide-slate-200 tabular-nums"></tbody>
             </table>
           </div>
         </div>
@@ -601,10 +649,10 @@
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-sm font-extrabold text-slate-900">Tracking Jafung, BKD &amp; Integrasi Tridarma PT</h3>
-              <p class="text-xs text-slate-500">Pelacakan beban kerja Pengajaran, Penelitian, Pengabdian (PkM), dan Penunjang lintas periode (Harian, Mingguan, Bulanan, Trimester, Semester, Tahun Ajaran).</p>
+              <p class="text-xs text-slate-500">Pilih rubrik PO BKD langsung atau isi manual, hitung SKS mengajar paralel otomatis, dan pantau rekapitulasi capaian lintas periode secara transparan.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select id="bkd-granularity" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+              <select id="bkd-granularity" aria-label="Granularitas Periode BKD" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
                 <option value="Harian">Harian</option>
                 <option value="Mingguan">Mingguan</option>
                 <option value="Bulanan" selected>Bulanan</option>
@@ -612,23 +660,137 @@
                 <option value="Semester">Semester</option>
                 <option value="Tahun Ajaran">Tahun Ajaran</option>
               </select>
-              <select id="bkd-filter-pilar" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+              <select id="bkd-filter-pilar" aria-label="Filter Pilar Tridarma" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
                 <option value="ALL">Semua Pilar Tridarma</option>
-                <option value="Pengajaran">Pengajaran</option>
+                <option value="Pendidikan">Pendidikan</option>
                 <option value="Penelitian">Penelitian</option>
                 <option value="Pengabdian">Pengabdian (PkM)</option>
                 <option value="Penunjang">Penunjang</option>
               </select>
+              <select id="bkd-filter-semester" aria-label="Filter Semester BKD" onchange="renderBkdTridarmaDashboard()" class="px-3 py-1.5 text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl">
+                <option value="ALL">Semua Semester</option>
+              </select>
+              <button type="button" onclick="exportBkdCSV()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV BKD</span>
+              </button>
             </div>
           </div>
-          <form onsubmit="submitBkdTridarma(event)" class="p-4 bg-sky-50/70 border border-sky-200 rounded-2xl grid grid-cols-1 sm:grid-cols-6 gap-2.5 items-end">
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Tanggal</label><input id="bkd-in-tgl" type="date" required class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Pilar Tridarma</label><select id="bkd-in-pilar" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"><option value="Pengajaran">Pengajaran</option><option value="Penelitian">Penelitian</option><option value="Pengabdian">Pengabdian</option><option value="Penunjang">Penunjang</option></select></div>
-            <div class="sm:col-span-2"><label class="block text-[11px] font-bold text-slate-700 mb-1">Judul Kegiatan / Luaran</label><input id="bkd-in-judul" type="text" required placeholder="Contoh: Publikasi Sinta 2 / Mengajar" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Beban SKS</label><input id="bkd-in-sks" type="number" step="0.25" min="0.25" value="1" required class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" /></div>
-            <button type="submit" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">+ Simpan BKD</button>
-          </form>
-          <div id="bkd-summary-container" class="space-y-4"></div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            <form id="form-bkd-tridarma" onsubmit="submitBkdTridarma(event)" class="xl:col-span-5 p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-3.5">
+              <input type="hidden" id="bkd-in-id" value="" />
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div>
+                  <h4 id="bkd-form-title" class="text-sm font-extrabold text-slate-900">Catat Kegiatan Tridarma &amp; Penunjang</h4>
+                  <p class="text-[11px] text-slate-500">Pilih poin rubrik PO BKD atau aktifkan isi manual.</p>
+                </div>
+                <button type="button" id="bkd-btn-toggle-manual" onclick="toggleBkdManualMode()" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-300 transition">Mode Isi Manual</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="bkd-in-pilar" class="block text-xs font-bold text-slate-700 mb-1">Pilar Tri Dharma</label>
+                  <select id="bkd-in-pilar" onchange="onBkdPilarChange()" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500">
+                    <option value="Pendidikan">Pendidikan</option>
+                    <option value="Penelitian">Penelitian</option>
+                    <option value="Pengabdian">Pengabdian</option>
+                    <option value="Penunjang">Penunjang</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="bkd-in-rubrik" class="block text-xs font-bold text-slate-700 mb-1">Kategori Rubrik PO BKD</label>
+                  <select id="bkd-in-rubrik" onchange="onBkdRubrikChange()" class="w-full px-3 py-2 text-xs sm:text-sm font-semibold bg-white border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500"></select>
+                </div>
+              </div>
+
+              <div id="bkd-manual-cat-box" class="hidden p-3 bg-amber-50/70 border border-amber-200 rounded-xl space-y-1.5">
+                <label for="bkd-in-kategori-manual" class="block text-[11px] font-bold text-amber-900">Nama Kategori / Sub-Rubrik Manual</label>
+                <input id="bkd-in-kategori-manual" type="text" placeholder="Ketik kategori kegiatan secara manual jika tidak ada di daftar PO BKD..." class="w-full px-3 py-2 text-xs bg-white border border-amber-300 rounded-xl" />
+              </div>
+
+              <div id="bkd-calc-box" class="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md bg-emerald-700 text-white text-[10px] font-extrabold uppercase tracking-wider">Kalkulator SKS Mengajar Otomatis</span>
+                  <span class="text-[11px] font-semibold text-emerald-900">Kapasitas Standar PO BKD: 40 mhs/rombel</span>
+                </div>
+                <div>
+                  <label for="bkd-calc-mk" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Mata Kuliah</label>
+                  <input id="bkd-calc-mk" type="text" list="bkd-mk-datalist" oninput="recalculateTeachingSksPreview()" placeholder="Contoh: Keperawatan Dewasa" class="w-full px-3 py-2 text-xs bg-white border border-emerald-300 rounded-xl" />
+                  <datalist id="bkd-mk-datalist"></datalist>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                  <div class="sm:col-span-6">
+                    <label for="bkd-calc-mode" class="block text-[11px] font-bold text-slate-700 mb-1">Mode Input Rombel</label>
+                    <select id="bkd-calc-mode" onchange="recalculateTeachingSksPreview()" class="w-full px-2.5 py-2 text-xs font-semibold bg-white border border-emerald-300 rounded-xl">
+                      <option value="per_kelas">Rincian Per Kelas Paralel</option>
+                      <option value="total_mahasiswa">Total Mahasiswa</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label for="bkd-calc-sks-mk" class="block text-[11px] font-bold text-slate-700 mb-1">SKS MK</label>
+                    <input id="bkd-calc-sks-mk" type="number" step="0.5" min="0.5" value="2" oninput="recalculateTeachingSksPreview()" class="w-full px-2.5 py-2 text-xs font-bold bg-white border border-emerald-300 rounded-xl tabular-nums" />
+                  </div>
+                  <div class="sm:col-span-4">
+                    <label for="bkd-calc-mhs" class="block text-[11px] font-bold text-slate-700 mb-1">Jumlah Mahasiswa</label>
+                    <input id="bkd-calc-mhs" type="text" value="40" oninput="recalculateTeachingSksPreview()" placeholder="cth: 42, 38 atau 80" class="w-full px-2.5 py-2 text-xs font-bold bg-white border border-emerald-300 rounded-xl tabular-nums" />
+                  </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-emerald-200/80">
+                  <p id="bkd-calc-preview" class="text-[11px] font-semibold text-emerald-950">Estimasi: 1 rombel (40 mhs) = 2.00 SKS BKD</p>
+                  <button type="button" onclick="applyTeachingCalcToBkdForm()" class="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold rounded-lg transition">Terapkan ke Form</button>
+                </div>
+              </div>
+
+              <div>
+                <label for="bkd-in-judul" class="block text-xs font-bold text-slate-700 mb-1">Judul Kegiatan / Mata Kuliah</label>
+                <input id="bkd-in-judul" type="text" required placeholder="Contoh: Pengampuan MK Keperawatan Dewasa (2 Kelas) / Artikel SINTA 2" class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-slate-300 rounded-xl" />
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label for="bkd-in-sks" class="block text-xs font-bold text-slate-700 mb-1">Beban SKS BKD</label>
+                  <input id="bkd-in-sks" type="number" step="0.01" min="0.1" value="2.00" required class="w-full px-3 py-2 text-xs sm:text-sm font-extrabold text-sky-900 bg-white border border-slate-300 rounded-xl tabular-nums" />
+                </div>
+                <div>
+                  <label for="bkd-in-tgl" class="block text-xs font-bold text-slate-700 mb-1">Tanggal</label>
+                  <input id="bkd-in-tgl" type="date" required class="w-full px-2.5 py-2 text-xs bg-white border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label for="bkd-in-semester" class="block text-xs font-bold text-slate-700 mb-1">Semester</label>
+                  <select id="bkd-in-semester" class="w-full px-2.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">
+                    <option value="Ganjil">Ganjil</option>
+                    <option value="Genap">Genap</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="bkd-in-status" class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+                  <select id="bkd-in-status" class="w-full px-2.5 py-2 text-xs font-semibold bg-white border border-slate-300 rounded-xl">
+                    <option value="Selesai">Selesai</option>
+                    <option value="Proses">Proses</option>
+                    <option value="Disetujui Asesor">Disetujui Asesor</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="bkd-in-ta" class="block text-xs font-bold text-slate-700 mb-1">Tahun Ajaran</label>
+                  <input id="bkd-in-ta" type="text" placeholder="2026/2027" class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl" />
+                </div>
+                <div>
+                  <label for="bkd-in-bukti" class="block text-xs font-bold text-slate-700 mb-1">Tautan Bukti / SK / Artikel (Opsional)</label>
+                  <input id="bkd-in-bukti" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl" />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button type="button" id="bkd-btn-cancel-edit" onclick="resetBkdForm()" class="hidden px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">Batal Edit</button>
+                <button type="submit" id="bkd-btn-submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition">+ Simpan Kegiatan BKD</button>
+              </div>
+            </form>
+
+            <div id="bkd-summary-container" class="xl:col-span-7 space-y-4"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -700,13 +862,15 @@
             <span id="mhs-nilai-uas" class="text-sm sm:text-base font-extrabold text-slate-800">-</span>
           </div>
         </div>
+        <div id="mhs-kelas-access-banner" class="hidden p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2"></div>
       </div>
 
-      <div class="grid grid-cols-4 p-1 bg-slate-200/80 rounded-xl gap-1">
+      <div class="grid grid-cols-2 sm:grid-cols-5 p-1 bg-slate-200/80 rounded-xl gap-1">
         <button id="mtab-alur" onclick="switchMhsTab('alur')" class="py-2 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-xs transition">Alur Belajar</button>
-        <button id="mtab-tugas" onclick="switchMhsTab('tugas')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Tugas & Absen</button>
+        <button id="mtab-tugas" onclick="switchMhsTab('tugas')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Tugas &amp; Absen</button>
         <button id="mtab-kuis" onclick="switchMhsTab('kuis')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Kuis CBT</button>
         <button id="mtab-diskusi" onclick="switchMhsTab('diskusi')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Forum Diskusi</button>
+        <button id="mtab-capaian" onclick="switchMhsTab('capaian')" class="col-span-2 sm:col-span-1 py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Rekap Capaian</button>
       </div>
 
       <div id="mpanel-alur" class="space-y-4">
@@ -733,6 +897,10 @@
 
       <div id="mpanel-kuis" class="hidden space-y-4">
         <div id="mhs-kuis-list" class="space-y-3"></div>
+      </div>
+
+      <div id="mpanel-capaian" class="hidden space-y-4">
+        <div id="mhs-rekap-capaian-container" class="space-y-4"></div>
       </div>
 
       <div id="mpanel-diskusi" class="hidden space-y-4">
@@ -953,6 +1121,9 @@
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
             <select id="edit-bank-kategori" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+              <option value="Pretest">Pretest</option>
+              <option value="Posttest">Posttest</option>
+              <option value="Evaluasi">Evaluasi Alur Pembelajaran</option>
               <option value="Kuis">Kuis Harian</option>
               <option value="UTS">UTS</option>
               <option value="UAS">UAS</option>
@@ -1150,8 +1321,78 @@
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Tahapan</label><input id="tahap-judul" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         <div id="tahap-url-box"><label class="block text-xs font-bold text-slate-700 mb-1">URL Konten (Google Drive / YouTube / Slide)</label><input id="tahap-url" type="url" placeholder="https://..." class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         <div id="tahap-ref-box" class="hidden"><label class="block text-xs font-bold text-slate-700 mb-1">Tautkan Tugas / Kuis CBT yang Sudah Ada</label><select id="tahap-ref-id" class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl bg-white"></select></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
+          <div>
+            <label for="tahap-deadline" class="block text-xs font-bold text-slate-700 mb-1">Tenggat Waktu Tahap (Opsional)</label>
+            <input id="tahap-deadline" type="datetime-local" class="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg" />
+          </div>
+          <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 pt-4 sm:pt-5">
+            <input id="tahap-kunci-deadline" type="checkbox" checked class="rounded text-rose-600" />
+            <span>Kunci tahap jika lewat tenggat</span>
+          </label>
+        </div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Perintah / Instruksi Tahapan</label><textarea id="tahap-instruksi" rows="3" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea></div>
         <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-tahap-belajar')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Simpan Tahap</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-pengaturan-kelas" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Pengaturan Kelas Aktif &amp; Tenggat Waktu</h3>
+          <p id="set-kelas-info" class="text-xs text-slate-500">Atur masa kelas berlangsung untuk Tugas, Alur Belajar, dan Kuis CBT.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-pengaturan-kelas')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitPengaturanKelas(event)" class="space-y-4">
+        <div>
+          <label for="set-kelas-status" class="block text-xs font-bold text-slate-700 mb-1">Status Kelas Saat Ini</label>
+          <select id="set-kelas-status" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-slate-300 rounded-xl">
+            <option value="aktif">Aktif — Kelas Sedang Berlangsung</option>
+            <option value="nonaktif">Nonaktif / Ditutup — Hentikan Akses Pengerjaan</option>
+          </select>
+        </div>
+        <div class="p-3.5 bg-teal-50/60 border border-teal-200 rounded-xl space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-teal-950">Waktu Kelas Berlangsung (Opsional)</span>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="presetWaktuKelas(120)" class="px-2 py-1 bg-white hover:bg-teal-100 border border-teal-300 text-teal-900 text-[11px] font-bold rounded-lg">+2 Jam</button>
+              <button type="button" onclick="presetWaktuKelas(1440)" class="px-2 py-1 bg-white hover:bg-teal-100 border border-teal-300 text-teal-900 text-[11px] font-bold rounded-lg">+1 Hari</button>
+              <button type="button" onclick="presetWaktuKelas(0)" class="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-bold rounded-lg">Tanpa Batas Waktu</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="set-kelas-mulai" class="block text-[11px] font-bold text-slate-700 mb-1">Waktu Mulai Kelas</label>
+              <input id="set-kelas-mulai" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-teal-300 rounded-xl" />
+            </div>
+            <div>
+              <label for="set-kelas-selesai" class="block text-[11px] font-bold text-slate-700 mb-1">Waktu Selesai Kelas</label>
+              <input id="set-kelas-selesai" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-teal-300 rounded-xl" />
+            </div>
+          </div>
+        </div>
+        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+          <p class="text-xs font-extrabold text-slate-800">Aturan Pengerjaan Tugas, Alur Belajar &amp; Kuis CBT</p>
+          <label class="flex items-start gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="set-kelas-izinkan-aktif" type="checkbox" checked class="mt-0.5 rounded text-teal-600" />
+            <span>Jika kelas masih aktif, mahasiswa tetap bisa mengerjakan Tugas, Alur Belajar, serta Kuis CBT.</span>
+          </label>
+          <label class="flex items-start gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="set-kelas-kecuali-tenggat" type="checkbox" checked class="mt-0.5 rounded text-rose-600" />
+            <span>Kecualikan / kunci aktivitas yang diatur tenggat waktu khusus apabila melewati batas waktunya.</span>
+          </label>
+          <label class="flex items-start gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+            <input id="set-kelas-kunci-melebihi" type="checkbox" class="mt-0.5 rounded text-amber-600" />
+            <span>Kunci langsung aktivitas yang tenggat waktunya diatur melebihi Waktu Selesai Kelas berlangsung.</span>
+          </label>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-pengaturan-kelas')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
+          <button type="submit" id="btn-simpan-pengaturan-kelas" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">Simpan Pengaturan Kelas</button>
+        </div>
       </form>
     </div>
   </div>
@@ -1163,7 +1404,7 @@
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Paket Kuis / Bank Soal</label><input id="kuis-judul" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Status Awal</label><select id="kuis-status" onchange="onKuisStatusChange()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-bold"><option value="Draft">Draft (Bank Soal)</option><option value="Terbit">Terbit (Kelas Aktif)</option></select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="kuis-kategori" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Pretest">Pretest</option><option value="Posttest">Posttest</option><option value="Kuis">Kuis Harian</option><option value="UTS">UTS</option><option value="UAS">UAS</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="kuis-kategori" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Pretest">Pretest</option><option value="Posttest">Posttest</option><option value="Evaluasi">Evaluasi Alur Pembelajaran</option><option value="Kuis">Kuis Harian (Terpisah)</option><option value="UTS">UTS</option><option value="UAS">UAS</option></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Pertemuan</label><select id="kuis-pertemuan" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option><option value="4">P4</option><option value="5">P5</option><option value="6">P6</option><option value="7">P7</option><option value="8">P8</option><option value="9">P9</option><option value="10">P10</option><option value="11">P11</option><option value="12">P12</option><option value="13">P13</option><option value="14">P14</option></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Durasi (Mnt)</label><input id="kuis-durasi" type="number" min="5" max="180" value="25" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         </div>
@@ -1379,7 +1620,11 @@
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Nilai UAS</label><input id="ujian-uas" type="number" min="0" max="100" step="0.01" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         </div>
         <div class="pt-2 border-t border-slate-200 space-y-2">
-          <p class="text-[11px] font-extrabold uppercase text-purple-800">Input / Override Manual Pretest, Posttest &amp; Kuis Harian</p>
+          <p class="text-[11px] font-extrabold uppercase text-sky-800">Nilai Evaluasi pada Alur Pembelajaran (Masuk Akhir CBT)</p>
+          <div id="ujian-eval-alur-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+        <div class="pt-2 border-t border-slate-200 space-y-2">
+          <p class="text-[11px] font-extrabold uppercase text-purple-800">Pretest, Posttest &amp; Kuis Terpisah</p>
           <div id="ujian-kuis-manual-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
         <div id="ujian-custom-komponen-list" class="space-y-2"></div>
@@ -1483,6 +1728,7 @@
       mhsPhotoBase64: undefined,
       campusLogoBase64: undefined,
       openedMateriIds: new Set(),
+      selectedMateriIds: new Set(),
       cbtSession: { id_kuis: null, soal: [], answers: {}, timerInterval: null },
       charts: { tren: null, distribusi: null }
     };
@@ -1909,6 +2155,9 @@
       document.getElementById("kpi-rasio-kumpul").textContent = `${res.kpi.rasio_pengumpulan ?? 0}%`;
       document.getElementById("kpi-nilai-summary").textContent = `${res.kpi.rata_nilai_akhir ?? 0} / ${res.kpi.rata_kuis ?? 0}`;
 
+      initBkdFormDefaults();
+      renderDosenKelasStatusBadge();
+
       const sesiAktif = res.sesi_list.find(s => s.Status_Sesi === "Buka");
       const banner = document.getElementById("dosen-active-session-banner");
       if (sesiAktif) {
@@ -2010,7 +2259,7 @@
       if (m) {
         try { return { meta: JSON.parse(m[1]), instruksi: m[2] }; } catch (e) {}
       }
-      return { meta: { urutan: 1, jenis: "Materi Pokok", durasi: 20, moda: "Asinkron", deadline: "", ref_id: "" }, instruksi: desc };
+      return { meta: { urutan: 1, jenis: "Materi Pokok", durasi: 20, moda: "Asinkron", deadline: "", kunci_deadline: true, ref_id: "" }, instruksi: desc };
     }
 
     function populatePertemuanFilterDosen() {
@@ -2023,18 +2272,99 @@
       if (current && [...sel.options].some(o => o.value === current)) sel.value = current;
     }
 
-    function renderAlurBelajarDosen() {
-      const container = document.getElementById("dosen-alur-list");
+    function getFilteredMateriDosen() {
       const filterP = document.getElementById("filter-pertemuan-dosen").value;
-      const list = (state.dosenData.materi_list || [])
+      return (state.dosenData.materi_list || [])
         .filter(m => filterP === "ALL" || String(m.Pertemuan_Ke) === String(filterP))
         .map(m => ({ ...m, parsed: parseStepMeta(m) }))
         .sort((a, b) => Number(a.Pertemuan_Ke) - Number(b.Pertemuan_Ke) || Number(a.parsed.meta.urutan) - Number(b.parsed.meta.urutan));
+    }
+
+    function syncMateriBatchBar() {
+      const bar = document.getElementById("materi-batch-bar");
+      const allBtn = document.getElementById("chk-all-materi");
+      const countEl = document.getElementById("materi-selected-count");
+      const delBtn = document.getElementById("btn-hapus-materi-batch");
+      const list = getFilteredMateriDosen();
+      if (!bar) return;
+
+      const validIds = new Set((state.dosenData.materi_list || []).map(m => String(m.ID_Materi)));
+      for (const id of Array.from(state.selectedMateriIds)) {
+        if (!validIds.has(id)) state.selectedMateriIds.delete(id);
+      }
+
+      if (list.length === 0) {
+        bar.classList.add("hidden");
+        return;
+      }
+      bar.classList.remove("hidden");
+
+      const visibleIds = list.map(m => String(m.ID_Materi));
+      const allVisibleChecked = visibleIds.length > 0 && visibleIds.every(id => state.selectedMateriIds.has(id));
+      if (allBtn) allBtn.checked = allVisibleChecked;
+
+      const totalSel = state.selectedMateriIds.size;
+      if (countEl) countEl.textContent = `${totalSel} tahap dipilih`;
+      if (delBtn) {
+        delBtn.disabled = totalSel === 0;
+        const span = delBtn.querySelector("span");
+        if (span) span.textContent = `Hapus Terpilih (${totalSel})`;
+      }
+    }
+
+    function toggleMateriSelection(idMateri, checked) {
+      const key = String(idMateri);
+      if (checked) state.selectedMateriIds.add(key);
+      else state.selectedMateriIds.delete(key);
+      syncMateriBatchBar();
+    }
+
+    function toggleAllMateriSelection(checked) {
+      const list = getFilteredMateriDosen();
+      if (checked) {
+        list.forEach(m => state.selectedMateriIds.add(String(m.ID_Materi)));
+      } else {
+        list.forEach(m => state.selectedMateriIds.delete(String(m.ID_Materi)));
+        if (document.getElementById("filter-pertemuan-dosen").value === "ALL") {
+          state.selectedMateriIds.clear();
+        }
+      }
+      document.querySelectorAll(".materi-select-chk").forEach(cb => {
+        cb.checked = state.selectedMateriIds.has(cb.getAttribute("data-id"));
+      });
+      syncMateriBatchBar();
+    }
+
+    function confirmDeleteMateriBatch() {
+      const ids = Array.from(state.selectedMateriIds);
+      if (ids.length === 0) return showToast("Pilih minimal satu tahap alur pembelajaran terlebih dahulu.", "info");
+      showConfirmModal(
+        `Hapus ${ids.length} Tahap Alur Pembelajaran?`,
+        `Sebanyak ${ids.length} tahap terpilih akan dihapus permanen beserta progres belajar mahasiswa terkait.`,
+        async () => {
+          const res = await callApi("hapusMateriBatch", { ids }, `Menghapus ${ids.length} tahap terpilih...`);
+          state.selectedMateriIds.clear();
+          showToast(res.message || `${ids.length} tahap dihapus.`, "success");
+          await loadDashboardDosen();
+        }
+      );
+    }
+
+    function openModalEditTahapById(idMateri) {
+      const raw = (state.dosenData.materi_list || []).find(x => String(x.ID_Materi) === String(idMateri));
+      if (!raw) return;
+      openModalEditTahap({ ...raw, parsed: parseStepMeta(raw) });
+    }
+
+    function renderAlurBelajarDosen() {
+      const container = document.getElementById("dosen-alur-list");
+      const list = getFilteredMateriDosen();
 
       const totalMhs = state.dosenData.kpi.total_mahasiswa || 1;
       const progresList = state.dosenData.progres_list || [];
 
       if (list.length === 0) {
+        syncMateriBatchBar();
         container.innerHTML = `<div class="p-8 text-center bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500">Belum ada tahapan belajar pada kelas ini. Klik <b>+ Paket 7 Aktivitas Pertemuan</b> atau <b>Salin Alur ke Multi-Kelas</b>.</div>`;
         return;
       }
@@ -2042,28 +2372,35 @@
       container.innerHTML = list.map(m => {
         const selesaiCount = progresList.filter(p => p.ID_Materi === m.ID_Materi).length;
         const pct = Math.min(100, Math.round((selesaiCount / totalMhs) * 100));
+        const isChecked = state.selectedMateriIds.has(String(m.ID_Materi));
+        const dlText = m.parsed.meta.deadline ? `<span class="px-2 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">Tenggat: ${escapeHtml(m.parsed.meta.deadline)}${m.parsed.meta.kunci_deadline === false ? " (Fleksibel)" : ""}</span>` : "";
         return `
-          <div class="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">P${m.Pertemuan_Ke} • Tahap ${m.parsed.meta.urutan}</span>
-                <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${m.parsed.meta.jenis}</span>
-                <span class="text-[11px] text-slate-500">${m.parsed.meta.durasi} mnt • ${m.parsed.meta.moda}</span>
+          <div class="p-4 bg-white border ${isChecked ? 'border-rose-300 bg-rose-50/20' : 'border-slate-200'} rounded-2xl shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <input type="checkbox" class="materi-select-chk mt-1 rounded text-rose-600 cursor-pointer" data-id="${escapeHtml(m.ID_Materi)}" ${isChecked ? "checked" : ""} aria-label="Pilih tahap ${escapeHtml(m.Judul_Materi)}" onchange="toggleMateriSelection('${escapeHtml(m.ID_Materi)}', this.checked)" />
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">P${m.Pertemuan_Ke} • Tahap ${m.parsed.meta.urutan}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${escapeHtml(m.parsed.meta.jenis)}</span>
+                  <span class="text-[11px] text-slate-500">${m.parsed.meta.durasi} mnt • ${escapeHtml(m.parsed.meta.moda)}</span>
+                  ${dlText}
+                </div>
+                <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(m.Judul_Materi)}</h4>
+                <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(m.parsed.instruksi || "-")}</p>
               </div>
-              <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(m.Judul_Materi)}</h4>
-              <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(m.parsed.instruksi || "-")}</p>
             </div>
-            <div class="flex items-center gap-3 shrink-0">
+            <div class="flex items-center gap-3 shrink-0 pl-6 sm:pl-0">
               <div class="text-right">
                 <span class="text-[11px] font-bold text-emerald-700 block">${selesaiCount}/${totalMhs} Selesai (${pct}%)</span>
                 <div class="w-24 h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1"><div class="h-full bg-emerald-500" style="width:${pct}%"></div></div>
               </div>
-              <button onclick='openModalEditTahap(${JSON.stringify(m)})' class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg" title="Edit Tahap"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
-              <button onclick="confirmDeleteMateri('${m.ID_Materi}', '${escapeHtml(m.Judul_Materi)}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg" title="Hapus Tahap"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="openModalEditTahapById('${escapeHtml(m.ID_Materi)}')" class="p-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg" title="Edit Tahap"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+              <button type="button" onclick="confirmDeleteMateri('${escapeHtml(m.ID_Materi)}', '${escapeHtml(m.Judul_Materi)}')" class="p-2 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-lg" title="Hapus Tahap"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
             </div>
           </div>
         `;
       }).join("");
+      syncMateriBatchBar();
       lucide.createIcons();
     }
 
@@ -2386,16 +2723,145 @@
       return fallbackGroup || "Kelompok 1";
     }
 
+    function parseDateTimeMsClient(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return null;
+      const iso = s.includes(" ") && !s.includes("T") ? s.replace(" ", "T") : s;
+      const ms = Date.parse(iso);
+      return Number.isNaN(ms) ? null : ms;
+    }
+
+    function getDefaultClassAccessSettingClient() {
+      return {
+        status_aktif: true,
+        waktu_mulai_kelas: "",
+        waktu_selesai_kelas: "",
+        izinkan_selama_kelas_aktif: true,
+        kecualikan_melewati_tenggat: true,
+        kunci_jika_tenggat_melebihi_kelas: false
+      };
+    }
+
+    function isClassCurrentlyActiveClient(setting) {
+      const cfg = { ...getDefaultClassAccessSettingClient(), ...(setting || {}) };
+      const nowMs = Date.now();
+      if (!cfg.status_aktif) {
+        return { active: false, code: "KELAS_NONAKTIF", message: "Kelas berstatus nonaktif / ditutup oleh dosen." };
+      }
+      const startMs = parseDateTimeMsClient(cfg.waktu_mulai_kelas);
+      if (startMs !== null && nowMs < startMs) {
+        return { active: false, code: "KELAS_BELUM_MULAI", message: "Waktu kelas berlangsung belum dimulai." };
+      }
+      const endMs = parseDateTimeMsClient(cfg.waktu_selesai_kelas);
+      if (endMs !== null && nowMs > endMs) {
+        return { active: false, code: "KELAS_BERAKHIR", message: "Waktu kelas berlangsung telah berakhir." };
+      }
+      return { active: true, code: "AKTIF", message: "Kelas sedang aktif berlangsung." };
+    }
+
+    function evaluateClassActivityAccessClient(setting, item) {
+      const cfg = { ...getDefaultClassAccessSettingClient(), ...(setting || {}) };
+      const nowMs = Date.now();
+      const classState = isClassCurrentlyActiveClient(cfg);
+      if (!classState.active) {
+        return { allowed: false, reasonCode: classState.code, reason: classState.message };
+      }
+      if (!cfg.izinkan_selama_kelas_aktif) {
+        return { allowed: false, reasonCode: "AKSES_DITUTUP", reason: "Pengaturan kelas menonaktifkan pengerjaan aktivitas." };
+      }
+      const openMs = parseDateTimeMsClient(item && item.waktu_buka);
+      if (openMs !== null && nowMs < openMs) {
+        return { allowed: false, reasonCode: "BELUM_BUKA", reason: "Aktivitas belum memasuki waktu buka yang dijadwalkan." };
+      }
+      const classEndMs = parseDateTimeMsClient(cfg.waktu_selesai_kelas);
+      const baseDlMs = parseDateTimeMsClient(item && item.deadline);
+      const extraMin = Math.max(0, Number((item && item.tambahan_waktu_menit) || 0));
+      const itemDlMs = baseDlMs !== null ? (baseDlMs + extraMin * 60000) : null;
+
+      if (itemDlMs !== null && (!item || item.kunci_deadline !== false)) {
+        if (classEndMs !== null && itemDlMs > classEndMs && cfg.kunci_jika_tenggat_melebihi_kelas) {
+          return { allowed: false, reasonCode: "TENGGAT_MELEBIHI_KELAS", reason: "Tenggat waktu melebihi waktu kelas berlangsung." };
+        }
+        const limitMs = (classEndMs !== null && itemDlMs > classEndMs) ? classEndMs : itemDlMs;
+        if (cfg.kecualikan_melewati_tenggat && nowMs > limitMs) {
+          return { allowed: false, reasonCode: "LEWAT_TENGGAT", reason: "Tenggat waktu pengerjaan telah berakhir." };
+        }
+      }
+      return { allowed: true, reasonCode: "AKTIF", reason: "Kelas aktif — dapat dikerjakan." };
+    }
+
+    function renderDosenKelasStatusBadge() {
+      const badge = document.getElementById("dosen-kelas-status-badge");
+      if (!badge || !state.dosenData) return;
+      const cfg = state.dosenData.pengaturan_kelas || getDefaultClassAccessSettingClient();
+      const st = isClassCurrentlyActiveClient(cfg);
+      if (st.active) {
+        badge.textContent = cfg.waktu_selesai_kelas ? `Aktif s.d. ${cfg.waktu_selesai_kelas.slice(0, 16)}` : "Aktif";
+        badge.className = "px-1.5 py-0.5 rounded bg-emerald-400/30 text-white text-[10px] font-extrabold";
+      } else {
+        badge.textContent = st.code === "KELAS_NONAKTIF" ? "Ditutup" : "Berakhir";
+        badge.className = "px-1.5 py-0.5 rounded bg-rose-500 text-white text-[10px] font-extrabold";
+      }
+    }
+
+    function openPengaturanKelasModal() {
+      const mk = state.dosenData?.mata_kuliah || {};
+      const kelas = document.getElementById("dosen-select-kelas").value;
+      const cfg = state.dosenData?.pengaturan_kelas || getDefaultClassAccessSettingClient();
+      document.getElementById("set-kelas-info").textContent = `${mk.Nama_MK || "Mata Kuliah"} • Kelas ${kelas || "-"}`;
+      document.getElementById("set-kelas-status").value = cfg.status_aktif !== false ? "aktif" : "nonaktif";
+      document.getElementById("set-kelas-mulai").value = String(cfg.waktu_mulai_kelas || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("set-kelas-selesai").value = String(cfg.waktu_selesai_kelas || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("set-kelas-izinkan-aktif").checked = cfg.izinkan_selama_kelas_aktif !== false;
+      document.getElementById("set-kelas-kecuali-tenggat").checked = cfg.kecualikan_melewati_tenggat !== false;
+      document.getElementById("set-kelas-kunci-melebihi").checked = Boolean(cfg.kunci_jika_tenggat_melebihi_kelas);
+      openModal("modal-pengaturan-kelas");
+    }
+
+    function presetWaktuKelas(minutesFromNow) {
+      const startEl = document.getElementById("set-kelas-mulai");
+      const endEl = document.getElementById("set-kelas-selesai");
+      if (!minutesFromNow) {
+        startEl.value = "";
+        endEl.value = "";
+        return;
+      }
+      const toLocalInp = (d) => {
+        const pad = n => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      };
+      const now = new Date();
+      const end = new Date(now.getTime() + minutesFromNow * 60000);
+      if (!startEl.value) startEl.value = toLocalInp(now);
+      endEl.value = toLocalInp(end);
+    }
+
+    async function submitPengaturanKelas(e) {
+      e.preventDefault();
+      const res = await callApi("simpanPengaturanKelas", {
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value,
+        status_aktif: document.getElementById("set-kelas-status").value === "aktif",
+        waktu_mulai_kelas: document.getElementById("set-kelas-mulai").value.replace("T", " "),
+        waktu_selesai_kelas: document.getElementById("set-kelas-selesai").value.replace("T", " "),
+        izinkan_selama_kelas_aktif: document.getElementById("set-kelas-izinkan-aktif").checked,
+        kecualikan_melewati_tenggat: document.getElementById("set-kelas-kecuali-tenggat").checked,
+        kunci_jika_tenggat_melebihi_kelas: document.getElementById("set-kelas-kunci-melebihi").checked
+      }, "Menyimpan pengaturan akses kelas...");
+      closeModal("modal-pengaturan-kelas");
+      showToast(res.message || "Pengaturan kelas disimpan.", "success");
+      await loadDashboardDosen();
+    }
+
     function isTaskDeadlineLockedClient(tugas) {
-      const strictLock = String(tugas.Kunci_Deadline ?? tugas.kunci_deadline ?? "Ya") !== "Tidak";
-      if (!strictLock) return false;
-      const dlRaw = String(tugas.Deadline ?? tugas.deadline ?? "").trim();
-      if (!dlRaw) return false;
-      const isoStr = dlRaw.includes(" ") && !dlRaw.includes("T") ? dlRaw.replace(" ", "T") : dlRaw;
-      const baseMs = Date.parse(isoStr);
-      if (isNaN(baseMs)) return false;
-      const extraMin = Math.max(0, Number(tugas.Tambahan_Waktu_Menit ?? tugas.tambahan_waktu_menit ?? 0) || 0);
-      return Date.now() > (baseMs + extraMin * 60000);
+      const classCfg = state.dosenData?.pengaturan_kelas || state.mhsData?.pengaturan_kelas;
+      const decision = evaluateClassActivityAccessClient(classCfg, {
+        jenis: "tugas",
+        deadline: String(tugas.Deadline ?? tugas.deadline ?? ""),
+        kunci_deadline: String(tugas.Kunci_Deadline ?? tugas.kunci_deadline ?? "Ya") !== "Tidak",
+        tambahan_waktu_menit: Number(tugas.Tambahan_Waktu_Menit ?? tugas.tambahan_waktu_menit ?? 0) || 0
+      });
+      return !decision.allowed;
     }
 
     function populateTugasFilterDosen() {
@@ -2576,22 +3042,73 @@
     }
 
     function renderRekapNilai() {
-      const { mata_kuliah: mk, komponen_bobot, rekap_nilai } = state.dosenData;
+      const { mata_kuliah: mk, komponen_bobot, rekap_nilai, kpi } = state.dosenData;
       const badge = document.getElementById("bobot-info-badge");
       badge.innerHTML = Array.isArray(komponen_bobot) && komponen_bobot.length > 0
-        ? "Bobot RPS Aktif: " + komponen_bobot.map(c => `<b>${c.nama} ${c.bobot}%</b>`).join(" • ")
+        ? "Bobot RPS Aktif: " + komponen_bobot.map(c => `<b>${escapeHtml(c.nama)} ${c.bobot}%</b>`).join(" • ")
         : `Bobot Default: <b>Absen ${mk.Bobot_Absen}%</b> • <b>Tugas Ind ${mk.Bobot_Ind}%</b> • <b>Tugas Kel ${mk.Bobot_Kel}%</b> • <b>UTS ${mk.Bobot_UTS}%</b> • <b>UAS ${mk.Bobot_UAS}%</b>`;
-      document.getElementById("tbody-rekap-nilai").innerHTML = rekap_nilai.map(m => `
+
+      const summaryEl = document.getElementById("rekap-capaian-kelas-summary");
+      if (summaryEl) {
+        const list = rekap_nilai || [];
+        const layakCount = list.filter(m => m.layak_uas).length;
+        const avgAkhir = kpi?.rata_nilai_akhir ?? 0;
+        const avgKuis = kpi?.rata_kuis ?? 0;
+        const avgEval = kpi?.rata_evaluasi_alur ?? "-";
+        const avgSep = kpi?.rata_kuis_terpisah ?? "-";
+        const dist = kpi?.distribusi_mutu || {};
+        const distBadges = ["A", "AB", "B", "BC", "C", "D", "E"]
+          .filter(g => (dist[g] || 0) > 0)
+          .map(g => `<span class="px-1.5 py-0.5 rounded bg-white border border-slate-200 text-[10px] font-bold">${g}:${dist[g]}</span>`)
+          .join(" ");
+        summaryEl.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-[10px] font-bold uppercase text-slate-500 block">Mahasiswa / Layak UAS</span>
+            <span class="text-sm font-extrabold text-slate-900 tabular-nums">${list.length} Mhs (${layakCount} Layak)</span>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <span class="text-[10px] font-bold uppercase text-emerald-800 block">Rata Kehadiran</span>
+            <span class="text-sm font-extrabold text-emerald-700 tabular-nums">${kpi?.rata_kehadiran ?? 0}%</span>
+          </div>
+          <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+            <span class="text-[10px] font-bold uppercase text-sky-800 block">Rata Evaluasi Alur</span>
+            <span class="text-sm font-extrabold text-sky-800 tabular-nums">${avgEval !== null && avgEval !== undefined ? avgEval : '-'}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <span class="text-[10px] font-bold uppercase text-indigo-800 block">Rata Kuis Terpisah</span>
+            <span class="text-sm font-extrabold text-indigo-800 tabular-nums">${avgSep !== null && avgSep !== undefined ? avgSep : '-'}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-200">
+            <span class="text-[10px] font-bold uppercase text-purple-800 block">Rata Akhir Kuis CBT</span>
+            <span class="text-sm font-extrabold text-purple-900 tabular-nums">${avgKuis}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="text-[10px] font-bold uppercase text-amber-900 block">Rata Nilai Akhir</span>
+            <div class="flex flex-wrap items-center gap-1 mt-0.5"><span class="text-sm font-extrabold text-slate-900 tabular-nums">${avgAkhir}</span>${distBadges}</div>
+          </div>
+        `;
+      }
+
+      document.getElementById("tbody-rekap-nilai").innerHTML = (rekap_nilai || []).map(m => {
+        const evalPart = m.rata_evaluasi_alur !== null && m.rata_evaluasi_alur !== undefined ? `Eval: ${m.rata_evaluasi_alur}` : null;
+        const sepPart = m.rata_kuis_terpisah !== null && m.rata_kuis_terpisah !== undefined ? `Kuis: ${m.rata_kuis_terpisah}` : null;
+        const cbtSub = [evalPart, sepPart].filter(Boolean).join(" • ");
+        return `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-mono-code text-slate-600">${m.nim}</td><td class="p-3 font-bold text-slate-900">${escapeHtml(m.nama)}</td><td class="p-3 text-slate-600">${escapeHtml(m.kelompok)}</td>
           <td class="p-3 text-center font-semibold ${m.layak_uas ? 'text-emerald-600' : 'text-rose-600'}">${m.persen_absen}%</td>
-          <td class="p-3 text-center">${m.rata_individu}</td><td class="p-3 text-center">${m.rata_kelompok}</td><td class="p-3 text-center">${m.rata_kuis}</td>
+          <td class="p-3 text-center">${m.rata_individu}</td><td class="p-3 text-center">${m.rata_kelompok}</td>
+          <td class="p-3 text-center">
+            <span class="font-bold text-purple-800">${m.rata_kuis}</span>
+            ${cbtSub ? `<div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(cbtSub)}</div>` : ""}
+          </td>
           <td class="p-3 text-center font-semibold">${m.nilai_uts}</td><td class="p-3 text-center font-semibold">${m.nilai_uas}</td>
           <td class="p-3 text-center font-extrabold text-slate-900 bg-slate-50">${m.nilai_akhir}</td>
           <td class="p-3 text-center"><span class="px-2 py-0.5 rounded font-extrabold bg-sky-100 text-sky-800">${m.huruf_mutu}</span></td>
-          <td class="p-3 text-right"><button onclick='openUjianModal(${JSON.stringify(m)})' class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg">Input Nilai</button></td>
+          <td class="p-3 text-right"><button type="button" onclick="openUjianModalByNim('${escapeHtml(m.nim)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg">Input Nilai</button></td>
         </tr>
-      `).join("");
+      `;
+      }).join("");
     }
 
     function populateDropdownsMahasiswa() {
@@ -2641,6 +3158,20 @@
       document.getElementById("mhs-nilai-uts").textContent = p.nilai_uts !== null ? p.nilai_uts : "Belum ada";
       document.getElementById("mhs-nilai-uas").textContent = p.nilai_uas !== null ? p.nilai_uas : "Belum ada";
 
+      const mhsClassBanner = document.getElementById("mhs-kelas-access-banner");
+      if (mhsClassBanner) {
+        const clsCfg = res.pengaturan_kelas || getDefaultClassAccessSettingClient();
+        const clsState = res.status_kelas_aktif || isClassCurrentlyActiveClient(clsCfg);
+        mhsClassBanner.classList.remove("hidden");
+        if (clsState.active) {
+          mhsClassBanner.className = "p-3 rounded-xl border border-teal-200 bg-teal-50/70 text-teal-950 text-xs flex flex-wrap items-center justify-between gap-2";
+          mhsClassBanner.innerHTML = `<span class="font-extrabold">● Kelas Aktif Berlangsung</span><span class="text-[11px] font-semibold text-teal-800">${clsCfg.waktu_selesai_kelas ? `Batas waktu kelas: ${escapeHtml(clsCfg.waktu_selesai_kelas)} • ` : ""}Tugas, Alur Belajar &amp; Kuis dapat dikerjakan kecuali yang lewat/melebihi tenggat.</span>`;
+        } else {
+          mhsClassBanner.className = "p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-900 text-xs flex flex-wrap items-center justify-between gap-2";
+          mhsClassBanner.innerHTML = `<span class="font-extrabold">🔒 Kelas Ditutup / Berakhir</span><span class="text-[11px] font-semibold text-rose-700">${escapeHtml(clsState.message || "Pengerjaan tugas, alur belajar, dan kuis saat ini ditutup.")}</span>`;
+        }
+      }
+
       const liveBox = document.getElementById("mhs-live-session-box");
       if (res.sesi_aktif) {
         liveBox.classList.remove("hidden");
@@ -2657,6 +3188,7 @@
       renderTugasAndAbsenMahasiswa();
       renderKuisMahasiswa();
       renderForumMahasiswa();
+      renderRekapCapaianMahasiswa();
       lucide.createIcons();
     }
 
@@ -2706,11 +3238,144 @@
     }
 
     function switchMhsTab(tab) {
-      ["alur", "tugas", "kuis", "diskusi"].forEach(t => {
+      ["alur", "tugas", "kuis", "diskusi", "capaian"].forEach(t => {
         const btn = document.getElementById(`mtab-${t}`); const pan = document.getElementById(`mpanel-${t}`);
-        if (t === tab) { btn.className = "py-2 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-xs transition"; pan.classList.remove("hidden"); }
-        else { btn.className = "py-2 text-xs font-semibold rounded-lg text-slate-600 transition"; pan.classList.add("hidden"); }
+        if (!btn || !pan) return;
+        const extraCol = t === "capaian" ? "col-span-2 sm:col-span-1 " : "";
+        if (t === tab) { btn.className = `${extraCol}py-2 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-xs transition`; pan.classList.remove("hidden"); }
+        else { btn.className = `${extraCol}py-2 text-xs font-semibold rounded-lg text-slate-600 transition`; pan.classList.add("hidden"); }
       });
+    }
+
+    function renderRekapCapaianMahasiswa() {
+      const cont = document.getElementById("mhs-rekap-capaian-container");
+      if (!cont || !state.mhsData) return;
+      const data = state.mhsData;
+      const matList = data.materi_list || [];
+      const selesaiMat = matList.filter(m => m.selesai).length;
+      const progresPct = matList.length > 0 ? Math.round((selesaiMat / matList.length) * 100) : 0;
+      const absenStat = data.statistik_absen || { hadir: 0, total_sesi: 0, persen: 100, layak_uas: true };
+      const computeFallbackRc = () => {
+        const tugasList = data.daftar_tugas || [];
+        const indList = tugasList.filter(t => t.kategori === "Individu");
+        const kelList = tugasList.filter(t => t.kategori === "Kelompok");
+        const rInd = indList.length > 0 ? Math.round((indList.reduce((a, b) => a + (b.nilai !== null ? Number(b.nilai) : 0), 0) / indList.length) * 100) / 100 : 0;
+        const rKel = kelList.length > 0 ? Math.round((kelList.reduce((a, b) => a + (b.nilai !== null ? Number(b.nilai) : 0), 0) / kelList.length) * 100) / 100 : 0;
+        const kList = data.daftar_kuis || [];
+        const doneK = kList.filter(k => k.sudah_kerja && k.skor !== null && k.kategori !== "UTS" && k.kategori !== "UAS");
+        const rKuis = doneK.length > 0 ? Math.round((doneK.reduce((a, b) => a + Number(b.skor || 0), 0) / doneK.length) * 100) / 100 : 0;
+        const uts = Number(data.profil?.nilai_uts ?? 0);
+        const uas = Number(data.profil?.nilai_uas ?? 0);
+        const mk = data.mata_kuliah || { Bobot_Absen: 10, Bobot_Ind: 20, Bobot_Kel: 20, Bobot_UTS: 25, Bobot_UAS: 25 };
+        const defs = [
+          { nama: "Kehadiran", nilai: absenStat.persen, bobot: Number(mk.Bobot_Absen) || 10 },
+          { nama: "Tugas Individu", nilai: rInd, bobot: Number(mk.Bobot_Ind) || 20 },
+          { nama: "Tugas Kelompok", nilai: rKel, bobot: Number(mk.Bobot_Kel) || 20 },
+          { nama: "UTS", nilai: uts, bobot: Number(mk.Bobot_UTS) || 25 },
+          { nama: "UAS", nilai: uas, bobot: Number(mk.Bobot_UAS) || 25 }
+        ];
+        const bkd = defs.map(d => ({ ...d, kontribusi: Math.round(((d.nilai * d.bobot) / 100 + Number.EPSILON) * 100) / 100 }));
+        const na = Math.round((bkd.reduce((a, b) => a + b.kontribusi, 0) + Number.EPSILON) * 100) / 100;
+        const hm = na >= 80 ? "A" : na >= 75 ? "AB" : na >= 70 ? "B" : na >= 65 ? "BC" : na >= 60 ? "C" : na >= 50 ? "D" : "E";
+        return { rata_individu: rInd, rata_kelompok: rKel, rata_kuis: rKuis, rata_evaluasi_alur: null, rata_kuis_terpisah: null, komponen_breakdown: bkd, cbt_pertemuan_details: [], nilai_akhir: na, huruf_mutu: hm };
+      };
+      const rc = data.rekap_capaian || computeFallbackRc();
+      const breakdown = rc.komponen_breakdown || [];
+      const cbtDetails = rc.cbt_pertemuan_details || [];
+      const rataKuis = rc.rata_kuis ?? 0;
+      const rataEval = rc.rata_evaluasi_alur;
+      const rataSep = rc.rata_kuis_terpisah;
+      const nilaiAkhir = rc.nilai_akhir ?? 0;
+      const hurufMutu = rc.huruf_mutu || "-";
+
+      cont.innerHTML = `
+        <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Rekapitulasi Capaian &amp; Transparansi Nilai</h3>
+              <p class="text-xs text-slate-500">Rincian bobot nilai, kontribusi Evaluasi Alur Pembelajaran, Kuis CBT, Tugas, dan Kehadiran secara transparan.</p>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-sky-50 border border-sky-200 text-right">
+              <span class="text-[10px] font-bold uppercase text-sky-700 block">Nilai Akhir Sementara</span>
+              <span class="text-lg font-extrabold text-sky-900 tabular-nums">${nilaiAkhir} <span class="px-2 py-0.5 ml-1 rounded bg-sky-600 text-white text-xs">${escapeHtml(hurufMutu)}</span></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <span class="text-[11px] font-bold uppercase text-emerald-800 block">Kehadiran</span>
+              <span class="text-lg font-extrabold text-emerald-800">${absenStat.persen}%</span>
+              <span class="text-[11px] text-emerald-700 block">${absenStat.hadir}/${absenStat.total_sesi} Sesi</span>
+            </div>
+            <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200">
+              <span class="text-[11px] font-bold uppercase text-sky-800 block">Progres Alur</span>
+              <span class="text-lg font-extrabold text-sky-900">${progresPct}%</span>
+              <span class="text-[11px] text-sky-700 block">${selesaiMat}/${matList.length} Tahap</span>
+            </div>
+            <div class="p-3 rounded-xl bg-purple-50/70 border border-purple-200">
+              <span class="text-[11px] font-bold uppercase text-purple-800 block">Akhir Kuis CBT</span>
+              <span class="text-lg font-extrabold text-purple-900">${rataKuis}</span>
+              <span class="text-[11px] text-purple-700 block">Eval Alur: ${rataEval ?? '-'} | Kuis: ${rataSep ?? '-'}</span>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
+              <span class="text-[11px] font-bold uppercase text-amber-800 block">Rata Tugas</span>
+              <span class="text-lg font-extrabold text-amber-900">${rc.rata_individu ?? 0} / ${rc.rata_kelompok ?? 0}</span>
+              <span class="text-[11px] text-amber-700 block">Individu / Kelompok</span>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Rincian Bobot &amp; Kontribusi Nilai Akhir</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs tabular-nums">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold">
+                  <tr><th class="p-3">Komponen Penilaian</th><th class="p-3 text-center">Skor</th><th class="p-3 text-center">Bobot</th><th class="p-3 text-right">Kontribusi ke Nilai Akhir</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${breakdown.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-slate-400">Rincian bobot belum tersedia.</td></tr>` : breakdown.map(b => `
+                    <tr>
+                      <td class="p-3 font-bold text-slate-800">${escapeHtml(b.nama)}</td>
+                      <td class="p-3 text-center font-semibold text-slate-700">${b.nilai}</td>
+                      <td class="p-3 text-center font-semibold text-slate-500">${b.bobot}%</td>
+                      <td class="p-3 text-right font-extrabold text-sky-800">${b.kontribusi}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+                ${breakdown.length > 0 ? `<tfoot class="bg-slate-50 border-t border-slate-200 font-extrabold text-slate-900"><tr><td class="p-3" colspan="2">Total Nilai Akhir</td><td class="p-3 text-center">100%</td><td class="p-3 text-right text-sky-800">${nilaiAkhir} (${escapeHtml(hurufMutu)})</td></tr></tfoot>` : ""}
+              </table>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-800">Rincian Evaluasi Alur Pembelajaran &amp; Kuis CBT per Pertemuan</h4>
+            <div class="overflow-x-auto border border-slate-200 rounded-xl">
+              <table class="w-full text-left text-xs tabular-nums">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold">
+                  <tr><th class="p-3">Pertemuan</th><th class="p-3">Pretest / Posttest</th><th class="p-3">Evaluasi Alur Pembelajaran</th><th class="p-3">Kuis Terpisah</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${cbtDetails.length === 0 ? `<tr><td colspan="4" class="p-4 text-center text-slate-400">Belum ada skor Evaluasi Alur atau Kuis CBT tercatat.</td></tr>` : cbtDetails.map(d => {
+                    const evalBadges = (d.evaluasi_alur || []).length === 0
+                      ? `<span class="text-slate-400">-</span>`
+                      : d.evaluasi_alur.map(ev => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-900 text-[11px]">${escapeHtml(ev.judul)}: <b>${ev.skor ?? '-'}</b>${ev.source ? ` <span class="text-[10px] text-sky-700">(${ev.source})</span>` : ""}</span>`).join("");
+                    const kuisBadges = (d.kuis_harian || []).length === 0
+                      ? `<span class="text-slate-400">-</span>`
+                      : d.kuis_harian.map(kh => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-900 text-[11px]">${escapeHtml(kh.judul)}: <b>${kh.skor ?? '-'}</b></span>`).join("");
+                    return `
+                      <tr>
+                        <td class="p-3 font-bold text-slate-900">Pertemuan ${d.pertemuan}</td>
+                        <td class="p-3 text-slate-700">Pre: <b>${d.pretest ?? '-'}</b> / Post: <b>${d.posttest ?? '-'}</b> ${d.pre_post_avg !== null ? `(Avg <b>${d.pre_post_avg}</b>)` : ""}</td>
+                        <td class="p-3">${evalBadges}</td>
+                        <td class="p-3">${kuisBadges}</td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
     }
 
     function renderAlurBelajarMahasiswa() {
@@ -2743,52 +3408,82 @@
         const linkedK = (isEval && m.parsed.meta.ref_id) ? (state.mhsData.daftar_kuis || []).find(k => k.id_kuis === m.parsed.meta.ref_id) : null;
         const needOpenMat = Boolean(m.URL_Konten) && !state.openedMateriIds.has(m.ID_Materi);
 
+        const stepDecision = evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
+          jenis: "alur",
+          deadline: m.parsed.meta.deadline || "",
+          kunci_deadline: m.parsed.meta.kunci_deadline !== false
+        });
+        const stepLocked = Boolean(m.terkunci_akses) || !stepDecision.allowed;
+        const stepLockReason = m.alasan_kunci || stepDecision.reason;
+        const linkedTaskLocked = linkedT ? (Boolean(linkedT.deadline_terkunci) || !evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
+          jenis: "tugas",
+          deadline: linkedT.deadline,
+          kunci_deadline: linkedT.kunci_deadline !== false,
+          tambahan_waktu_menit: linkedT.tambahan_waktu_menit || 0
+        }).allowed) : false;
+        const linkedKuisLocked = linkedK ? (Boolean(linkedK.terkunci_akses) || !evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
+          jenis: "kuis",
+          waktu_buka: linkedK.waktu_buka,
+          deadline: linkedK.waktu_tutup,
+          kunci_deadline: true
+        }).allowed) : false;
+
         if (unlocked) {
           if (m.URL_Konten) {
             actionButtons += `<button onclick="openInAppViewer('${escapeHtml(m.Judul_Materi)}', '${m.URL_Konten}', '${m.ID_Materi}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">Buka Materi</button>`;
           }
-          if (isDiskusi) {
-            actionButtons += `<button onclick="goToMhsForum(${m.Pertemuan_Ke})" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg">Buka Forum Diskusi</button>`;
-          } else if (isTugas && linkedT) {
-            if (linkedT.deadline_terkunci) {
-              actionButtons += `<span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-lg">🔒 Tenggat Terkunci</span>`;
-            } else {
-              actionButtons += `<button onclick='openSubmitTugasModal(${JSON.stringify(linkedT)})' class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">${linkedT.sudah_kumpul ? "Perbarui Tugas" : "Kumpulkan Tugas"}</button>`;
+          if (stepLocked) {
+            actionButtons += `<span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-lg">🔒 ${escapeHtml(stepLockReason)}</span>`;
+            gateNote = stepLockReason;
+          } else {
+            if (isDiskusi) {
+              actionButtons += `<button onclick="goToMhsForum(${m.Pertemuan_Ke})" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg">Buka Forum Diskusi</button>`;
+            } else if (isTugas && linkedT) {
+              if (linkedTaskLocked) {
+                actionButtons += `<span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-lg">🔒 ${escapeHtml(linkedT.alasan_kunci || "Tenggat Terkunci")}</span>`;
+              } else {
+                actionButtons += `<button onclick='openSubmitTugasModal(${JSON.stringify(linkedT)})' class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">${linkedT.sudah_kumpul ? "Perbarui Tugas" : "Kumpulkan Tugas"}</button>`;
+              }
+            } else if (linkedK && !linkedK.sudah_kerja) {
+              if (linkedKuisLocked) {
+                actionButtons += `<span class="px-2.5 py-1 bg-rose-100 text-rose-800 text-xs font-bold rounded-lg">🔒 ${escapeHtml(linkedK.alasan_kunci || "Evaluasi Terkunci")}</span>`;
+              } else {
+                actionButtons += `<button onclick="startCbtExam('${linkedK.id_kuis}')" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg">Kerjakan Soal Evaluasi</button>`;
+              }
             }
-          } else if (linkedK && !linkedK.sudah_kerja) {
-            actionButtons += `<button onclick="startCbtExam('${linkedK.id_kuis}')" class="px-3 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg">Kerjakan Soal Evaluasi</button>`;
-          }
 
-          const syaratTerpenuhi =
-            (!isDiskusi || fStat.completed) &&
-            (!isTugas || !linkedT || linkedT.sudah_kumpul) &&
-            (!isEval || !linkedK || linkedK.sudah_kerja) &&
-            !needOpenMat;
+            const syaratTerpenuhi =
+              (!isDiskusi || fStat.completed) &&
+              (!isTugas || !linkedT || linkedT.sudah_kumpul) &&
+              (!isEval || !linkedK || linkedK.sudah_kerja) &&
+              !needOpenMat;
 
-          if (!m.selesai) {
-            if (syaratTerpenuhi) {
-              actionButtons += `<button onclick="tandaiSelesaiTahap('${m.ID_Materi}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg">Tandai Selesai</button>`;
-            } else if (isTugas && linkedT && !linkedT.sudah_kumpul) {
-              gateNote = "Wajib mengumpulkan tugas ini terlebih dahulu sebelum melanjutkan tahap berikutnya.";
-            } else if (isEval && linkedK && !linkedK.sudah_kerja) {
-              gateNote = "Wajib menyelesaikan soal evaluasi CBT sebelum melanjutkan.";
-            } else if (needOpenMat) {
-              gateNote = "Buka materi pembelajaran terlebih dahulu untuk mengaktifkan tombol selesai.";
+            if (!m.selesai) {
+              if (syaratTerpenuhi) {
+                actionButtons += `<button onclick="tandaiSelesaiTahap('${m.ID_Materi}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg">Tandai Selesai</button>`;
+              } else if (isTugas && linkedT && !linkedT.sudah_kumpul) {
+                gateNote = linkedTaskLocked ? (linkedT.alasan_kunci || "Tenggat tugas terkunci.") : "Wajib mengumpulkan tugas ini terlebih dahulu sebelum melanjutkan tahap berikutnya.";
+              } else if (isEval && linkedK && !linkedK.sudah_kerja) {
+                gateNote = linkedKuisLocked ? (linkedK.alasan_kunci || "Evaluasi CBT terkunci.") : "Wajib menyelesaikan soal evaluasi CBT sebelum melanjutkan.";
+              } else if (needOpenMat) {
+                gateNote = "Buka materi pembelajaran terlebih dahulu untuk mengaktifkan tombol selesai.";
+              }
             }
           }
         }
 
         return `
-          <div class="p-4 rounded-2xl border ${m.selesai ? 'bg-emerald-50/40 border-emerald-200' : unlocked ? 'bg-white border-sky-300 shadow-xs' : 'bg-slate-100/80 border-slate-200 opacity-75'} space-y-2.5">
+          <div class="p-4 rounded-2xl border ${m.selesai ? 'bg-emerald-50/40 border-emerald-200' : stepLocked ? 'bg-rose-50/30 border-rose-200' : unlocked ? 'bg-white border-sky-300 shadow-xs' : 'bg-slate-100/80 border-slate-200 opacity-75'} space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex items-center gap-1.5 mb-1">
+                <div class="flex flex-wrap items-center gap-1.5 mb-1">
                   <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">P${m.Pertemuan_Ke} • Tahap ${m.parsed.meta.urutan}</span>
-                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${m.parsed.meta.jenis}</span>
+                  <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${escapeHtml(m.parsed.meta.jenis)}</span>
+                  ${m.parsed.meta.deadline ? `<span class="px-2 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 text-[10px] font-bold">Tenggat: ${escapeHtml(m.parsed.meta.deadline)}</span>` : ""}
                 </div>
                 <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(m.Judul_Materi)}</h4>
               </div>
-              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${m.selesai ? 'bg-emerald-100 text-emerald-800' : unlocked ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-600'}">${m.selesai ? "✓ Selesai" : unlocked ? "▶ Aktif" : "🔒 Terkunci"}</span>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${m.selesai ? 'bg-emerald-100 text-emerald-800' : stepLocked ? 'bg-rose-100 text-rose-800' : unlocked ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-600'}">${m.selesai ? "✓ Selesai" : stepLocked ? "🔒 Terkunci" : unlocked ? "▶ Aktif" : "🔒 Terkunci"}</span>
             </div>
             <p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(m.parsed.instruksi || "")}</p>
             ${isDiskusi ? `
@@ -2797,7 +3492,7 @@
                 <span class="px-2.5 py-1 rounded-lg ${fStat.peerReplies >= fStat.minReplies ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">Balas Mahasiswa Lain: ${fStat.peerReplies}/${fStat.minReplies}</span>
               </div>
             ` : ""}
-            ${gateNote ? `<p class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg">${gateNote}</p>` : ""}
+            ${gateNote ? `<p class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg">${escapeHtml(gateNote)}</p>` : ""}
             ${unlocked ? `<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">${actionButtons}</div>` : `<p class="text-[11px] text-slate-500 italic">Selesaikan tahap sebelumnya untuk membuka aktivitas ini.</p>`}
           </div>
         `;
@@ -2816,7 +3511,18 @@
       const tList = state.mhsData.daftar_tugas || [];
       document.getElementById("mhs-tugas-list").innerHTML = tList.length === 0
         ? `<div class="bg-white p-5 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada tugas.</div>`
-        : tList.map(t => `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5"><div class="flex items-start justify-between gap-2"><div><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${t.kategori}${t.target_kelompok ? ` (${escapeHtml(t.target_kelompok)})` : ""}</span><span class="text-[11px] text-slate-400 ml-1.5">Deadline: ${t.deadline}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(t.judul)}</h4></div>${t.nilai !== null ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm">${t.nilai}</span>` : ""}</div><p class="text-xs text-slate-600">${escapeHtml(t.instruksi || "-")}</p>${t.feedback ? `<div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-950"><b>Evaluasi Dosen:</b> ${escapeHtml(t.feedback)}</div>` : ""}<div class="flex items-center justify-between pt-2 border-t border-slate-100"><span class="text-xs font-bold ${t.sudah_kumpul ? 'text-emerald-600' : t.deadline_terkunci ? 'text-rose-600' : 'text-amber-600'}">${t.sudah_kumpul ? "✓ Sudah Dikumpulkan" : t.deadline_terkunci ? "🔒 Tenggat Terkunci" : "Belum Dikumpulkan"}</span>${t.deadline_terkunci ? `<span class="px-3 py-1 bg-rose-100 text-rose-800 text-[11px] font-bold rounded-lg">Melewati Batas Waktu</span>` : `<button onclick='openSubmitTugasModal(${JSON.stringify(t)})' class="px-3.5 py-1.5 bg-sky-600 text-white text-xs font-bold rounded-xl">${t.sudah_kumpul ? "Perbarui Link" : "Kumpulkan"}</button>`}</div></div>`).join("");
+        : tList.map(t => {
+            const clientDecision = evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
+              jenis: "tugas",
+              deadline: t.deadline,
+              kunci_deadline: t.kunci_deadline !== false,
+              tambahan_waktu_menit: t.tambahan_waktu_menit || 0
+            });
+            const locked = Boolean(t.deadline_terkunci) || !clientDecision.allowed;
+            const lockMsg = t.alasan_kunci || clientDecision.reason || "Melewati Batas Waktu";
+            const tObj = { ...t, deadline_terkunci: locked, alasan_kunci: lockMsg };
+            return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5"><div class="flex items-start justify-between gap-2"><div><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${t.kategori}${t.target_kelompok ? ` (${escapeHtml(t.target_kelompok)})` : ""}</span><span class="text-[11px] text-slate-400 ml-1.5">Deadline: ${escapeHtml(t.deadline)}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(t.judul)}</h4></div>${t.nilai !== null ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm">${t.nilai}</span>` : ""}</div><p class="text-xs text-slate-600">${escapeHtml(t.instruksi || "-")}</p>${t.feedback ? `<div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-950"><b>Evaluasi Dosen:</b> ${escapeHtml(t.feedback)}</div>` : ""}<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"><span class="text-xs font-bold ${t.sudah_kumpul ? 'text-emerald-600' : locked ? 'text-rose-600' : 'text-amber-600'}">${t.sudah_kumpul ? "✓ Sudah Dikumpulkan" : locked ? "🔒 Terkunci" : "Belum Dikumpulkan"}</span>${locked ? `<span class="px-3 py-1 bg-rose-100 text-rose-800 text-[11px] font-bold rounded-lg">${escapeHtml(lockMsg)}</span>` : `<button onclick='openSubmitTugasModal(${JSON.stringify(tObj)})' class="px-3.5 py-1.5 bg-sky-600 text-white text-xs font-bold rounded-xl">${t.sudah_kumpul ? "Perbarui Link" : "Kumpulkan"}</button>`}</div></div>`;
+          }).join("");
       const rList = state.mhsData.riwayat_absen || [];
       document.getElementById("mhs-riwayat-absen-list").innerHTML = rList.length === 0
         ? `<div class="p-5 text-center text-xs text-slate-400">Belum ada riwayat presensi.</div>`
@@ -2827,7 +3533,17 @@
       const container = document.getElementById("mhs-kuis-list");
       const kList = state.mhsData.daftar_kuis || [];
       if (kList.length === 0) { container.innerHTML = `<div class="p-6 bg-white rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada kuis CBT yang diterbitkan untuk kelas Anda.</div>`; return; }
-      container.innerHTML = kList.map(k => `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800">${k.skor}</span></div>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`).join("");
+      container.innerHTML = kList.map(k => {
+        const clientDec = evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
+          jenis: "kuis",
+          waktu_buka: k.waktu_buka || "",
+          deadline: k.waktu_tutup || "",
+          kunci_deadline: true
+        });
+        const locked = !k.sudah_kerja && (Boolean(k.terkunci_akses) || !clientDec.allowed);
+        const lockReason = k.alasan_kunci || clientDec.reason || "Akses kuis ditutup.";
+        return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800">${k.skor}</span></div>` : locked ? `<span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">🔒 ${escapeHtml(lockReason)}</span>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`;
+      }).join("");
     }
 
     // --- LOGO PROFIL KAMPUS (KOMPRESI ADAPTIF < 42KB) ---
@@ -2980,6 +3696,8 @@
     function openModalTambahTahap() {
       document.getElementById("modal-tahap-title").textContent = "Tambah Tahap Belajar";
       document.getElementById("tahap-id-materi").value = ""; document.getElementById("tahap-judul").value = ""; document.getElementById("tahap-url").value = ""; document.getElementById("tahap-instruksi").value = "";
+      document.getElementById("tahap-deadline").value = "";
+      document.getElementById("tahap-kunci-deadline").checked = true;
       onTahapJenisChange(); openModal("modal-tahap-belajar");
     }
     function openModalEditTahap(m) {
@@ -2988,6 +3706,8 @@
       document.getElementById("tahap-urutan").value = m.parsed.meta.urutan || 1; document.getElementById("tahap-durasi").value = m.parsed.meta.durasi || 20;
       document.getElementById("tahap-jenis").value = m.parsed.meta.jenis || "Materi Pokok"; document.getElementById("tahap-moda").value = m.parsed.meta.moda || "Asinkron";
       document.getElementById("tahap-judul").value = m.Judul_Materi; document.getElementById("tahap-url").value = m.URL_Konten || ""; document.getElementById("tahap-instruksi").value = m.parsed.instruksi || "";
+      document.getElementById("tahap-deadline").value = String(m.parsed.meta.deadline || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("tahap-kunci-deadline").checked = m.parsed.meta.kunci_deadline !== false;
       onTahapJenisChange(m.parsed.meta.ref_id || ""); openModal("modal-tahap-belajar");
     }
     function onTahapJenisChange(selectedRef = "") {
@@ -3006,7 +3726,16 @@
       const idMateri = document.getElementById("tahap-id-materi").value;
       const jenis = document.getElementById("tahap-jenis").value;
       const refId = (jenis === "Tugas" || jenis === "Evaluasi") ? document.getElementById("tahap-ref-id").value : "";
-      const meta = { urutan: Number(document.getElementById("tahap-urutan").value) || 1, jenis, durasi: Number(document.getElementById("tahap-durasi").value) || 20, moda: document.getElementById("tahap-moda").value, deadline: "", ref_id: refId };
+      const dlRaw = document.getElementById("tahap-deadline").value;
+      const meta = {
+        urutan: Number(document.getElementById("tahap-urutan").value) || 1,
+        jenis,
+        durasi: Number(document.getElementById("tahap-durasi").value) || 20,
+        moda: document.getElementById("tahap-moda").value,
+        deadline: dlRaw ? dlRaw.replace("T", " ") : "",
+        kunci_deadline: document.getElementById("tahap-kunci-deadline").checked,
+        ref_id: refId
+      };
       if (jenis === "Diskusi") { meta.min_posts = 1; meta.min_replies = 2; }
       const deskripsi = `[STEP:${JSON.stringify(meta)}] ${document.getElementById("tahap-instruksi").value.trim()}`;
       const tipeMap = { "Video Pembelajaran": "Video", "Salindia": "Slide", "Diskusi": "Diskusi", "Tugas": "Tugas", "Evaluasi": "Evaluasi" };
@@ -3247,19 +3976,55 @@
       const res = await callApi("nilaiTugas", { id_submisi: document.getElementById("nilai-id-submisi").value, nilai: document.getElementById("nilai-skor-utama").value, feedback: document.getElementById("nilai-feedback").value, pengecualian_nim: overrides }, "Menyimpan nilai...");
       closeModal("modal-nilai-tugas"); showToast(res.message, "success"); await loadDashboardDosen();
     }
+    function openUjianModalByNim(nim) {
+      const m = (state.dosenData?.rekap_nilai || []).find(x => String(x.nim) === String(nim));
+      if (m) openUjianModal(m);
+    }
     function openUjianModal(m) {
       document.getElementById("ujian-nim").value = m.nim; document.getElementById("ujian-mhs-info").textContent = `${m.nama} (${m.nim})`;
       document.getElementById("ujian-uts").value = m.nilai_uts; document.getElementById("ujian-uas").value = m.nilai_uas;
-      const dailyKuis = (state.dosenData.kuis_list || []).filter(k => (k.Status || "Terbit") === "Terbit" && (k.Kategori === "Pretest" || k.Kategori === "Posttest" || k.Kategori === "Kuis"));
+      const activeQuizzes = (state.dosenData.kuis_list || []).filter(k => (k.Status || "Terbit") === "Terbit");
       const hasilList = state.dosenData.hasil_kuis_list || [];
       const manualMap = m.manual_kuis_map || {};
+
+      const evalSteps = (state.dosenData.materi_list || [])
+        .map(mat => ({ mat, parsed: parseStepMeta(mat) }))
+        .filter(({ mat, parsed }) => parsed.meta.jenis === "Evaluasi" || mat.Tipe === "Evaluasi");
+      const linkedQuizIds = new Set(evalSteps.map(x => x.parsed.meta.ref_id).filter(Boolean));
+      const evalInputItems = [];
+      const seenEvalKeys = new Set();
+
+      activeQuizzes.filter(k => k.Kategori === "Evaluasi" || (linkedQuizIds.has(k.ID_Kuis) && k.Kategori !== "UTS" && k.Kategori !== "UAS")).forEach(k => {
+        seenEvalKeys.add(k.ID_Kuis);
+        const cbt = hasilList.find(h => h.ID_Kuis === k.ID_Kuis && String(h.NIM) === String(m.nim));
+        const curVal = manualMap[k.ID_Kuis] !== undefined ? manualMap[k.ID_Kuis] : (cbt ? cbt.Skor : "");
+        evalInputItems.push({ key: k.ID_Kuis, label: `P${k.Pertemuan_Ke || 1} • Evaluasi CBT: ${k.Judul_Kuis}`, curVal });
+      });
+      evalSteps.forEach(({ mat, parsed }) => {
+        const refId = parsed.meta.ref_id;
+        if (!refId || !seenEvalKeys.has(refId)) {
+          const key = mat.ID_Materi;
+          if (!seenEvalKeys.has(key)) {
+            seenEvalKeys.add(key);
+            const curVal = manualMap[key] !== undefined ? manualMap[key] : "";
+            evalInputItems.push({ key, label: `P${mat.Pertemuan_Ke || 1} • Evaluasi Alur: ${mat.Judul_Materi}`, curVal });
+          }
+        }
+      });
+
+      document.getElementById("ujian-eval-alur-list").innerHTML = evalInputItems.length === 0
+        ? `<p class="text-[11px] text-slate-400 col-span-2">Belum ada tahap Evaluasi pada Alur Pembelajaran atau slot Evaluasi terbit.</p>`
+        : evalInputItems.map(item => `<div><label class="block text-[11px] font-bold text-slate-700 mb-1">${escapeHtml(item.label)}</label><input type="number" min="0" max="100" step="0.01" placeholder="Kosong / CBT" data-manual-kuis-id="${escapeHtml(item.key)}" value="${item.curVal}" class="w-full px-2.5 py-1.5 text-xs border border-sky-300 rounded-lg" /></div>`).join("");
+
+      const dailyKuis = activeQuizzes.filter(k => !seenEvalKeys.has(k.ID_Kuis) && (k.Kategori === "Pretest" || k.Kategori === "Posttest" || k.Kategori === "Kuis"));
       document.getElementById("ujian-kuis-manual-list").innerHTML = dailyKuis.length === 0
-        ? `<p class="text-[11px] text-slate-400 col-span-2">Belum ada slot Pretest/Posttest/Kuis Harian terbit.</p>`
+        ? `<p class="text-[11px] text-slate-400 col-span-2">Belum ada slot Pretest/Posttest/Kuis Terpisah terbit.</p>`
         : dailyKuis.map(k => {
             const cbt = hasilList.find(h => h.ID_Kuis === k.ID_Kuis && String(h.NIM) === String(m.nim));
             const curVal = manualMap[k.ID_Kuis] !== undefined ? manualMap[k.ID_Kuis] : (cbt ? cbt.Skor : "");
-            return `<div><label class="block text-[11px] font-bold text-slate-700 mb-1">P${k.Pertemuan_Ke || 1} • ${k.Kategori}: ${escapeHtml(k.Judul_Kuis)}</label><input type="number" min="0" max="100" step="0.01" placeholder="Kosong / CBT" data-manual-kuis-id="${k.ID_Kuis}" value="${curVal}" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-lg" /></div>`;
+            return `<div><label class="block text-[11px] font-bold text-slate-700 mb-1">P${k.Pertemuan_Ke || 1} • ${escapeHtml(k.Kategori)}: ${escapeHtml(k.Judul_Kuis)}</label><input type="number" min="0" max="100" step="0.01" placeholder="Kosong / CBT" data-manual-kuis-id="${k.ID_Kuis}" value="${curVal}" class="w-full px-2.5 py-1.5 text-xs border border-purple-300 rounded-lg" /></div>`;
           }).join("");
+
       document.getElementById("ujian-custom-komponen-list").innerHTML = (state.dosenData.komponen_bobot || []).filter(c => c.sumber === "manual").map(c => `<div><label class="block text-xs font-bold text-slate-700 mb-1">${escapeHtml(c.nama)} (Bobot ${c.bobot}%)</label><input type="number" min="0" max="100" step="0.01" data-custom-kode="${c.kode}" value="${(m.nilai_komponen && m.nilai_komponen[c.kode]) || 0}" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>`).join("");
       openModal("modal-nilai-ujian");
     }
@@ -3273,19 +4038,20 @@
         const val = inp.value.trim();
         manual_kuis_map[inp.getAttribute("data-manual-kuis-id")] = val === "" ? "" : (Number(val) || 0);
       });
-      await callApi("simpanNilaiKuisManual", { nim, manual_kuis_map }, "Menyimpan nilai kuis manual...");
+      await callApi("simpanNilaiKuisManual", { nim, manual_kuis_map }, "Menyimpan nilai evaluasi & kuis...");
       const res = await callApi("simpanNilaiUjian", { nim, nilai_uts: document.getElementById("ujian-uts").value, nilai_uas: document.getElementById("ujian-uas").value, nilai_komponen }, "Menyimpan nilai ujian...");
       closeModal("modal-nilai-ujian"); showToast(res.message, "success"); await loadDashboardDosen();
     }
-    async function openBuatSlotKuisManual() {
-      const kat = "Kuis";
+    async function openBuatSlotKuisManual(kategori = "Kuis") {
+      const kat = kategori === "Evaluasi" ? "Evaluasi" : "Kuis";
+      const judul = kat === "Evaluasi" ? "Evaluasi Alur Manual" : "Kuis Terpisah Manual";
       const res = await callApi("buatSlotKuisManual", {
         id_mk: document.getElementById("dosen-select-mk").value,
         kelas: document.getElementById("dosen-select-kelas").value,
         pertemuan_ke: 1,
         kategori: kat,
-        judul_kuis: "Kuis Harian Manual"
-      }, "Membuat slot kuis manual...");
+        judul_kuis: judul
+      }, `Membuat slot ${judul}...`);
       showToast(res.message, "success"); await loadDashboardDosen();
     }
     function renderProgresCbtDashboard() {
@@ -3293,44 +4059,505 @@
       const progCont = document.getElementById("progres-alur-mhs-container");
       if (!cbtCont || !progCont || !state.dosenData) return;
       const rekap = state.dosenData.rekap_nilai || [];
+      const kpi = state.dosenData.kpi || {};
       const pFilter = document.getElementById("cbt-filter-pertemuan").value;
-      cbtCont.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase"><tr><th class="p-3">NIM &amp; Nama</th><th class="p-3">Rincian Pretest / Posttest / Kuis Harian</th><th class="p-3 text-center">Akhir Kuis CBT</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
+
+      const avgItems = rekap.length > 0 ? Math.round((rekap.reduce((a, m) => a + (Number(m.cbt_total_item) || 0), 0) / rekap.length) * 10) / 10 : 0;
+      const kpiAkhirEl = document.getElementById("cbt-kpi-akhir");
+      const kpiEvalEl = document.getElementById("cbt-kpi-eval");
+      const kpiSepEl = document.getElementById("cbt-kpi-terpisah");
+      const kpiItemEl = document.getElementById("cbt-kpi-items");
+      if (kpiAkhirEl) kpiAkhirEl.textContent = kpi.rata_kuis ?? 0;
+      if (kpiEvalEl) kpiEvalEl.textContent = kpi.rata_evaluasi_alur !== null && kpi.rata_evaluasi_alur !== undefined && kpi.rata_evaluasi_alur !== 0 ? kpi.rata_evaluasi_alur : (rekap.some(m => m.rata_evaluasi_alur !== null && m.rata_evaluasi_alur !== undefined) ? (kpi.rata_evaluasi_alur ?? 0) : "-");
+      if (kpiSepEl) kpiSepEl.textContent = kpi.rata_kuis_terpisah !== null && kpi.rata_kuis_terpisah !== undefined && kpi.rata_kuis_terpisah !== 0 ? kpi.rata_kuis_terpisah : (rekap.some(m => m.rata_kuis_terpisah !== null && m.rata_kuis_terpisah !== undefined) ? (kpi.rata_kuis_terpisah ?? 0) : "-");
+      if (kpiItemEl) kpiItemEl.textContent = avgItems;
+
+      cbtCont.innerHTML = `<table class="w-full text-left text-xs tabular-nums"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold"><tr><th class="p-3">NIM &amp; Nama</th><th class="p-3">Pretest / Posttest</th><th class="p-3">Evaluasi Alur Pembelajaran</th><th class="p-3">Kuis Terpisah</th><th class="p-3 text-center">Akhir Kuis CBT</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
         const details = (m.cbt_pertemuan_details || []).filter(d => pFilter === "ALL" || String(d.pertemuan) === pFilter);
-        const badges = details.length === 0 ? '<span class="text-slate-400">Belum ada data</span>' : details.map(d => `<span class="inline-block mr-1.5 mb-1 px-2 py-1 rounded bg-slate-100 text-[11px]"><b>P${d.pertemuan}</b>: Pre ${d.pretest ?? '-'} / Post ${d.posttest ?? '-'} (Avg <b>${d.pre_post_avg ?? '-'}</b>)</span>`).join("");
-        return `<tr><td class="p-3"><b>${escapeHtml(m.nama)}</b><div class="text-[11px] font-mono text-slate-500">${m.nim}</div></td><td class="p-3">${badges}</td><td class="p-3 text-center font-extrabold text-purple-800">${m.rata_kuis}</td></tr>`;
+        const prePostHtml = details.filter(d => d.pretest !== null || d.posttest !== null).length === 0
+          ? '<span class="text-slate-400">-</span>'
+          : details.filter(d => d.pretest !== null || d.posttest !== null).map(d => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-slate-100 text-[11px]"><b>P${d.pertemuan}</b>: Pre ${d.pretest ?? '-'} / Post ${d.posttest ?? '-'} (Avg <b>${d.pre_post_avg ?? '-'}</b>)</span>`).join("");
+        const evalEntries = details.flatMap(d => (d.evaluasi_alur || []).map(ev => ({ ...ev, p: d.pertemuan })));
+        const evalHtml = evalEntries.length === 0
+          ? '<span class="text-slate-400">-</span>'
+          : evalEntries.map(ev => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-900 text-[11px]"><b>P${ev.p}</b> ${escapeHtml(ev.judul)}: <b>${ev.skor ?? '-'}</b>${ev.source ? ` <span class="text-[10px] text-sky-700">(${ev.source})</span>` : ""}</span>`).join("");
+        const kuisEntries = details.flatMap(d => (d.kuis_harian || []).map(kh => ({ ...kh, p: d.pertemuan })));
+        const kuisHtml = kuisEntries.length === 0
+          ? '<span class="text-slate-400">-</span>'
+          : kuisEntries.map(kh => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-900 text-[11px]"><b>P${kh.p}</b> ${escapeHtml(kh.judul)}: <b>${kh.skor ?? '-'}</b>${kh.source ? ` <span class="text-[10px] text-purple-700">(${kh.source})</span>` : ""}</span>`).join("");
+        return `<tr class="hover:bg-slate-50"><td class="p-3"><b>${escapeHtml(m.nama)}</b><div class="text-[11px] font-mono-code text-slate-500">${m.nim}</div></td><td class="p-3">${prePostHtml}</td><td class="p-3">${evalHtml}</td><td class="p-3">${kuisHtml}</td><td class="p-3 text-center"><span class="font-extrabold text-purple-800 text-sm">${m.rata_kuis}</span><div class="text-[10px] text-slate-500">${m.cbt_total_item ?? 0} item</div></td><td class="p-3 text-right"><button type="button" onclick="openUjianModalByNim('${escapeHtml(m.nim)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg">Input / Edit</button></td></tr>`;
       }).join("")}</tbody></table>`;
+
       const materiList = state.dosenData.materi_list || [];
       const progresList = state.dosenData.progres_list || [];
-      progCont.innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase"><tr><th class="p-3">Mahasiswa</th><th class="p-3">Capaian Tahap</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
+      progCont.innerHTML = `<table class="w-full text-left text-xs tabular-nums"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold"><tr><th class="p-3">Mahasiswa</th><th class="p-3">Capaian Tahap</th><th class="p-3 text-center">Rata Evaluasi Alur</th><th class="p-3">Status</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
         const done = materiList.filter(mat => progresList.some(p => p.ID_Materi === mat.ID_Materi && String(p.NIM) === String(m.nim))).length;
         const pct = materiList.length > 0 ? Math.round((done / materiList.length) * 100) : 0;
-        return `<tr><td class="p-3"><b>${escapeHtml(m.nama)}</b> (${m.nim})</td><td class="p-3 font-bold text-sky-700">${done}/${materiList.length} Tahap (${pct}%)</td><td class="p-3">${pct === 100 ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Selesai</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Berjalan</span>'}</td></tr>`;
+        return `<tr><td class="p-3"><b>${escapeHtml(m.nama)}</b> (${m.nim})</td><td class="p-3 font-bold text-sky-700">${done}/${materiList.length} Tahap (${pct}%)</td><td class="p-3 text-center font-bold text-sky-800">${m.rata_evaluasi_alur ?? '-'}</td><td class="p-3">${pct === 100 ? '<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Selesai</span>' : '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-bold">Berjalan</span>'}</td></tr>`;
       }).join("")}</tbody></table>`;
     }
+
+    const PO_BKD_RUBRIK = {
+      Pendidikan: [
+        { label: "Perkuliahan / Tutorial Teori (S1/Diploma)", defaultSks: 2.0, hasCalculator: true },
+        { label: "Praktikum / Laboratorium / Klinik (S1/Diploma)", defaultSks: 1.0, hasCalculator: true },
+        { label: "Perkuliahan Profesi Ners & Pascasarjana", defaultSks: 2.0, hasCalculator: true },
+        { label: "Pembimbingan Praktik Klinik Keperawatan (PKK)", defaultSks: 1.0 },
+        { label: "Pembimbingan Tugas Akhir / Skripsi", defaultSks: 1.0 },
+        { label: "Pengujian Tugas Akhir / Skripsi", defaultSks: 0.5 },
+        { label: "Pengembangan Bahan Ajar / Buku Ajar / Modul", defaultSks: 2.0 },
+        { label: "Pembimbing Akademik (Dosen Wali)", defaultSks: 1.0 }
+      ],
+      Penelitian: [
+        { label: "Artikel Jurnal Nasional Terakreditasi (SINTA 1–6)", defaultSks: 3.0 },
+        { label: "Artikel Jurnal Internasional Bereputasi (Scopus/WoS)", defaultSks: 5.0 },
+        { label: "Prosiding Seminar Nasional / Internasional", defaultSks: 1.5 },
+        { label: "Penelitian Hibah Internal / Dosen Pemula", defaultSks: 2.0 },
+        { label: "Hak Kekayaan Intelektual (HKI / Hak Cipta Buku Ajar)", defaultSks: 1.5 }
+      ],
+      Pengabdian: [
+        { label: "Pelaksanaan Pengabdian kepada Masyarakat (PkM) Terstruktur", defaultSks: 1.5 },
+        { label: "Pembinaan Masyarakat / Penyuluhan Kesehatan", defaultSks: 1.0 },
+        { label: "Publikasi Artikel Jurnal Pengabdian Masyarakat", defaultSks: 2.0 },
+        { label: "Program Kemitraan Masyarakat / Hibah PkM", defaultSks: 2.0 }
+      ],
+      Penunjang: [
+        { label: "Tim Gugus Kendali Mutu / Penyusun Borang Akreditasi", defaultSks: 1.5 },
+        { label: "Anggota Panitia / Badan pada Perguruan Tinggi", defaultSks: 1.0 },
+        { label: "Pengurus Organisasi Profesi (PPNI / AIPNI)", defaultSks: 1.0 },
+        { label: "Peserta Seminar / Workshop Kompetensi", defaultSks: 0.5 }
+      ]
+    };
+    let bkdManualMode = false;
+
+    function normalizeBkdPilar(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      if (s === "pengajaran" || s === "pendidikan") return "Pendidikan";
+      if (s === "penelitian") return "Penelitian";
+      if (s === "pengabdian" || s === "pkm") return "Pengabdian";
+      if (s === "penunjang") return "Penunjang";
+      return "Pendidikan";
+    }
+
+    function initBkdFormDefaults() {
+      const tglEl = document.getElementById("bkd-in-tgl");
+      const taEl = document.getElementById("bkd-in-ta");
+      const semEl = document.getElementById("bkd-in-semester");
+      const mkDataList = document.getElementById("bkd-mk-datalist");
+      if (tglEl && !tglEl.value) {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        tglEl.value = `${yyyy}-${mm}-${dd}`;
+      }
+      if (taEl && !taEl.value) {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = now.getMonth() + 1;
+        taEl.value = m >= 8 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+        if (semEl) semEl.value = (m >= 8 || m <= 1) ? "Ganjil" : "Genap";
+      }
+      if (mkDataList && state.initData && Array.isArray(state.initData.mata_kuliah)) {
+        mkDataList.innerHTML = state.initData.mata_kuliah.map(mk => `<option value="${escapeHtml(mk.Nama_MK)}"></option>`).join("");
+      }
+      const rubrikSel = document.getElementById("bkd-in-rubrik");
+      if (rubrikSel && rubrikSel.options.length === 0) {
+        onBkdPilarChange();
+      }
+    }
+
+    function toggleBkdManualMode(forceState) {
+      bkdManualMode = typeof forceState === "boolean" ? forceState : !bkdManualMode;
+      const rubrikSel = document.getElementById("bkd-in-rubrik");
+      const manBox = document.getElementById("bkd-manual-cat-box");
+      const toggleBtn = document.getElementById("bkd-btn-toggle-manual");
+      if (bkdManualMode) {
+        if (rubrikSel && [...rubrikSel.options].some(o => o.value === "__MANUAL__")) rubrikSel.value = "__MANUAL__";
+        if (manBox) manBox.classList.remove("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Pilih dari Daftar PO BKD";
+      } else {
+        if (manBox) manBox.classList.add("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Mode Isi Manual";
+        if (rubrikSel && rubrikSel.value === "__MANUAL__" && rubrikSel.options.length > 1) {
+          rubrikSel.selectedIndex = 0;
+        }
+      }
+      onBkdRubrikChange(true);
+    }
+
+    function onBkdPilarChange(preserveManual = bkdManualMode) {
+      const pilar = normalizeBkdPilar(document.getElementById("bkd-in-pilar").value);
+      const rubrikSel = document.getElementById("bkd-in-rubrik");
+      const options = PO_BKD_RUBRIK[pilar] || [];
+      rubrikSel.innerHTML = options.map(opt => `<option value="${escapeHtml(opt.label)}">${escapeHtml(opt.label)}</option>`).join("")
+        + `<option value="__MANUAL__">Isi Manual / Kategori Lainnya...</option>`;
+      if (preserveManual) {
+        rubrikSel.value = "__MANUAL__";
+        document.getElementById("bkd-manual-cat-box").classList.remove("hidden");
+        document.getElementById("bkd-btn-toggle-manual").textContent = "Pilih dari Daftar PO BKD";
+      } else {
+        bkdManualMode = false;
+        document.getElementById("bkd-manual-cat-box").classList.add("hidden");
+        document.getElementById("bkd-btn-toggle-manual").textContent = "Mode Isi Manual";
+      }
+      onBkdRubrikChange(preserveManual);
+    }
+
+    function onBkdRubrikChange(skipResetManual = false) {
+      const pilar = normalizeBkdPilar(document.getElementById("bkd-in-pilar").value);
+      const val = document.getElementById("bkd-in-rubrik").value;
+      const manBox = document.getElementById("bkd-manual-cat-box");
+      const calcBox = document.getElementById("bkd-calc-box");
+      const toggleBtn = document.getElementById("bkd-btn-toggle-manual");
+      const isManual = val === "__MANUAL__";
+
+      if (isManual) {
+        bkdManualMode = true;
+        manBox.classList.remove("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Pilih dari Daftar PO BKD";
+      } else if (!skipResetManual) {
+        bkdManualMode = false;
+        manBox.classList.add("hidden");
+        if (toggleBtn) toggleBtn.textContent = "Mode Isi Manual";
+      }
+
+      const found = (PO_BKD_RUBRIK[pilar] || []).find(o => o.label === val);
+      if (calcBox) {
+        if (pilar === "Pendidikan" && (found?.hasCalculator || isManual)) {
+          calcBox.classList.remove("hidden");
+          recalculateTeachingSksPreview();
+        } else {
+          calcBox.classList.add("hidden");
+        }
+      }
+      if (found && !document.getElementById("bkd-in-id").value) {
+        document.getElementById("bkd-in-sks").value = Number(found.defaultSks).toFixed(2);
+      }
+    }
+
+    function computeTeachingSksClient() {
+      const mkName = (document.getElementById("bkd-calc-mk")?.value || "").trim() || "Mata Kuliah";
+      const mode = document.getElementById("bkd-calc-mode")?.value || "per_kelas";
+      const sksMk = Math.max(0.5, Number(document.getElementById("bkd-calc-sks-mk")?.value) || 2);
+      const rawMhs = String(document.getElementById("bkd-calc-mhs")?.value || "40").trim();
+      const kapasitas = 40;
+      if (mode === "total_mahasiswa") {
+        const totalMhs = Math.max(1, Number(rawMhs.replace(/[^0-9.]/g, "")) || 40);
+        const rombel = Math.max(1, Math.ceil(totalMhs / kapasitas));
+        const totalSks = Math.round((sksMk * rombel + Number.EPSILON) * 100) / 100;
+        return { mkName, rombel, totalSks, text: `${totalMhs} mhs / ${kapasitas} kap = ${rombel} rombel × ${sksMk} SKS = ${totalSks.toFixed(2)} SKS BKD`, judul: `Pengampuan MK ${mkName} (${totalMhs} Mhs / ${rombel} Rombel)` };
+      }
+      const list = rawMhs.split(/[,;\s]+/).map(x => Number(x)).filter(n => !isNaN(n) && n > 0);
+      const counts = list.length > 0 ? list : [40];
+      let rombelTotal = 0;
+      counts.forEach(c => { rombelTotal += Math.max(1, Math.ceil(c / kapasitas)); });
+      const totalSks = Math.round((sksMk * rombelTotal + Number.EPSILON) * 100) / 100;
+      return { mkName, rombel: rombelTotal, totalSks, text: `${counts.length} kelas (${rombelTotal} rombel standar ${kapasitas} mhs) × ${sksMk} SKS = ${totalSks.toFixed(2)} SKS BKD`, judul: `Pengampuan MK ${mkName} (${counts.length} Kelas / ${rombelTotal} Rombel)` };
+    }
+
+    function recalculateTeachingSksPreview() {
+      const el = document.getElementById("bkd-calc-preview");
+      if (!el) return;
+      const calc = computeTeachingSksClient();
+      el.textContent = `Estimasi: ${calc.text}`;
+    }
+
+    function applyTeachingCalcToBkdForm() {
+      const calc = computeTeachingSksClient();
+      document.getElementById("bkd-in-judul").value = calc.judul;
+      document.getElementById("bkd-in-sks").value = calc.totalSks.toFixed(2);
+      showToast(`SKS mengajar (${calc.totalSks.toFixed(2)} SKS) diterapkan ke form.`, "success");
+    }
+
+    function getBkdPeriodKeyClient(item, granularity) {
+      const tgl = String(item.Tanggal || "").slice(0, 10);
+      if (granularity === "Harian") return tgl || "Tanpa Tanggal";
+      if (granularity === "Mingguan") {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(tgl)) return "Tanpa Tanggal";
+        const d = new Date(`${tgl}T00:00:00`);
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        const monday = new Date(d.setDate(diff));
+        return `Minggu ${monday.toISOString().slice(0, 10)}`;
+      }
+      if (granularity === "Bulanan") return tgl.length >= 7 ? tgl.slice(0, 7) : "Tanpa Bulan";
+      if (granularity === "Trimester") {
+        if (item.Trimester) return `${item.Tahun_Ajaran || tgl.slice(0, 4)} • ${item.Trimester}`;
+        const m = Number(tgl.slice(5, 7)) || 1;
+        return `${tgl.slice(0, 4) || "2026"} • Trimester ${Math.min(4, Math.max(1, Math.ceil(m / 3)))}`;
+      }
+      if (granularity === "Tahun Ajaran") {
+        if (item.Tahun_Ajaran) return String(item.Tahun_Ajaran);
+        const y = Number(tgl.slice(0, 4)) || 2026;
+        const m = Number(tgl.slice(5, 7)) || 9;
+        return m >= 8 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+      }
+      const sem = item.Semester || ((Number(tgl.slice(5, 7)) >= 8 || Number(tgl.slice(5, 7)) <= 1) ? "Ganjil" : "Genap");
+      const ta = item.Tahun_Ajaran || (() => {
+        const y = Number(tgl.slice(0, 4)) || 2026;
+        const m = Number(tgl.slice(5, 7)) || 9;
+        return m >= 8 ? `${y}/${y + 1}` : `${y - 1}/${y}`;
+      })();
+      return `${sem} ${ta}`;
+    }
+
     function renderBkdTridarmaDashboard() {
       const cont = document.getElementById("bkd-summary-container");
       if (!cont || !state.dosenData) return;
-      const list = state.dosenData.bkd_list || [];
+      const rawList = state.dosenData.bkd_list || [];
+
+      const semFilterEl = document.getElementById("bkd-filter-semester");
+      if (semFilterEl) {
+        const prevSem = semFilterEl.value;
+        const semKeys = [...new Set(rawList.map(x => getBkdPeriodKeyClient(x, "Semester")))].sort().reverse();
+        semFilterEl.innerHTML = `<option value="ALL">Semua Semester</option>` + semKeys.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+        if (prevSem && [...semFilterEl.options].some(o => o.value === prevSem)) semFilterEl.value = prevSem;
+      }
+
+      const granularity = document.getElementById("bkd-granularity").value;
       const pilarFilter = document.getElementById("bkd-filter-pilar").value;
-      const filtered = list.filter(x => pilarFilter === "ALL" || x.Pilar === pilarFilter);
-      const totalSks = filtered.reduce((a, b) => a + (Number(b.Beban_SKS) || 0), 0);
-      cont.innerHTML = `<div class="p-3 bg-slate-900 text-white rounded-xl text-xs font-bold flex items-center justify-between"><span>Total Beban Kinerja Terfilter (${filtered.length} Kegiatan)</span><span class="text-sky-400 text-sm">${totalSks} SKS</span></div><div class="overflow-x-auto border border-slate-200 rounded-xl"><table class="w-full text-left text-xs"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase"><tr><th class="p-3">Tanggal</th><th class="p-3">Pilar</th><th class="p-3">Judul Kegiatan</th><th class="p-3 text-center">SKS</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">${filtered.map(item => `<tr><td class="p-3 font-mono">${escapeHtml(item.Tanggal)}</td><td class="p-3 font-bold">${escapeHtml(item.Pilar)}</td><td class="p-3">${escapeHtml(item.Judul_Kegiatan)}</td><td class="p-3 text-center font-bold">${item.Beban_SKS}</td><td class="p-3 text-right"><button type="button" onclick="hapusBkdEntry('${item.ID_BKD}')" class="text-rose-600 font-bold">Hapus</button></td></tr>`).join("")}</tbody></table></div>`;
+      const semFilter = semFilterEl ? semFilterEl.value : "ALL";
+
+      const semesterFiltered = rawList.filter(x => semFilter === "ALL" || getBkdPeriodKeyClient(x, "Semester") === semFilter);
+      const filtered = semesterFiltered.filter(x => pilarFilter === "ALL" || normalizeBkdPilar(x.Pilar) === normalizeBkdPilar(pilarFilter));
+
+      const pilars = ["Pendidikan", "Penelitian", "Pengabdian", "Penunjang"];
+      const pilarStats = {};
+      pilars.forEach(p => { pilarStats[p] = { total: 0, count: 0, selesai: 0, proses: 0 }; });
+      let totalAllSks = 0;
+      let selesaiSks = 0;
+      let prosesSks = 0;
+
+      semesterFiltered.forEach(item => {
+        const p = normalizeBkdPilar(item.Pilar);
+        const sks = Number(item.Beban_SKS) || 0;
+        const isProses = String(item.Status_BKD || "Selesai").toLowerCase() === "proses";
+        totalAllSks += sks;
+        if (isProses) prosesSks += sks;
+        else selesaiSks += sks;
+        pilarStats[p].total += sks;
+        pilarStats[p].count += 1;
+        if (isProses) pilarStats[p].proses += sks;
+        else pilarStats[p].selesai += sks;
+      });
+      totalAllSks = Math.round((totalAllSks + Number.EPSILON) * 100) / 100;
+      const pendPenelSks = Math.round((pilarStats.Pendidikan.total + pilarStats.Penelitian.total + Number.EPSILON) * 100) / 100;
+      const abmasPenunjangSks = Math.round((pilarStats.Pengabdian.total + pilarStats.Penunjang.total + Number.EPSILON) * 100) / 100;
+
+      let statusText = "Memenuhi Syarat PO BKD (12–16 SKS)";
+      let statusCls = "bg-emerald-50 border-emerald-300 text-emerald-900";
+      let barCls = "bg-emerald-500";
+      if (totalAllSks < 12) {
+        statusText = `Belum Memenuhi Minimum BKD (${totalAllSks.toFixed(2)} / 12.00 SKS)`;
+        statusCls = "bg-amber-50 border-amber-300 text-amber-900";
+        barCls = "bg-amber-500";
+      } else if (totalAllSks > 16) {
+        statusText = `Melebihi Batas Maksimum BKD (${totalAllSks.toFixed(2)} > 16.00 SKS)`;
+        statusCls = "bg-rose-50 border-rose-300 text-rose-900";
+        barCls = "bg-rose-500";
+      } else if (pendPenelSks < 9) {
+        statusText = `Pendidikan + Penelitian Belum Mencapai 9 SKS (${pendPenelSks.toFixed(2)} SKS)`;
+        statusCls = "bg-amber-50 border-amber-300 text-amber-900";
+        barCls = "bg-amber-500";
+      }
+      const barPct = Math.min(100, Math.round((totalAllSks / 16) * 100));
+
+      const periodMap = {};
+      filtered.forEach(item => {
+        const key = getBkdPeriodKeyClient(item, granularity);
+        if (!periodMap[key]) periodMap[key] = { periode: key, Pendidikan: 0, Penelitian: 0, Pengabdian: 0, Penunjang: 0, total: 0, count: 0 };
+        const p = normalizeBkdPilar(item.Pilar);
+        const sks = Number(item.Beban_SKS) || 0;
+        periodMap[key][p] += sks;
+        periodMap[key].total += sks;
+        periodMap[key].count += 1;
+      });
+      const periodRows = Object.values(periodMap).sort((a, b) => b.periode.localeCompare(a.periode));
+      const filteredTotalSks = filtered.reduce((a, b) => a + (Number(b.Beban_SKS) || 0), 0);
+
+      cont.innerHTML = `
+        <div class="p-4 rounded-2xl border ${statusCls} space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider block">Rekapitulasi Capaian &amp; Kepatuhan PO BKD</span>
+              <p class="text-sm font-extrabold">${statusText}</p>
+            </div>
+            <div class="text-right tabular-nums">
+              <span class="text-xl font-extrabold">${totalAllSks.toFixed(2)}</span>
+              <span class="text-xs font-bold opacity-80">/ 12–16 SKS Target</span>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-white/80 rounded-full overflow-hidden border border-black/10">
+            <div class="h-full ${barCls} transition-all duration-500" style="width:${barPct}%"></div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-bold tabular-nums">
+            <span>Pendidikan + Penelitian: ${pendPenelSks.toFixed(2)} SKS (Syarat ≥ 9 SKS)</span>
+            <span>Pengabdian + Penunjang: ${abmasPenunjangSks.toFixed(2)} SKS</span>
+            <span>Selesai: ${selesaiSks.toFixed(2)} SKS • Proses: ${prosesSks.toFixed(2)} SKS</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
+          ${pilars.map(p => {
+            const st = pilarStats[p];
+            const pct = totalAllSks > 0 ? Math.round((st.total / totalAllSks) * 100) : 0;
+            return `<div class="p-3 bg-white border border-slate-200 rounded-xl shadow-xs">
+              <span class="text-[11px] font-bold uppercase text-slate-500 block">${p}</span>
+              <span class="text-base font-extrabold text-slate-900">${st.total.toFixed(2)} SKS</span>
+              <span class="text-[11px] text-slate-500 block">${st.count} Kegiatan (${pct}%)</span>
+            </div>`;
+          }).join("")}
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs font-extrabold text-slate-700">
+            <span>Rekapitulasi Capaian per Periode (${escapeHtml(granularity)})</span>
+            <span class="text-sky-700 tabular-nums">${filtered.length} Kegiatan • ${filteredTotalSks.toFixed(2)} SKS</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="bg-slate-50/70 border-b border-slate-200 text-slate-600 uppercase font-bold">
+                <tr><th class="p-2.5">Periode</th><th class="p-2.5 text-center">Pendidikan</th><th class="p-2.5 text-center">Penelitian</th><th class="p-2.5 text-center">Pengabdian</th><th class="p-2.5 text-center">Penunjang</th><th class="p-2.5 text-right">Total SKS</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${periodRows.length === 0 ? `<tr><td colspan="6" class="p-4 text-center text-slate-400">Belum ada data pada filter ini.</td></tr>` : periodRows.map(r => `
+                  <tr>
+                    <td class="p-2.5 font-bold text-slate-800">${escapeHtml(r.periode)}</td>
+                    <td class="p-2.5 text-center">${r.Pendidikan.toFixed(2)}</td>
+                    <td class="p-2.5 text-center">${r.Penelitian.toFixed(2)}</td>
+                    <td class="p-2.5 text-center">${r.Pengabdian.toFixed(2)}</td>
+                    <td class="p-2.5 text-center">${r.Penunjang.toFixed(2)}</td>
+                    <td class="p-2.5 text-right font-extrabold text-sky-800">${r.total.toFixed(2)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900 text-white flex items-center justify-between text-xs font-bold">
+            <span>Rincian Kegiatan Tridarma &amp; Penunjang (${filtered.length} Catatan)</span>
+            <span class="text-sky-400 tabular-nums">${filteredTotalSks.toFixed(2)} SKS</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold">
+                <tr><th class="p-3">Tanggal &amp; Periode</th><th class="p-3">Pilar &amp; Rubrik PO BKD</th><th class="p-3">Judul Kegiatan</th><th class="p-3 text-center">SKS</th><th class="p-3 text-center">Status</th><th class="p-3 text-right">Aksi</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${filtered.length === 0 ? `<tr><td colspan="6" class="p-5 text-center text-slate-400">Belum ada catatan kegiatan Tridarma. Gunakan formulir di samping untuk menambahkan.</td></tr>` : filtered.map(item => {
+                  const pNorm = normalizeBkdPilar(item.Pilar);
+                  const statusLabel = item.Status_BKD || "Selesai";
+                  const statusBadgeCls = statusLabel === "Proses" ? "bg-amber-100 text-amber-800" : "bg-emerald-100 text-emerald-800";
+                  return `<tr class="hover:bg-slate-50">
+                    <td class="p-3 font-mono-code text-slate-600 whitespace-nowrap">${escapeHtml(String(item.Tanggal || "").slice(0, 10))}<div class="text-[10px] font-sans text-slate-400">${escapeHtml(item.Semester || "")} ${escapeHtml(item.Tahun_Ajaran || "")}</div></td>
+                    <td class="p-3"><span class="font-bold text-slate-900">${escapeHtml(pNorm)}</span><div class="text-[11px] text-slate-500">${escapeHtml(item.Kategori_BKD || "-")}</div></td>
+                    <td class="p-3 font-semibold text-slate-800">${escapeHtml(item.Judul_Kegiatan)}${item.Bukti_URL ? ` <div><a href="${escapeHtml(item.Bukti_URL)}" target="_blank" rel="noopener" class="text-[11px] font-bold text-sky-600 hover:underline">Lihat Bukti ↗</a></div>` : ""}</td>
+                    <td class="p-3 text-center font-extrabold text-sky-800">${Number(item.Beban_SKS || 0).toFixed(2)}</td>
+                    <td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeCls}">${escapeHtml(statusLabel)}</span></td>
+                    <td class="p-3 text-right whitespace-nowrap space-x-1.5">
+                      <button type="button" onclick="editBkdEntryById('${escapeHtml(item.ID_BKD)}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg">Edit</button>
+                      <button type="button" onclick="hapusBkdEntry('${item.ID_BKD}')" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold rounded-lg">Hapus</button>
+                    </td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
     }
+
+    function editBkdEntryById(idBkd) {
+      const item = (state.dosenData?.bkd_list || []).find(x => String(x.ID_BKD) === String(idBkd));
+      if (item) editBkdEntry(item);
+    }
+
+    function editBkdEntry(item) {
+      const pNorm = normalizeBkdPilar(item.Pilar);
+      document.getElementById("bkd-in-id").value = item.ID_BKD || "";
+      document.getElementById("bkd-form-title").textContent = "Edit Kegiatan Tridarma & BKD";
+      document.getElementById("bkd-btn-submit").textContent = "Perbarui Kegiatan BKD";
+      document.getElementById("bkd-btn-cancel-edit").classList.remove("hidden");
+      document.getElementById("bkd-in-pilar").value = pNorm;
+      onBkdPilarChange(false);
+
+      const kat = String(item.Kategori_BKD || "").trim();
+      const rubrikSel = document.getElementById("bkd-in-rubrik");
+      const matchesRubrik = [...rubrikSel.options].some(o => o.value === kat && o.value !== "__MANUAL__");
+      if (matchesRubrik) {
+        rubrikSel.value = kat;
+        toggleBkdManualMode(false);
+      } else {
+        rubrikSel.value = "__MANUAL__";
+        document.getElementById("bkd-in-kategori-manual").value = kat;
+        toggleBkdManualMode(true);
+      }
+      document.getElementById("bkd-in-judul").value = item.Judul_Kegiatan || "";
+      document.getElementById("bkd-in-sks").value = Number(item.Beban_SKS || 1).toFixed(2);
+      document.getElementById("bkd-in-tgl").value = String(item.Tanggal || "").slice(0, 10);
+      if (item.Semester) document.getElementById("bkd-in-semester").value = item.Semester;
+      if (item.Tahun_Ajaran) document.getElementById("bkd-in-ta").value = item.Tahun_Ajaran;
+      document.getElementById("bkd-in-status").value = item.Status_BKD || "Selesai";
+      document.getElementById("bkd-in-bukti").value = item.Bukti_URL || "";
+      document.getElementById("form-bkd-tridarma").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function resetBkdForm() {
+      document.getElementById("bkd-in-id").value = "";
+      document.getElementById("bkd-form-title").textContent = "Catat Kegiatan Tridarma & Penunjang";
+      document.getElementById("bkd-btn-submit").textContent = "+ Simpan Kegiatan BKD";
+      document.getElementById("bkd-btn-cancel-edit").classList.add("hidden");
+      document.getElementById("bkd-in-judul").value = "";
+      document.getElementById("bkd-in-kategori-manual").value = "";
+      document.getElementById("bkd-in-bukti").value = "";
+      document.getElementById("bkd-in-status").value = "Selesai";
+      toggleBkdManualMode(false);
+      onBkdRubrikChange(true);
+    }
+
     async function submitBkdTridarma(e) {
       e.preventDefault();
+      const pilar = normalizeBkdPilar(document.getElementById("bkd-in-pilar").value);
+      const rubrikVal = document.getElementById("bkd-in-rubrik").value;
+      const manualCat = document.getElementById("bkd-in-kategori-manual").value.trim();
+      const kategoriBkd = (rubrikVal === "__MANUAL__" || bkdManualMode)
+        ? (manualCat || "Kegiatan Manual / Lainnya")
+        : rubrikVal;
+
+      const tgl = document.getElementById("bkd-in-tgl").value;
       const res = await callApi("simpanBkdTridarma", {
-        tanggal: document.getElementById("bkd-in-tgl").value,
-        pilar: document.getElementById("bkd-in-pilar").value,
+        id_bkd: document.getElementById("bkd-in-id").value || undefined,
+        tanggal: tgl,
+        tahun_ajaran: document.getElementById("bkd-in-ta").value.trim(),
+        semester: document.getElementById("bkd-in-semester").value,
+        pilar: pilar,
+        kategori_bkd: kategoriBkd,
         judul_kegiatan: document.getElementById("bkd-in-judul").value.trim(),
-        beban_sks: Number(document.getElementById("bkd-in-sks").value) || 1,
+        beban_sks: Number(document.getElementById("bkd-in-sks").value) || 0,
+        status_bkd: document.getElementById("bkd-in-status").value,
+        bukti_url: document.getElementById("bkd-in-bukti").value.trim(),
         id_mk: document.getElementById("dosen-select-mk").value,
         kelas: document.getElementById("dosen-select-kelas").value
       }, "Menyimpan catatan Tridarma & BKD...");
-      document.getElementById("bkd-in-judul").value = ""; showToast(res.message, "success"); await loadDashboardDosen();
+      resetBkdForm();
+      showToast(res.message, "success");
+      await loadDashboardDosen();
     }
     async function hapusBkdEntry(idBkd) {
       const res = await callApi("hapusBkdTridarma", { id_bkd: idBkd }, "Menghapus catatan BKD...");
       showToast(res.message, "success"); await loadDashboardDosen();
+    }
+    function exportBkdCSV() {
+      const list = (state.dosenData && state.dosenData.bkd_list) || [];
+      const headers = ["ID_BKD", "Tanggal", "Tahun_Ajaran", "Semester", "Pilar", "Kategori_PO_BKD", "Judul_Kegiatan", "Beban_SKS", "Status", "Bukti_URL"];
+      const rows = list.map(x => [x.ID_BKD, x.Tanggal, `"${x.Tahun_Ajaran || ""}"`, x.Semester || "", normalizeBkdPilar(x.Pilar), `"${(x.Kategori_BKD || "").replace(/"/g, '""')}"`, `"${(x.Judul_Kegiatan || "").replace(/"/g, '""')}"`, x.Beban_SKS, x.Status_BKD || "Selesai", `"${x.Bukti_URL || ""}"`]);
+      const a = document.createElement("a");
+      a.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n"));
+      a.download = `Rekap_Tridarma_BKD.csv`;
+      a.click();
     }
     function openAturBobotModal() {
       const container = document.getElementById("bobot-rows-container"); container.innerHTML = "";
@@ -3405,7 +4632,7 @@
       showToast(res.message, "success"); await loadDashboardMahasiswa();
     }
     function openSubmitTugasModal(t) {
-      if (t.deadline_terkunci) return showToast("Tenggat waktu tugas telah berakhir & terkunci.", "error");
+      if (t.deadline_terkunci) return showToast(t.alasan_kunci || "Tenggat waktu tugas telah berakhir & terkunci.", "error");
       document.getElementById("submit-id-tugas").value = t.id_tugas; document.getElementById("submit-link-karya").value = t.link_karya || "";
       document.getElementById("submit-tugas-info").innerHTML = `<b>${escapeHtml(t.judul)}</b> (${t.kategori})<br/><span class="text-slate-500">Deadline: ${t.deadline}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span>`;
       openModal("modal-submit-tugas");
@@ -3441,8 +4668,8 @@
 
     function exportRekapCSV() {
       const { mata_kuliah: mk, rekap_nilai } = state.dosenData;
-      const headers = ["NIM", "Nama_Lengkap", "Kelompok", "Persen_Absen", "Tugas_Ind", "Tugas_Kel", "Kuis_CBT", "UTS", "UAS", "Nilai_Akhir", "Huruf_Mutu"];
-      const rows = rekap_nilai.map(m => [m.nim, `"${m.nama}"`, `"${m.kelompok}"`, m.persen_absen, m.rata_individu, m.rata_kelompok, m.rata_kuis, m.nilai_uts, m.nilai_uas, m.nilai_akhir, m.huruf_mutu]);
+      const headers = ["NIM", "Nama_Lengkap", "Kelompok", "Persen_Absen", "Tugas_Ind", "Tugas_Kel", "Evaluasi_Alur", "Kuis_Terpisah", "Akhir_Kuis_CBT", "UTS", "UAS", "Nilai_Akhir", "Huruf_Mutu"];
+      const rows = rekap_nilai.map(m => [m.nim, `"${m.nama}"`, `"${m.kelompok}"`, m.persen_absen, m.rata_individu, m.rata_kelompok, m.rata_evaluasi_alur ?? "", m.rata_kuis_terpisah ?? "", m.rata_kuis, m.nilai_uts, m.nilai_uas, m.nilai_akhir, m.huruf_mutu]);
       const a = document.createElement("a"); a.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n"));
       a.download = `Rekap_Nilai_${mk.ID_MK}_${document.getElementById("dosen-select-kelas").value}.csv`; a.click();
     }
