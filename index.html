@@ -28,7 +28,7 @@
 <body class="min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[60] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-auto sm:top-4 sm:right-4 z-[60] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
 
   <!-- GLOBAL LOADING OVERLAY -->
   <div id="global-loader" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-[60] flex items-center justify-center">
@@ -308,6 +308,7 @@
           <button id="dtab-forum" onclick="switchDosenTab('forum')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">7. Forum &amp; Pengumuman</button>
           <button id="dtab-rekap" onclick="switchDosenTab('rekap')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">8. Rekap Nilai Akhir</button>
           <button id="dtab-bkd" onclick="switchDosenTab('bkd')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">9. Tridarma &amp; BKD</button>
+          <button id="dtab-vccn" onclick="switchDosenTab('vccn')" class="px-3.5 py-3 text-xs sm:text-sm whitespace-nowrap text-slate-600 hover:text-slate-900 font-medium transition">10. Virtual Clinical Case Navigator</button>
         </div>
 
         <div id="dpanel-ringkasan" class="p-4 sm:p-6 space-y-6">
@@ -444,6 +445,10 @@
                 <span>Hapus Semua Bank Soal</span>
               </button>
             </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-rose-50/60 border border-rose-100">
+              <span id="kuis-selected-count" class="text-xs font-bold text-slate-700">0 bank/kuis dipilih</span>
+              <button type="button" id="btn-hapus-kuis-terpilih" onclick="confirmDeleteSelectedKuis()" disabled class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 disabled:bg-slate-300 disabled:text-slate-500 text-white text-xs font-bold rounded-lg">Hapus Pilihan</button>
+            </div>
             <div id="dosen-bank-soal-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
 
@@ -464,6 +469,8 @@
                 <option value="ALL">Semua (Ind &amp; Kel)</option>
                 <option value="Individu">Individu Saja</option>
                 <option value="Kelompok">Kelompok Saja</option>
+                <option value="Formatif">Formatif (Refleksi/Studi Kasus)</option>
+                <option value="Akhir Semester">Tugas Akhir Semester</option>
               </select>
               <label class="text-xs font-bold text-slate-700 ml-1">Pilih Tugas:</label>
               <select id="filter-tugas-dosen" onchange="renderPenilaianTugas()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white font-medium"></select>
@@ -472,6 +479,17 @@
               <button type="button" onclick="openKelompokDinamisModal()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-lg">Atur Kelompok</button>
               <div id="info-tugas-terpilih" class="text-xs text-slate-500"></div>
             </div>
+          </div>
+          <div class="p-3.5 bg-indigo-50/60 border border-indigo-200 rounded-xl space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-indigo-900">Kelola beberapa tugas aktif</span>
+              <div class="flex items-center gap-2">
+                <span id="tugas-batch-count" class="text-[11px] text-slate-600">0 dipilih</span>
+                <button type="button" onclick="openBulkEditTugasModal()" class="px-3 py-1.5 bg-indigo-700 text-white text-xs font-bold rounded-lg">Edit Pilihan</button>
+                <button type="button" onclick="confirmArchiveSelectedTugas()" class="px-3 py-1.5 bg-rose-600 text-white text-xs font-bold rounded-lg">Hapus Pilihan</button>
+              </div>
+            </div>
+            <div id="tugas-batch-list" class="flex flex-wrap gap-x-4 gap-y-2 text-[11px]"></div>
           </div>
           <div id="tugas-detail-isi-box" class="hidden p-4 bg-white border border-slate-200 rounded-xl shadow-xs space-y-2.5"></div>
           <div id="tugas-deadline-control-bar" class="hidden p-3.5 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-3 text-xs"></div>
@@ -629,14 +647,14 @@
               </button>
             </div>
           </div>
-          <div id="rekap-capaian-kelas-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+          <div id="rekap-capaian-kelas-summary" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-slate-100 text-slate-700 uppercase font-bold">
                 <tr>
                   <th class="p-3">NIM</th><th class="p-3">Nama Mahasiswa</th><th class="p-3">Kelompok</th>
                   <th class="p-3 text-center">Absen</th><th class="p-3 text-center">Tugas Ind</th><th class="p-3 text-center">Tugas Kel</th>
-                  <th class="p-3 text-center">Akhir Kuis CBT</th><th class="p-3 text-center">UTS</th><th class="p-3 text-center">UAS</th>
+                  <th class="p-3 text-center">Akhir Kuis CBT</th><th class="p-3 text-center">Formatif</th><th class="p-3 text-center">Tugas Akhir</th><th class="p-3 text-center">UTS</th><th class="p-3 text-center">UAS</th>
                   <th class="p-3 text-center">Akhir</th><th class="p-3 text-center">Mutu</th><th class="p-3 text-right">Aksi</th>
                 </tr>
               </thead>
@@ -792,6 +810,33 @@
             <div id="bkd-summary-container" class="xl:col-span-7 space-y-4"></div>
           </div>
         </div>
+
+        <div id="dpanel-vccn" class="hidden p-4 sm:p-6 space-y-5">
+          <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">PERAN DOSEN FASILITATOR &amp; VERIFIKATOR OBE • VCCN KMB DEWASA</span>
+              <h3 class="text-base sm:text-lg font-extrabold mt-1.5">Virtual Clinical Case Navigator</h3>
+              <p class="text-xs text-slate-300">Pantau matriks ketuntasan 5 sistem organ (KKM ≥ 75), verifikasi rubrik E-Portofolio, beri probing diskusi lintas unit, dan kelola bank kasus.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportVccnDosenCsv()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV VCCN</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+            <button type="button" id="dvccn-subtab-matriks" onclick="switchDosenVccnSubtab('matriks')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-sky-600 text-white shadow-xs transition">1. Analitik &amp; Matriks Ketuntasan</button>
+            <button type="button" id="dvccn-subtab-portofolio" onclick="switchDosenVccnSubtab('portofolio')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">2. Verifikasi E-Portofolio</button>
+            <button type="button" id="dvccn-subtab-diskusi" onclick="switchDosenVccnSubtab('diskusi')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">3. Moderasi &amp; Probing Diskusi</button>
+            <button type="button" id="dvccn-subtab-kasus" onclick="switchDosenVccnSubtab('kasus')" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition">4. Bank Kasus &amp; Angket Media (Bab 7)</button>
+          </div>
+
+          <div id="dvccn-panel-matriks" class="space-y-4"></div>
+          <div id="dvccn-panel-portofolio" class="hidden space-y-4"></div>
+          <div id="dvccn-panel-diskusi" class="hidden space-y-4"></div>
+          <div id="dvccn-panel-kasus" class="hidden space-y-4"></div>
+        </div>
       </div>
     </div>
   </div>
@@ -865,12 +910,13 @@
         <div id="mhs-kelas-access-banner" class="hidden p-3 rounded-xl border text-xs flex flex-wrap items-center justify-between gap-2"></div>
       </div>
 
-      <div class="grid grid-cols-2 sm:grid-cols-5 p-1 bg-slate-200/80 rounded-xl gap-1">
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 p-1 bg-slate-200/80 rounded-xl gap-1">
         <button id="mtab-alur" onclick="switchMhsTab('alur')" class="py-2 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-xs transition">Alur Belajar</button>
         <button id="mtab-tugas" onclick="switchMhsTab('tugas')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Tugas &amp; Absen</button>
         <button id="mtab-kuis" onclick="switchMhsTab('kuis')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Kuis CBT</button>
         <button id="mtab-diskusi" onclick="switchMhsTab('diskusi')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Forum Diskusi</button>
-        <button id="mtab-capaian" onclick="switchMhsTab('capaian')" class="col-span-2 sm:col-span-1 py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Rekap Capaian</button>
+        <button id="mtab-vccn" onclick="switchMhsTab('vccn')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">VCCN Klinis</button>
+        <button id="mtab-capaian" onclick="switchMhsTab('capaian')" class="py-2 text-xs font-semibold rounded-lg text-slate-600 transition">Rekap Capaian</button>
       </div>
 
       <div id="mpanel-alur" class="space-y-4">
@@ -901,6 +947,10 @@
 
       <div id="mpanel-capaian" class="hidden space-y-4">
         <div id="mhs-rekap-capaian-container" class="space-y-4"></div>
+      </div>
+
+      <div id="mpanel-vccn" class="hidden space-y-5">
+        <div id="mhs-vccn-root" class="space-y-5"></div>
       </div>
 
       <div id="mpanel-diskusi" class="hidden space-y-4">
@@ -1082,6 +1132,7 @@
           <div class="flex items-center justify-between gap-2">
             <p class="text-xs font-extrabold text-amber-900 uppercase">Tahap 6: Tugas Refleksi & Tugas Lainnya</p>
             <select id="paket-tugas-kategori" class="px-2.5 py-1 text-xs bg-white border border-amber-300 rounded-lg font-bold">
+              <option value="Formatif" selected>Formatif (Refleksi / Studi Kasus)</option>
               <option value="Individu">Individu</option>
               <option value="Kelompok">Kelompok</option>
             </select>
@@ -1389,6 +1440,16 @@
             <span>Kunci langsung aktivitas yang tenggat waktunya diatur melebihi Waktu Selesai Kelas berlangsung.</span>
           </label>
         </div>
+        <div class="p-3.5 bg-violet-50 border border-violet-200 rounded-xl space-y-3">
+          <p class="text-xs font-extrabold text-violet-950">Jadwal Pembukaan Virtual Clinical Case Navigator</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 3 • Mulai</label><input id="set-vccn-l3-buka" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 3 • Selesai</label><input id="set-vccn-l3-tutup" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 4 • Mulai</label><input id="set-vccn-l4-buka" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 4 • Selesai</label><input id="set-vccn-l4-tutup" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+          </div>
+          <p class="text-[11px] text-violet-800">Layar 1–2 tetap mengikuti alur kasus. Layar 3–4 default terkunci sampai dosen mengisi jadwal dan waktu pembukaan tiba.</p>
+        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-pengaturan-kelas')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
           <button type="submit" id="btn-simpan-pengaturan-kelas" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">Simpan Pengaturan Kelas</button>
@@ -1474,9 +1535,10 @@
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Terbitkan Tugas Baru</h3><button onclick="closeModal('modal-buat-tugas')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <form onsubmit="submitBuatTugas(event)" class="space-y-3.5">
+        <div><label class="block text-xs font-bold text-slate-700 mb-1">Gunakan Bank Tugas (opsional)</label><select id="input-tugas-bank" onchange="applyTaskBankTemplate(this.value)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"></select><p class="mt-1 text-[10px] text-slate-500">Tugas baru otomatis disimpan sebagai template untuk kelas/pertemuan berikutnya.</p></div>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Tugas</label><input id="input-tugas-judul" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="input-tugas-kategori" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Individu">Individu</option><option value="Kelompok">Kelompok</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="input-tugas-kategori" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Individu">Individu</option><option value="Kelompok">Kelompok</option><option value="Formatif">Formatif (Refleksi/Studi Kasus)</option><option value="Akhir Semester">Tugas Akhir Semester</option></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Pertemuan</label><input id="input-tugas-pertemuan" type="number" min="1" max="32" value="1" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl" /></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Deadline</label><input id="input-tugas-deadline" type="datetime-local" required class="w-full px-2 py-2 text-xs border border-slate-300 rounded-xl" /></div>
         </div>
@@ -1490,6 +1552,22 @@
     </div>
   </div>
 
+  <div id="modal-bulk-edit-tugas" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Edit Beberapa Tugas</h3><button type="button" onclick="closeModal('modal-bulk-edit-tugas')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <p id="bulk-edit-tugas-count" class="text-xs text-slate-600"></p>
+      <form onsubmit="submitBulkEditTugas(event)" class="space-y-3">
+        <input id="bulk-edit-tugas-judul" type="text" placeholder="Judul baru (opsional; akan sama untuk semua yang dipilih)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        <select id="bulk-edit-tugas-kategori" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="">Kategori (tidak diubah)</option><option value="Individu">Individu</option><option value="Kelompok">Kelompok</option><option value="Formatif">Formatif</option><option value="Akhir Semester">Akhir Semester</option></select>
+        <input id="bulk-edit-tugas-pertemuan" type="number" min="1" max="32" placeholder="Pertemuan (kosongkan untuk tetap)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        <input id="bulk-edit-tugas-deadline" type="datetime-local" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
+        <textarea id="bulk-edit-tugas-instruksi" rows="3" placeholder="Instruksi baru (kosongkan untuk tetap)" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl"></textarea>
+        <select id="bulk-edit-tugas-lock" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="">Status tenggat (tidak diubah)</option><option value="true">Kunci ketat</option><option value="false">Izinkan setelah tenggat</option></select>
+        <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-bulk-edit-tugas')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-indigo-700 text-white text-xs font-bold rounded-xl">Simpan Perubahan</button></div>
+      </form>
+    </div>
+  </div>
+
   <div id="modal-edit-tugas" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Ubah Isi &amp; Detail Tugas</h3><button onclick="closeModal('modal-edit-tugas')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -1497,7 +1575,7 @@
         <input type="hidden" id="edit-tugas-id" />
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Judul Tugas</label><input id="edit-tugas-judul" type="text" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl" /></div>
         <div class="grid grid-cols-3 gap-2.5">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="edit-tugas-kategori" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Individu">Individu</option><option value="Kelompok">Kelompok</option></select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label><select id="edit-tugas-kategori" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white"><option value="Individu">Individu</option><option value="Kelompok">Kelompok</option><option value="Formatif">Formatif (Refleksi/Studi Kasus)</option><option value="Akhir Semester">Tugas Akhir Semester</option></select></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Pertemuan</label><input id="edit-tugas-pertemuan" type="number" min="1" max="32" value="1" class="w-full px-2.5 py-2 text-xs border border-slate-300 rounded-xl" /></div>
           <div><label class="block text-xs font-bold text-slate-700 mb-1">Deadline</label><input id="edit-tugas-deadline" type="datetime-local" required class="w-full px-2 py-2 text-xs border border-slate-300 rounded-xl" /></div>
         </div>
@@ -1647,11 +1725,13 @@
 
   <div id="modal-submit-tugas" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Kumpulkan Tautan Tugas</h3><button onclick="closeModal('modal-submit-tugas')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Kumpulkan Tugas</h3><button onclick="closeModal('modal-submit-tugas')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
       <div id="submit-tugas-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
       <form onsubmit="handleMhsSubmitTugas(event)" class="space-y-3">
         <input type="hidden" id="submit-id-tugas" />
-        <input id="submit-link-karya" type="url" required placeholder="https://drive.google.com/..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl" />
+        <label class="block text-xs font-bold text-slate-700">Unggah berkas (gambar, Word, PDF; maksimal 8 MB)<input id="submit-file-karya" type="file" accept="image/*,.doc,.docx,.pdf" class="mt-1 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:font-bold file:text-sky-800" /></label>
+        <div class="text-center text-[11px] text-slate-400">atau berikan tautan berkas</div>
+        <input id="submit-link-karya" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl" />
         <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-submit-tugas')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Kirim Karya</button></div>
       </form>
     </div>
@@ -1676,6 +1756,137 @@
       <div class="flex items-center gap-3"><span id="cbt-timer-badge" class="font-mono-code font-extrabold text-sm px-3 py-1.5 rounded-xl bg-rose-600 text-white">00:00</span><button onclick="confirmFinishCbt()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">Selesai & Kirim</button></div>
     </div>
     <div id="cbt-questions-container" class="flex-1 overflow-y-auto max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-5 bg-slate-50"></div>
+  </div>
+
+  <div id="modal-vccn-verifikasi" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-purple-100 text-purple-800">Verifikasi OBE Dosen</span>
+          <h3 class="text-base font-extrabold text-slate-900 mt-1">Nilai Rubrik Analitik &amp; E-Portofolio VCCN</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-vccn-verifikasi')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="vccn-verif-mhs-info" class="text-xs bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-1"></div>
+      <form onsubmit="submitVccnVerifikasiDosen(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="vccn-verif-id" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">A. Patofisiologi (1–4)</label>
+            <select id="vccn-verif-pato" onchange="recalcVccnVerifyModalScore()" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="4">4 - Sangat Komprehensif</option><option value="3">3 - Tepat</option><option value="2">2 - Cukup</option><option value="1">1 - Kurang</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">B. SDKI–SLKI–SIKI (1–4)</label>
+            <select id="vccn-verif-sdki" onchange="recalcVccnVerifyModalScore()" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="4">4 - Akurat &amp; Prioritas</option><option value="3">3 - Sesuai Standar</option><option value="2">2 - Cukup</option><option value="1">1 - Tidak Selaras</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">C. Farmako, Diet &amp; EBP (1–4)</label>
+            <select id="vccn-verif-ebp" onchange="recalcVccnVerifyModalScore()" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="4">4 - Terintegrasi EBP</option><option value="3">3 - Rasional Tepat</option><option value="2">2 - Rutin</option><option value="1">1 - Tanpa EBP</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">D. Etika &amp; Keselamatan (1–4)</label>
+            <select id="vccn-verif-etika" onchange="recalcVccnVerifyModalScore()" class="w-full px-2.5 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="4">4 - Optimal</option><option value="3">3 - Memadai</option><option value="2">2 - Perlu Penguatan</option><option value="1">1 - Kurang</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nilai Verifikasi Dosen (0–100, KKM ≥ 75)</label>
+          <input id="vccn-verif-nilai" type="number" min="0" max="100" step="1" required class="w-full px-3 py-2 text-sm font-extrabold text-purple-900 border border-purple-300 rounded-xl tabular-nums" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Catatan Umpan Balik Dosen</label>
+          <textarea id="vccn-verif-catatan" rows="2" placeholder="Tuliskan catatan penguatan klinis atau arahan revisi..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-vccn-verifikasi')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold rounded-xl">Simpan Verifikasi Dosen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-vccn-edit-kasus" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800">Kelola Bank Kasus VCCN</span>
+          <h3 id="vccn-edit-kasus-heading" class="text-base font-extrabold text-slate-900 mt-1">Edit Kasus &amp; Pemantik Dosen</h3>
+        </div>
+        <button type="button" onclick="closeModal('modal-vccn-edit-kasus')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form onsubmit="submitVccnSimpanKasus(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="vccn-kasus-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div class="sm:col-span-2">
+            <label class="block font-bold text-slate-700 mb-1">Judul Kasus Klinis</label>
+            <input id="vccn-kasus-judul" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Status Kasus</label>
+            <select id="vccn-kasus-status" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-bold bg-white">
+              <option value="AKTIF">AKTIF</option><option value="NONAKTIF">NONAKTIF</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Vignette / Profil Pasien</label>
+          <textarea id="vccn-kasus-profil" rows="3" required class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">TTV &amp; Lab Kritis (pisahkan dengan | )</label>
+          <input id="vccn-kasus-ttv" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pemantik Refleksi Andragogi (Layar 1)</label>
+          <textarea id="vccn-kasus-andragogi" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Probing Question Fasilitator Dosen (Layar 3)</label>
+          <textarea id="vccn-kasus-probing" rows="2" required class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><p class="font-extrabold text-slate-800">Soal Simulasi Bercabang (Layar 2)</p><p class="text-[11px] text-slate-500">Tambah, edit, atau hapus tahapan dan opsi jawaban.</p></div>
+            <button type="button" onclick="addVccnQuestion()" class="px-3 py-1.5 bg-sky-600 text-white font-bold rounded-lg">+ Tambah Soal</button>
+          </div>
+          <div id="vccn-kasus-soal-editor" class="space-y-3"></div>
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closeModal('modal-vccn-edit-kasus')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button>
+          <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl">Simpan Kasus VCCN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-fullscreen-textarea" class="hidden fixed inset-0 z-[80] bg-slate-950/90 p-0 sm:p-3">
+    <div class="w-full h-full bg-white sm:rounded-2xl flex flex-col overflow-hidden">
+      <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <h3 id="fullscreen-textarea-title" class="font-bold text-sm truncate">Editor Paragraf</h3>
+        <button type="button" onclick="closeFullscreenTextarea(false)" aria-label="Keluar" class="p-1 text-slate-300 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <textarea id="fullscreen-textarea-input" class="flex-1 w-full resize-none border-0 p-4 sm:p-6 text-base leading-relaxed focus:ring-0" placeholder="Tuliskan paragraf di sini..."></textarea>
+      <div class="flex justify-end gap-2 p-3 border-t border-slate-200 bg-slate-50">
+        <button type="button" onclick="closeFullscreenTextarea(false)" class="px-4 py-2 text-sm font-bold text-slate-600 rounded-xl">Batal</button>
+        <button type="button" onclick="closeFullscreenTextarea(true)" class="px-4 py-2 bg-sky-700 text-white text-sm font-bold rounded-xl">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-edit-forum-message" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Edit Pesan Forum Dosen</h3><button type="button" onclick="closeModal('modal-edit-forum-message')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+      <input id="edit-forum-message-id" type="hidden" />
+      <textarea id="edit-forum-message-text" rows="8" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl"></textarea>
+      <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-edit-forum-message')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="button" onclick="submitEditForumMessage()" class="px-4 py-2 bg-sky-700 text-white text-xs font-bold rounded-xl">Simpan Edit</button></div>
+    </div>
   </div>
 
   <script>
@@ -1730,7 +1941,20 @@
       openedMateriIds: new Set(),
       selectedMateriIds: new Set(),
       cbtSession: { id_kuis: null, soal: [], answers: {}, timerInterval: null },
-      charts: { tren: null, distribusi: null }
+      charts: { tren: null, distribusi: null },
+      vccnState: {
+        mhsScreen: 1,
+        activeSystemId: "endokrin",
+        activeConceptTab: "pato",
+        activeNodeIndex: 0,
+        branchAnswers: {},
+        editingQuestions: [],
+        unitKerja: "IGD RSUD Tipe B",
+        shiftDinas: "Dinas Pagi",
+        dosenSubtab: "matriks"
+      },
+      selectedKuisIds: new Set(),
+      selectedBankIds: new Set()
     };
 
     function updateApiUrlSummary() {
@@ -1752,8 +1976,58 @@
       }
     }
 
+    let fullscreenTextareaTarget = null;
+    let fullscreenTextareaOriginal = "";
+
+    function enhanceTextareas(root = document) {
+      root.querySelectorAll("textarea:not([data-fullscreen-editor])").forEach(textarea => {
+        textarea.dataset.fullscreenEditor = "ready";
+        if (textarea.id === "fullscreen-textarea-input" || textarea.disabled || textarea.readOnly) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "mt-1 px-2.5 py-1 text-[11px] font-bold text-sky-700 bg-sky-50 border border-sky-200 rounded-lg hover:bg-sky-100";
+        button.textContent = "Buka editor layar penuh";
+        button.addEventListener("click", () => openFullscreenTextarea(textarea));
+        textarea.insertAdjacentElement("afterend", button);
+      });
+    }
+
+    function openFullscreenTextarea(textarea) {
+      fullscreenTextareaTarget = textarea;
+      fullscreenTextareaOriginal = textarea.value;
+      const label = textarea.parentElement?.querySelector("label");
+      document.getElementById("fullscreen-textarea-title").textContent = label?.textContent?.trim() || textarea.placeholder || "Editor Paragraf";
+      document.getElementById("fullscreen-textarea-input").value = textarea.value;
+      document.getElementById("modal-fullscreen-textarea").classList.remove("hidden");
+      document.getElementById("fullscreen-textarea-input").focus();
+    }
+
+    function closeFullscreenTextarea(save) {
+      if (fullscreenTextareaTarget && save) {
+        fullscreenTextareaTarget.value = document.getElementById("fullscreen-textarea-input").value;
+        fullscreenTextareaTarget.dispatchEvent(new Event("input", { bubbles: true }));
+        fullscreenTextareaTarget.dispatchEvent(new Event("change", { bubbles: true }));
+      } else if (fullscreenTextareaTarget) {
+        fullscreenTextareaTarget.value = fullscreenTextareaOriginal;
+      }
+      document.getElementById("modal-fullscreen-textarea").classList.add("hidden");
+      fullscreenTextareaTarget = null;
+      fullscreenTextareaOriginal = "";
+    }
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && fullscreenTextareaTarget) closeFullscreenTextarea(false);
+    });
+
     document.addEventListener("DOMContentLoaded", async () => {
       lucide.createIcons();
+      enhanceTextareas();
+      const textareaObserver = new MutationObserver(records => records.forEach(record =>
+        record.addedNodes.forEach(node => {
+          if (node.nodeType === 1) enhanceTextareas(node);
+        })
+      ));
+      textareaObserver.observe(document.body, { childList: true, subtree: true });
       document.getElementById("input-api-url").value = state.apiUrl;
       updateApiUrlSummary();
 
@@ -2183,11 +2457,12 @@
       renderRekapNilai();
       renderProgresCbtDashboard();
       renderBkdTridarmaDashboard();
+      renderVccnDosenDashboard();
       lucide.createIcons();
     }
 
     function switchDosenTab(tabName) {
-      ["ringkasan", "absensi", "materi", "kuis", "progres", "tugas", "forum", "rekap", "bkd"].forEach(t => {
+      ["ringkasan", "absensi", "materi", "kuis", "progres", "tugas", "forum", "rekap", "bkd", "vccn"].forEach(t => {
         const btn = document.getElementById(`dtab-${t}`);
         const panel = document.getElementById(`dpanel-${t}`);
         if (!btn || !panel) return;
@@ -2415,10 +2690,10 @@
         const bId = k.ID_Bank_Soal || k.ID_Kuis;
         if (seen.has(bId)) return false;
         seen.add(bId);
-        return true;
+        return k.Kategori !== "UTS" && k.Kategori !== "UAS";
       });
       bankSel.innerHTML = `<option value="">-- Tautkan nanti / Buat tahap evaluasi saja --</option>` +
-        banks.map(k => `<option value="${k.ID_Kuis}">[${k.Kategori}] ${escapeHtml(k.Judul_Kuis)}</option>`).join("");
+        banks.map(k => `<option value="${k.ID_Bank_Soal || k.ID_Kuis}">[${k.Kategori}] ${escapeHtml(k.Judul_Kuis)}${k.Status === "Draft" ? " • Bank Soal" : ` • ${escapeHtml(k.Kelas)}`}</option>`).join("");
       openModal("modal-paket-pertemuan");
     }
 
@@ -2534,6 +2809,7 @@
                   <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.Judul_Kuis)}</h4>
                   <p class="text-[11px] text-slate-500">Durasi Default: ${k.Durasi_Menit} Menit • Acak: ${k.Acak_Soal}</p>
                 </div>
+                <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" class="rounded" data-bank-id="${escapeHtml(bId)}" ${state.selectedBankIds.has(String(bId)) ? "checked" : ""} onchange="toggleKuisSelection('bank', '${escapeHtml(bId)}', this.checked)" /> Pilih</label>
               </div>
               <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-purple-200/60">
                 <button onclick='openKelolaSoalModal(${JSON.stringify(k)})' class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg">Kelola Soal (${countSoal})</button>
@@ -2562,7 +2838,10 @@
                   <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Terbit • ${k.Kelas}</span>
                   <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.Judul_Kuis)}</h4>
                 </div>
-                <span class="text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">${pesertaCount} Mhs Selesai</span>
+                <div class="text-right space-y-1">
+                  <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" class="rounded" data-quiz-id="${escapeHtml(k.ID_Kuis)}" ${state.selectedKuisIds.has(String(k.ID_Kuis)) ? "checked" : ""} onchange="toggleKuisSelection('kuis', '${escapeHtml(k.ID_Kuis)}', this.checked)" /> Pilih kuis</label>
+                  <span class="block text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">${pesertaCount} Mhs Selesai</span>
+                </div>
               </div>
               <p class="text-[11px] text-slate-500">Jadwal: <b>${k.Waktu_Buka || "-"}</b> s.d. <b>${k.Waktu_Tutup || "-"}</b> (${k.Durasi_Menit} mnt • ${countSoal} soal)</p>
               <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
@@ -2574,6 +2853,52 @@
           `;
         }).join("");
       }
+      syncKuisSelectionBar(uniqueBanks, terbitList);
+    }
+
+    function syncKuisSelectionBar(uniqueBanks, terbitList) {
+      const validBanks = new Set(uniqueBanks.map(k => String(k.ID_Bank_Soal || k.ID_Kuis)));
+      const validKuis = new Set(terbitList.map(k => String(k.ID_Kuis)));
+      state.selectedBankIds.forEach(id => { if (!validBanks.has(id)) state.selectedBankIds.delete(id); });
+      state.selectedKuisIds.forEach(id => { if (!validKuis.has(id)) state.selectedKuisIds.delete(id); });
+      const total = state.selectedBankIds.size + state.selectedKuisIds.size;
+      const label = document.getElementById("kuis-selected-count");
+      const button = document.getElementById("btn-hapus-kuis-terpilih");
+      if (label) label.textContent = `${total} bank/kuis dipilih`;
+      if (button) button.disabled = total === 0;
+    }
+
+    function toggleKuisSelection(type, id, checked) {
+      const target = type === "bank" ? state.selectedBankIds : state.selectedKuisIds;
+      if (checked) target.add(String(id));
+      else target.delete(String(id));
+      const uniqueBanks = [];
+      const seen = new Set();
+      (state.dosenData.bank_kuis_list || []).forEach(k => {
+        const bankId = String(k.ID_Bank_Soal || k.ID_Kuis);
+        if (!seen.has(bankId)) { seen.add(bankId); uniqueBanks.push(k); }
+      });
+      syncKuisSelectionBar(uniqueBanks, (state.dosenData.kuis_list || []).filter(k => (k.Status || "Terbit") === "Terbit"));
+    }
+
+    function confirmDeleteSelectedKuis() {
+      const bankIds = Array.from(state.selectedBankIds);
+      const kuisIds = Array.from(state.selectedKuisIds);
+      const total = bankIds.length + kuisIds.length;
+      if (!total) return showToast("Pilih kuis atau bank soal yang akan dihapus.", "info");
+      showConfirmModal(
+        "Hapus Kuis / Bank Soal Terpilih?",
+        `${bankIds.length} bank soal dan ${kuisIds.length} jadwal kuis akan dihapus. Tahap evaluasi yang masih menggunakan kuis akan dilindungi, dan riwayat nilai tetap disimpan.`,
+        async () => {
+          const res = await callApi("hapusKuisTerpilih", { bank_ids: bankIds, kuis_ids: kuisIds }, "Menghapus kuis dan bank soal terpilih...");
+          showToast(res.message, res.status === "success" ? "success" : "error");
+          if (res.status === "success") {
+            state.selectedBankIds.clear();
+            state.selectedKuisIds.clear();
+            await loadDashboardDosen();
+          }
+        }
+      );
     }
 
     function openEditBankSoalModal(k) {
@@ -2815,6 +3140,10 @@
       document.getElementById("set-kelas-izinkan-aktif").checked = cfg.izinkan_selama_kelas_aktif !== false;
       document.getElementById("set-kelas-kecuali-tenggat").checked = cfg.kecualikan_melewati_tenggat !== false;
       document.getElementById("set-kelas-kunci-melebihi").checked = Boolean(cfg.kunci_jika_tenggat_melebihi_kelas);
+      document.getElementById("set-vccn-l3-buka").value = String(cfg.vccn_l3_buka || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("set-vccn-l3-tutup").value = String(cfg.vccn_l3_tutup || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("set-vccn-l4-buka").value = String(cfg.vccn_l4_buka || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("set-vccn-l4-tutup").value = String(cfg.vccn_l4_tutup || "").replace(" ", "T").slice(0, 16);
       openModal("modal-pengaturan-kelas");
     }
 
@@ -2846,7 +3175,11 @@
         waktu_selesai_kelas: document.getElementById("set-kelas-selesai").value.replace("T", " "),
         izinkan_selama_kelas_aktif: document.getElementById("set-kelas-izinkan-aktif").checked,
         kecualikan_melewati_tenggat: document.getElementById("set-kelas-kecuali-tenggat").checked,
-        kunci_jika_tenggat_melebihi_kelas: document.getElementById("set-kelas-kunci-melebihi").checked
+        kunci_jika_tenggat_melebihi_kelas: document.getElementById("set-kelas-kunci-melebihi").checked,
+        vccn_l3_buka: document.getElementById("set-vccn-l3-buka").value.replace("T", " "),
+        vccn_l3_tutup: document.getElementById("set-vccn-l3-tutup").value.replace("T", " "),
+        vccn_l4_buka: document.getElementById("set-vccn-l4-buka").value.replace("T", " "),
+        vccn_l4_tutup: document.getElementById("set-vccn-l4-tutup").value.replace("T", " ")
       }, "Menyimpan pengaturan akses kelas...");
       closeModal("modal-pengaturan-kelas");
       showToast(res.message || "Pengaturan kelas disimpan.", "success");
@@ -2871,6 +3204,91 @@
       const list = (state.dosenData.tugas_list || []).filter(t => cat === "ALL" || t.Kategori === cat);
       sel.innerHTML = list.length === 0 ? `<option value="">Belum ada tugas</option>` : list.map(t => `<option value="${t.ID_Tugas}">[${t.Kategori}${t.Pertemuan_Ke ? ` P${t.Pertemuan_Ke}` : ""}] ${escapeHtml(t.Judul_Tugas)}</option>`).join("");
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      const bankSelect = document.getElementById("input-tugas-bank");
+      if (bankSelect) {
+        bankSelect.innerHTML = `<option value="">Buat tugas baru</option>` + (state.dosenData.bank_tugas_list || []).map(t =>
+          `<option value="${escapeHtml(t.ID_Bank_Tugas)}">${escapeHtml(t.Judul_Tugas)} (${escapeHtml(t.Kategori)})</option>`
+        ).join("");
+      }
+      renderTugasBatchSelector();
+    }
+
+    function renderTugasBatchSelector() {
+      const root = document.getElementById("tugas-batch-list");
+      if (!root) return;
+      const tasks = state.dosenData?.tugas_list || [];
+      root.innerHTML = tasks.length ? tasks.map(t => `
+        <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="tugas-batch-chk rounded text-indigo-600" value="${escapeHtml(t.ID_Tugas)}" onchange="updateTugasBatchCount()" /><span>${escapeHtml(t.Judul_Tugas)} <span class="text-slate-400">(${escapeHtml(t.Kelas)} • P${escapeHtml(t.Pertemuan_Ke || "-")})</span></span></label>
+      `).join("") : `<span class="text-slate-500">Belum ada tugas aktif.</span>`;
+      updateTugasBatchCount();
+    }
+
+    function getSelectedTugasIds() {
+      return [...document.querySelectorAll(".tugas-batch-chk:checked")].map(cb => cb.value);
+    }
+
+    function updateTugasBatchCount() {
+      const count = document.getElementById("tugas-batch-count");
+      if (count) count.textContent = `${getSelectedTugasIds().length} dipilih`;
+    }
+
+    function openBulkEditTugasModal() {
+      const ids = getSelectedTugasIds();
+      if (!ids.length) return showToast("Pilih satu atau beberapa tugas terlebih dahulu.", "error");
+      document.getElementById("bulk-edit-tugas-count").textContent = `${ids.length} tugas dipilih. Isian kosong tidak mengubah data tugas tersebut.`;
+      ["bulk-edit-tugas-judul", "bulk-edit-tugas-kategori", "bulk-edit-tugas-pertemuan", "bulk-edit-tugas-deadline", "bulk-edit-tugas-instruksi", "bulk-edit-tugas-lock"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      openModal("modal-bulk-edit-tugas");
+    }
+
+    async function submitBulkEditTugas(e) {
+      e.preventDefault();
+      const ids = getSelectedTugasIds();
+      if (!ids.length) return showToast("Pilih tugas yang akan diedit.", "error");
+      const lockValue = document.getElementById("bulk-edit-tugas-lock").value;
+      const data = {
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value,
+        id_tugas: ids,
+        judul_tugas: document.getElementById("bulk-edit-tugas-judul").value.trim(),
+        kategori: document.getElementById("bulk-edit-tugas-kategori").value,
+        pertemuan_ke: document.getElementById("bulk-edit-tugas-pertemuan").value,
+        deadline: document.getElementById("bulk-edit-tugas-deadline").value,
+        instruksi: document.getElementById("bulk-edit-tugas-instruksi").value,
+        kunci_deadline: lockValue === "" ? undefined : lockValue === "true"
+      };
+      if (!data.judul_tugas && !data.kategori && !data.pertemuan_ke && !data.deadline && !data.instruksi && data.kunci_deadline === undefined) {
+        return showToast("Pilih setidaknya satu isian untuk diubah.", "error");
+      }
+      const res = await callApi("updateTugasTerpilih", data, "Memperbarui tugas terpilih...");
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") {
+        closeModal("modal-bulk-edit-tugas");
+        await loadDashboardDosen();
+      }
+    }
+
+    function confirmArchiveSelectedTugas() {
+      const ids = getSelectedTugasIds();
+      if (!ids.length) return showToast("Pilih satu atau beberapa tugas terlebih dahulu.", "error");
+      archiveTugas(ids);
+    }
+
+    function confirmArchiveSingleTask(id) {
+      archiveTugas([id]);
+    }
+
+    function archiveTugas(ids) {
+      showConfirmModal("Hapus Tugas Terpilih?", `${ids.length} tugas akan dihapus dari daftar aktif. Riwayat pengumpulan dan nilai tetap dipertahankan.`, async () => {
+        const res = await callApi("hapusTugasTerpilih", {
+          id_mk: document.getElementById("dosen-select-mk").value,
+          kelas: document.getElementById("dosen-select-kelas").value,
+          id_tugas: ids
+        }, "Menghapus tugas dari daftar aktif...");
+        showToast(res.message, res.status === "success" ? "success" : "error");
+        if (res.status === "success") await loadDashboardDosen();
+      });
     }
 
     function renderPenilaianTugas() {
@@ -2901,7 +3319,10 @@
             </div>
             <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(tugas.Judul_Tugas)}</h4>
           </div>
-          <button type="button" onclick="openEditTugasModal('${tugas.ID_Tugas}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg shrink-0">Edit Isi Tugas</button>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="openEditTugasModal('${escapeHtml(tugas.ID_Tugas)}')" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">Edit Isi Tugas</button>
+            <button type="button" onclick="confirmArchiveSingleTask('${escapeHtml(tugas.ID_Tugas)}')" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-lg">Hapus</button>
+          </div>
         </div>
         <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 whitespace-pre-line leading-relaxed">
           <span class="font-bold text-slate-900">Isi / Instruksi Tugas: </span>${tugas.Instruksi ? escapeHtml(tugas.Instruksi) : '<span class="italic text-slate-400">(Belum ada instruksi tertulis)</span>'}
@@ -2986,7 +3407,7 @@
               <span class="text-xs font-extrabold text-slate-900">${escapeHtml(node.Nama_Pengirim)}</span>
               <span class="text-[11px] text-slate-400">• P${node.Pertemuan_Ke} • ${node.Kelas === "SEMUA" ? "Semua Kelas" : node.Kelas}</span>
             </div>
-            <div class="flex items-center gap-2 shrink-0"><span class="text-[10px] text-slate-400">${node.Waktu_Post}</span>${isDosen ? `<button onclick="confirmDeleteForum('${node.ID_Post}')" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold">Hapus</button>` : ""}</div>
+            <div class="flex items-center gap-2 shrink-0"><span class="text-[10px] text-slate-400">${node.Waktu_Post}</span>${isDosen && isAuthorDosen ? `<button type="button" onclick="openEditForumMessage('${escapeHtml(node.ID_Post)}')" class="text-sky-700 hover:text-sky-900 text-[11px] font-bold">Edit</button>` : ""}${isDosen ? `<button onclick="confirmDeleteForum('${escapeHtml(node.ID_Post)}')" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold">Hapus</button>` : ""}</div>
           </div>
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(node.Isi_Pesan)}</p>
           <div class="flex items-center gap-3 pt-0.5">
@@ -3054,6 +3475,8 @@
         const layakCount = list.filter(m => m.layak_uas).length;
         const avgAkhir = kpi?.rata_nilai_akhir ?? 0;
         const avgKuis = kpi?.rata_kuis ?? 0;
+        const avgFormatif = list.length ? Math.round(list.reduce((sum, m) => sum + (Number(m.rata_formatif) || 0), 0) / list.length * 100) / 100 : 0;
+        const avgTugasAkhir = list.length ? Math.round(list.reduce((sum, m) => sum + (Number(m.nilai_tugas_akhir) || 0), 0) / list.length * 100) / 100 : 0;
         const avgEval = kpi?.rata_evaluasi_alur ?? "-";
         const avgSep = kpi?.rata_kuis_terpisah ?? "-";
         const dist = kpi?.distribusi_mutu || {};
@@ -3082,6 +3505,14 @@
             <span class="text-[10px] font-bold uppercase text-purple-800 block">Rata Akhir Kuis CBT</span>
             <span class="text-sm font-extrabold text-purple-900 tabular-nums">${avgKuis}</span>
           </div>
+          <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+            <span class="text-[10px] font-bold uppercase text-indigo-800 block">Rata Formatif</span>
+            <span class="text-sm font-extrabold text-indigo-900 tabular-nums">${avgFormatif}</span>
+          </div>
+          <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+            <span class="text-[10px] font-bold uppercase text-rose-800 block">Rata Tugas Akhir</span>
+            <span class="text-sm font-extrabold text-rose-900 tabular-nums">${avgTugasAkhir}</span>
+          </div>
           <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
             <span class="text-[10px] font-bold uppercase text-amber-900 block">Rata Nilai Akhir</span>
             <div class="flex flex-wrap items-center gap-1 mt-0.5"><span class="text-sm font-extrabold text-slate-900 tabular-nums">${avgAkhir}</span>${distBadges}</div>
@@ -3092,7 +3523,8 @@
       document.getElementById("tbody-rekap-nilai").innerHTML = (rekap_nilai || []).map(m => {
         const evalPart = m.rata_evaluasi_alur !== null && m.rata_evaluasi_alur !== undefined ? `Eval: ${m.rata_evaluasi_alur}` : null;
         const sepPart = m.rata_kuis_terpisah !== null && m.rata_kuis_terpisah !== undefined ? `Kuis: ${m.rata_kuis_terpisah}` : null;
-        const cbtSub = [evalPart, sepPart].filter(Boolean).join(" • ");
+        const vccnPart = (Number(m.nilai_vccn) > 0 || Number(m.vccn_modul_selesai) > 0) ? `VCCN: ${m.nilai_vccn}` : null;
+        const cbtSub = [evalPart, sepPart, vccnPart].filter(Boolean).join(" • ");
         return `
         <tr class="hover:bg-slate-50">
           <td class="p-3 font-mono-code text-slate-600">${m.nim}</td><td class="p-3 font-bold text-slate-900">${escapeHtml(m.nama)}</td><td class="p-3 text-slate-600">${escapeHtml(m.kelompok)}</td>
@@ -3102,6 +3534,8 @@
             <span class="font-bold text-purple-800">${m.rata_kuis}</span>
             ${cbtSub ? `<div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(cbtSub)}</div>` : ""}
           </td>
+          <td class="p-3 text-center font-semibold text-indigo-800">${m.rata_formatif ?? 0}</td>
+          <td class="p-3 text-center font-semibold text-rose-800">${m.nilai_tugas_akhir ?? 0}</td>
           <td class="p-3 text-center font-semibold">${m.nilai_uts}</td><td class="p-3 text-center font-semibold">${m.nilai_uas}</td>
           <td class="p-3 text-center font-extrabold text-slate-900 bg-slate-50">${m.nilai_akhir}</td>
           <td class="p-3 text-center"><span class="px-2 py-0.5 rounded font-extrabold bg-sky-100 text-sky-800">${m.huruf_mutu}</span></td>
@@ -3188,6 +3622,7 @@
       renderTugasAndAbsenMahasiswa();
       renderKuisMahasiswa();
       renderForumMahasiswa();
+      renderVccnMahasiswaDashboard();
       renderRekapCapaianMahasiswa();
       lucide.createIcons();
     }
@@ -3238,12 +3673,11 @@
     }
 
     function switchMhsTab(tab) {
-      ["alur", "tugas", "kuis", "diskusi", "capaian"].forEach(t => {
+      ["alur", "tugas", "kuis", "diskusi", "vccn", "capaian"].forEach(t => {
         const btn = document.getElementById(`mtab-${t}`); const pan = document.getElementById(`mpanel-${t}`);
         if (!btn || !pan) return;
-        const extraCol = t === "capaian" ? "col-span-2 sm:col-span-1 " : "";
-        if (t === tab) { btn.className = `${extraCol}py-2 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-xs transition`; pan.classList.remove("hidden"); }
-        else { btn.className = `${extraCol}py-2 text-xs font-semibold rounded-lg text-slate-600 transition`; pan.classList.add("hidden"); }
+        if (t === tab) { btn.className = "py-2 text-xs font-bold rounded-lg bg-white text-sky-700 shadow-xs transition"; pan.classList.remove("hidden"); }
+        else { btn.className = "py-2 text-xs font-semibold rounded-lg text-slate-600 transition"; pan.classList.add("hidden"); }
       });
     }
 
@@ -3264,6 +3698,14 @@
         const kList = data.daftar_kuis || [];
         const doneK = kList.filter(k => k.sudah_kerja && k.skor !== null && k.kategori !== "UTS" && k.kategori !== "UAS");
         const rKuis = doneK.length > 0 ? Math.round((doneK.reduce((a, b) => a + Number(b.skor || 0), 0) / doneK.length) * 100) / 100 : 0;
+        const formatifTasks = tugasList.filter(t => t.kategori === "Formatif");
+        const rFormatifTugas = formatifTasks.length > 0 ? formatifTasks.reduce((a, t) => a + (t.nilai !== null ? Number(t.nilai) || 0 : 0), 0) / formatifTasks.length : null;
+        const formatifParts = [];
+        if (doneK.length > 0) formatifParts.push(rKuis);
+        if (rFormatifTugas !== null) formatifParts.push(rFormatifTugas);
+        const rFormatif = formatifParts.length > 0 ? Math.round((formatifParts.reduce((a, b) => a + b, 0) / formatifParts.length) * 100) / 100 : 0;
+        const tugasAkhirList = tugasList.filter(t => t.kategori === "Akhir Semester");
+        const rTugasAkhir = tugasAkhirList.length > 0 ? Math.round((tugasAkhirList.reduce((a, t) => a + (t.nilai !== null ? Number(t.nilai) || 0 : 0), 0) / tugasAkhirList.length) * 100) / 100 : 0;
         const uts = Number(data.profil?.nilai_uts ?? 0);
         const uas = Number(data.profil?.nilai_uas ?? 0);
         const mk = data.mata_kuliah || { Bobot_Absen: 10, Bobot_Ind: 20, Bobot_Kel: 20, Bobot_UTS: 25, Bobot_UAS: 25 };
@@ -3277,7 +3719,7 @@
         const bkd = defs.map(d => ({ ...d, kontribusi: Math.round(((d.nilai * d.bobot) / 100 + Number.EPSILON) * 100) / 100 }));
         const na = Math.round((bkd.reduce((a, b) => a + b.kontribusi, 0) + Number.EPSILON) * 100) / 100;
         const hm = na >= 80 ? "A" : na >= 75 ? "AB" : na >= 70 ? "B" : na >= 65 ? "BC" : na >= 60 ? "C" : na >= 50 ? "D" : "E";
-        return { rata_individu: rInd, rata_kelompok: rKel, rata_kuis: rKuis, rata_evaluasi_alur: null, rata_kuis_terpisah: null, komponen_breakdown: bkd, cbt_pertemuan_details: [], nilai_akhir: na, huruf_mutu: hm };
+        return { rata_individu: rInd, rata_kelompok: rKel, rata_kuis: rKuis, rata_formatif: rFormatif, nilai_tugas_akhir: rTugasAkhir, rata_evaluasi_alur: null, rata_kuis_terpisah: null, komponen_breakdown: bkd, cbt_pertemuan_details: [], nilai_akhir: na, huruf_mutu: hm };
       };
       const rc = data.rekap_capaian || computeFallbackRc();
       const breakdown = rc.komponen_breakdown || [];
@@ -3301,7 +3743,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 tabular-nums">
+          <div class="grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-7 gap-3 tabular-nums">
             <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
               <span class="text-[11px] font-bold uppercase text-emerald-800 block">Kehadiran</span>
               <span class="text-lg font-extrabold text-emerald-800">${absenStat.persen}%</span>
@@ -3317,10 +3759,25 @@
               <span class="text-lg font-extrabold text-purple-900">${rataKuis}</span>
               <span class="text-[11px] text-purple-700 block">Eval Alur: ${rataEval ?? '-'} | Kuis: ${rataSep ?? '-'}</span>
             </div>
+            <div class="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200">
+              <span class="text-[11px] font-bold uppercase text-indigo-800 block">Nilai Formatif</span>
+              <span class="text-lg font-extrabold text-indigo-900">${rc.rata_formatif ?? 0}</span>
+              <span class="text-[11px] text-indigo-700 block">CBT + tugas formatif</span>
+            </div>
+            <div class="p-3 rounded-xl bg-rose-50/70 border border-rose-200">
+              <span class="text-[11px] font-bold uppercase text-rose-800 block">Tugas Akhir Semester</span>
+              <span class="text-lg font-extrabold text-rose-900">${rc.nilai_tugas_akhir ?? 0}</span>
+              <span class="text-[11px] text-rose-700 block">Rata-rata tugas akhir</span>
+            </div>
             <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
               <span class="text-[11px] font-bold uppercase text-amber-800 block">Rata Tugas</span>
               <span class="text-lg font-extrabold text-amber-900">${rc.rata_individu ?? 0} / ${rc.rata_kelompok ?? 0}</span>
               <span class="text-[11px] text-amber-700 block">Individu / Kelompok</span>
+            </div>
+            <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200 col-span-2 sm:col-span-1">
+              <span class="text-[11px] font-bold uppercase text-teal-800 block">VCCN Klinis</span>
+              <span class="text-lg font-extrabold text-teal-900">${data.vccn_data?.rekap?.nilaiAkhirVccn ?? 0}</span>
+              <span class="text-[11px] text-teal-700 block">${data.vccn_data?.rekap?.modulTuntasKkm ?? 0}/${data.vccn_data?.rekap?.totalModul ?? 5} Tuntas (KKM ≥ 75)</span>
             </div>
           </div>
 
@@ -3718,7 +4175,19 @@
         refSel.innerHTML = `<option value="">-- Pilih Tugas Tertaut --</option>` + (state.dosenData.tugas_list || []).map(t => `<option value="${t.ID_Tugas}" ${t.ID_Tugas === selectedRef ? "selected" : ""}>${escapeHtml(t.Judul_Tugas)}</option>`).join("");
       } else if (jenis === "Evaluasi") {
         urlBox.classList.add("hidden"); refBox.classList.remove("hidden");
-        refSel.innerHTML = `<option value="">-- Pilih Kuis CBT Tertaut --</option>` + (state.dosenData.kuis_list || []).map(k => `<option value="${k.ID_Kuis}" ${k.ID_Kuis === selectedRef ? "selected" : ""}>${escapeHtml(k.Judul_Kuis)}</option>`).join("");
+        const seen = new Set();
+        const banks = (state.dosenData.bank_kuis_list || []).filter(k => {
+          const bankId = String(k.ID_Bank_Soal || k.ID_Kuis);
+          if (seen.has(bankId) || k.Kategori === "UTS" || k.Kategori === "UAS") return false;
+          seen.add(bankId);
+          return true;
+        });
+        refSel.innerHTML = `<option value="">-- Pilih kuis / bank dari tab CBT --</option>` + banks.map(k => {
+          const bankId = String(k.ID_Bank_Soal || k.ID_Kuis);
+          const selected = String(selectedRef) === String(k.ID_Kuis) || String(selectedRef) === bankId ||
+            (state.dosenData.kuis_list || []).some(q => String(q.ID_Kuis) === String(selectedRef) && String(q.ID_Bank_Soal || q.ID_Kuis) === bankId);
+          return `<option value="${escapeHtml(bankId)}" ${selected ? "selected" : ""}>[${escapeHtml(k.Kategori)}] ${escapeHtml(k.Judul_Kuis)}${k.Status === "Draft" ? " • Bank Soal" : ` • ${escapeHtml(k.Kelas)}`}</option>`;
+        }).join("");
       } else { urlBox.classList.remove("hidden"); refBox.classList.add("hidden"); }
     }
     async function submitTahapBelajar(e) {
@@ -3818,7 +4287,21 @@
 
     function openModalBuatTugas() {
       document.getElementById("input-tugas-deadline").value = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 16);
+      document.getElementById("input-tugas-bank").value = "";
+      document.getElementById("input-tugas-judul").value = "";
+      document.getElementById("input-tugas-kategori").value = "Individu";
+      document.getElementById("input-tugas-instruksi").value = "";
+      document.getElementById("input-tugas-pertemuan").value = "1";
+      document.getElementById("input-tugas-kunci").checked = true;
       openModal("modal-buat-tugas");
+    }
+    function applyTaskBankTemplate(idBank) {
+      if (!idBank) return;
+      const template = (state.dosenData?.bank_tugas_list || []).find(t => String(t.ID_Bank_Tugas) === String(idBank));
+      if (!template) return showToast("Template tugas tidak ditemukan.", "error");
+      document.getElementById("input-tugas-judul").value = template.Judul_Tugas || "";
+      document.getElementById("input-tugas-kategori").value = template.Kategori || "Individu";
+      document.getElementById("input-tugas-instruksi").value = template.Instruksi || "";
     }
     async function submitBuatTugas(e) {
       e.preventDefault();
@@ -3830,8 +4313,10 @@
         pertemuan_ke: Number(document.getElementById("input-tugas-pertemuan").value) || 1,
         kunci_deadline: document.getElementById("input-tugas-kunci").checked,
         deadline: document.getElementById("input-tugas-deadline").value.replace("T", " "),
-        instruksi: document.getElementById("input-tugas-instruksi").value.trim()
+        instruksi: document.getElementById("input-tugas-instruksi").value.trim(),
+        id_bank_tugas: document.getElementById("input-tugas-bank").value
       }, "Menerbitkan tugas...");
+      if (res.status !== "success") return showToast(res.message, "error");
       closeModal("modal-buat-tugas"); showToast(res.message, "success"); await loadDashboardDosen();
     }
     function openEditTugasModal(idTugas) {
@@ -3857,6 +4342,7 @@
         deadline: document.getElementById("edit-tugas-deadline").value.replace("T", " "),
         instruksi: document.getElementById("edit-tugas-instruksi").value.trim()
       }, "Menyimpan perubahan isi tugas...");
+      if (res.status !== "success") return showToast(res.message, "error");
       closeModal("modal-edit-tugas"); showToast(res.message, "success"); await loadDashboardDosen();
     }
     async function perpanjangDeadlineTugas(idTugas, tambahMenit) {
@@ -4569,7 +5055,7 @@
     function addBobotRow(nama, sumber, bobot, kode = "") {
       const container = document.getElementById("bobot-rows-container"); const rowCode = kode || "COMP_" + Math.random().toString(36).slice(2, 6).toUpperCase();
       const div = document.createElement("div"); div.className = "grid grid-cols-12 gap-2 items-center bobot-row"; div.setAttribute("data-kode", rowCode);
-      div.innerHTML = `<input type="text" value="${escapeHtml(nama)}" placeholder="Nama Komponen" class="col-span-5 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bobot-nama" /><select class="col-span-4 px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white bobot-sumber"><option value="absen" ${sumber === 'absen' ? 'selected' : ''}>Otomatis: Absen</option><option value="individu" ${sumber === 'individu' ? 'selected' : ''}>Otomatis: Tugas Ind</option><option value="kelompok" ${sumber === 'kelompok' ? 'selected' : ''}>Otomatis: Tugas Kel</option><option value="kuis" ${sumber === 'kuis' ? 'selected' : ''}>Otomatis: Kuis CBT</option><option value="uts" ${sumber === 'uts' ? 'selected' : ''}>Nilai UTS</option><option value="uas" ${sumber === 'uas' ? 'selected' : ''}>Nilai UAS</option><option value="manual" ${sumber === 'manual' ? 'selected' : ''}>Input Manual</option></select><input type="number" min="0" max="100" value="${bobot}" oninput="updateBobotTotalLabel()" class="col-span-2 px-2 py-1.5 text-xs border border-slate-300 rounded-lg text-center font-bold bobot-val" /><button type="button" onclick="this.parentElement.remove(); updateBobotTotalLabel();" class="col-span-1 text-rose-500 font-bold text-center">×</button>`;
+      div.innerHTML = `<input type="text" value="${escapeHtml(nama)}" placeholder="Nama Komponen" class="col-span-5 px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg bobot-nama" /><select class="col-span-4 px-2 py-1.5 text-xs border border-slate-300 rounded-lg bg-white bobot-sumber"><option value="absen" ${sumber === 'absen' ? 'selected' : ''}>Otomatis: Absen</option><option value="individu" ${sumber === 'individu' ? 'selected' : ''}>Otomatis: Tugas Ind</option><option value="kelompok" ${sumber === 'kelompok' ? 'selected' : ''}>Otomatis: Tugas Kel</option><option value="kuis" ${sumber === 'kuis' ? 'selected' : ''}>Otomatis: Kuis CBT</option><option value="formatif" ${sumber === 'formatif' ? 'selected' : ''}>Otomatis: Formatif (CBT + Refleksi/Kasus)</option><option value="tugas_akhir" ${sumber === 'tugas_akhir' ? 'selected' : ''}>Otomatis: Tugas Akhir Semester</option><option value="vccn" ${sumber === 'vccn' ? 'selected' : ''}>Otomatis: VCCN Klinis</option><option value="uts" ${sumber === 'uts' ? 'selected' : ''}>Nilai UTS</option><option value="uas" ${sumber === 'uas' ? 'selected' : ''}>Nilai UAS</option><option value="manual" ${sumber === 'manual' ? 'selected' : ''}>Input Manual</option></select><input type="number" min="0" max="100" value="${bobot}" oninput="updateBobotTotalLabel()" class="col-span-2 px-2 py-1.5 text-xs border border-slate-300 rounded-lg text-center font-bold bobot-val" /><button type="button" onclick="this.parentElement.remove(); updateBobotTotalLabel();" class="col-span-1 text-rose-500 font-bold text-center">×</button>`;
       container.appendChild(div);
     }
     function updateBobotTotalLabel() {
@@ -4593,6 +5079,27 @@
       e.preventDefault(); const kelas = document.getElementById("forum-dosen-target").value === "SEMUA" ? "SEMUA" : document.getElementById("dosen-select-kelas").value;
       const res = await callApi("kirimPesanForum", { id_mk: document.getElementById("dosen-select-mk").value, kelas, pertemuan_ke: Number(document.getElementById("forum-dosen-pertemuan").value) || 1, pengirim_id: "DOSEN", nama_pengirim: state.session.user.nama, role: "dosen", isi_pesan: document.getElementById("forum-dosen-pesan").value.trim(), parent_id: "" }, "Menerbitkan topik diskusi...");
       document.getElementById("forum-dosen-pesan").value = ""; showToast(res.message, "success"); await loadDashboardDosen();
+    }
+    function openEditForumMessage(idPost) {
+      const post = (state.dosenData?.forum_list || []).find(item => String(item.ID_Post) === String(idPost));
+      if (!post || String(post.Role).toLowerCase() !== "dosen") return showToast("Pesan dosen tidak ditemukan.", "error");
+      document.getElementById("edit-forum-message-id").value = idPost;
+      document.getElementById("edit-forum-message-text").value = post.Isi_Pesan || "";
+      openModal("modal-edit-forum-message");
+    }
+
+    async function submitEditForumMessage() {
+      const isi = document.getElementById("edit-forum-message-text").value.trim();
+      if (!isi) return showToast("Isi pesan tidak boleh kosong.", "error");
+      const res = await callApi("editPesanForum", {
+        id_post: document.getElementById("edit-forum-message-id").value,
+        isi_pesan: isi
+      }, "Menyimpan edit pesan forum...");
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") {
+        closeModal("modal-edit-forum-message");
+        await loadDashboardDosen();
+      }
     }
     function confirmDeleteForum(idPost) { showConfirmModal("Hapus Utas Diskusi?", "Pesan beserta balasannya akan dihapus.", async () => { const res = await callApi("hapusPesanForum", { id_post: idPost }, "Menghapus..."); showToast(res.message, "success"); await loadDashboardDosen(); }); }
     async function submitForumMahasiswa(e) {
@@ -4633,14 +5140,45 @@
     }
     function openSubmitTugasModal(t) {
       if (t.deadline_terkunci) return showToast(t.alasan_kunci || "Tenggat waktu tugas telah berakhir & terkunci.", "error");
-      document.getElementById("submit-id-tugas").value = t.id_tugas; document.getElementById("submit-link-karya").value = t.link_karya || "";
+      document.getElementById("submit-id-tugas").value = t.id_tugas;
+      document.getElementById("submit-link-karya").value = t.link_karya || "";
+      document.getElementById("submit-file-karya").value = "";
       document.getElementById("submit-tugas-info").innerHTML = `<b>${escapeHtml(t.judul)}</b> (${t.kategori})<br/><span class="text-slate-500">Deadline: ${t.deadline}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span>`;
       openModal("modal-submit-tugas");
     }
     async function handleMhsSubmitTugas(e) {
       e.preventDefault();
-      const res = await callApi("submitTugas", { id_tugas: document.getElementById("submit-id-tugas").value, nim: state.mhsData.profil.nim, link_karya: document.getElementById("submit-link-karya").value.trim() }, "Mengirim tautan tugas...");
-      closeModal("modal-submit-tugas"); showToast(res.message, "success"); await loadDashboardMahasiswa();
+      const file = document.getElementById("submit-file-karya").files[0];
+      const link = document.getElementById("submit-link-karya").value.trim();
+      if (!file && !link) return showToast("Pilih berkas tugas atau masukkan tautan terlebih dahulu.", "error");
+      if (file && file.size > 8 * 1024 * 1024) return showToast("Ukuran berkas maksimal 8 MB.", "error");
+      let file_upload;
+      if (file) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => reject(new Error("Berkas gagal dibaca."));
+          reader.readAsDataURL(file);
+        });
+        const mimeFallback = { doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf: "application/pdf" };
+        const extension = file.name.split(".").pop().toLowerCase();
+        file_upload = {
+          file_name: file.name,
+          mime_type: file.type || mimeFallback[extension] || "",
+          base64: dataUrl.split(",")[1] || ""
+        };
+      }
+      const res = await callApi("submitTugas", {
+        id_tugas: document.getElementById("submit-id-tugas").value,
+        nim: state.mhsData.profil.nim,
+        link_karya: link,
+        file_upload
+      }, file ? "Mengunggah dan mengirim tugas..." : "Mengirim tautan tugas...");
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") {
+        closeModal("modal-submit-tugas");
+        await loadDashboardMahasiswa();
+      }
     }
     async function startCbtExam(idKuis) {
       const res = await callApi("mulaiKuis", { id_kuis: idKuis, nim: state.mhsData.profil.nim }, "Menyiapkan lembar ujian CBT...");
@@ -4668,8 +5206,8 @@
 
     function exportRekapCSV() {
       const { mata_kuliah: mk, rekap_nilai } = state.dosenData;
-      const headers = ["NIM", "Nama_Lengkap", "Kelompok", "Persen_Absen", "Tugas_Ind", "Tugas_Kel", "Evaluasi_Alur", "Kuis_Terpisah", "Akhir_Kuis_CBT", "UTS", "UAS", "Nilai_Akhir", "Huruf_Mutu"];
-      const rows = rekap_nilai.map(m => [m.nim, `"${m.nama}"`, `"${m.kelompok}"`, m.persen_absen, m.rata_individu, m.rata_kelompok, m.rata_evaluasi_alur ?? "", m.rata_kuis_terpisah ?? "", m.rata_kuis, m.nilai_uts, m.nilai_uas, m.nilai_akhir, m.huruf_mutu]);
+      const headers = ["NIM", "Nama_Lengkap", "Kelompok", "Persen_Absen", "Tugas_Ind", "Tugas_Kel", "Evaluasi_Alur", "Kuis_Terpisah", "Akhir_Kuis_CBT", "Nilai_Formatif", "Tugas_Akhir_Semester", "UTS", "UAS", "Nilai_Akhir", "Huruf_Mutu"];
+      const rows = rekap_nilai.map(m => [m.nim, `"${m.nama}"`, `"${m.kelompok}"`, m.persen_absen, m.rata_individu, m.rata_kelompok, m.rata_evaluasi_alur ?? "", m.rata_kuis_terpisah ?? "", m.rata_kuis, m.rata_formatif ?? 0, m.nilai_tugas_akhir ?? 0, m.nilai_uts, m.nilai_uas, m.nilai_akhir, m.huruf_mutu]);
       const a = document.createElement("a"); a.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n"));
       a.download = `Rekap_Nilai_${mk.ID_MK}_${document.getElementById("dosen-select-kelas").value}.csv`; a.click();
     }
@@ -4692,14 +5230,1502 @@
     function showLoader(msg) { document.getElementById("loader-text").textContent = msg; document.getElementById("global-loader").classList.remove("hidden"); }
     function hideLoader() { document.getElementById("global-loader").classList.add("hidden"); }
     function showToast(message, type = "info") {
-      const container = document.getElementById("toast-container"); const el = document.createElement("div");
+      const container = document.getElementById("toast-container");
+      while (container.children.length >= 2) container.firstElementChild.remove();
+      const el = document.createElement("div");
       const colors = { success: "bg-emerald-900 text-white border-emerald-700", error: "bg-rose-900 text-white border-rose-700", info: "bg-slate-900 text-white border-slate-700" };
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-semibold transition-all ${colors[type] || colors.info}`;
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg border text-xs font-semibold transition-all ${colors[type] || colors.info}`;
       el.textContent = message; container.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, 4000);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 250); }, 2800);
     }
     function escapeHtml(str) {
       return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    // ==================== VIRTUAL CLINICAL CASE NAVIGATOR (VCCN) — INTEGRATED ROLE LMS ====================
+    const VCCN_CLINICAL_SYSTEMS = [
+      {
+        id: "endokrin",
+        shortName: "Endokrin (KAD)",
+        fullName: "Sistem Endokrin – Ketoasidosis Diabetikum (KAD)",
+        caseTitle: "Kajian Kasus Aktif: Tn. R (54 th), DM Tipe 2 + Ketoasidosis Diabetikum (KAD) & Infeksi Ulkus",
+        vignette: "Tn. R (54 tahun) dengan riwayat DM Tipe 2 tidak rutin minum obat selama 8 tahun dibawa ke IGD karena penurunan kesadaran (somnolen), mual muntah berulang 2 hari, napas cepat dan dalam (Kussmaul), napas berbau aseton, serta ulkus diabetikum bernanah di plantar pedis dekstra.",
+        vitals: [
+          { label: "Hemodinamik", value: "TD 88/56 mmHg • Nadi 124x/mnt (lemah)", alert: true },
+          { label: "Respirasi & Suhu", value: "RR 30x/mnt (Kussmaul) • S 38.1°C", alert: true },
+          { label: "Glukosa & Keton", value: "GDS 468 mg/dL • Keton Urin (+++)", alert: true },
+          { label: "AGD & Elektrolit", value: "pH 7.18 • HCO3 11 mEq/L • K+ 3.4 mEq/L", alert: true }
+        ],
+        sdkiPrimary: "Hipovolemia (D.0023) & Ketidakstabilan Kadar Glukosa Darah (D.0027)",
+        andragogyPrompt: "Berdasarkan pengalaman dinas Anda, parameter lab dan hemodinamik mana yang menjadi prioritas triase awal sebelum pemberian drip insulin?",
+        conceptMap: {
+          pato: [
+            { step: "1. Defisiensi Insulin & Hormon Kontra-Regulator", detail: "Glukagon, kortisol, dan epinefrin meningkat memicu glikogenolisis & glukoneogenesis hepatik → Hiperglikemia berat (GDS 468 mg/dL)." },
+            { step: "2. Diuresis Osmotik & Hipovolemia Berat", detail: "Glukosuria menarik cairan & elektrolit (Na+, K+) melalui ginjal → Dehidrasi, hipotensi (TD 88/56 mmHg), dan takikardia." },
+            { step: "3. Lipolisis Tak Terkendali & Asidosis Metabolik", detail: "Pemecahan trigliserida menghasilkan badan keton → Penurunan pH (7.18) & kompensasi napas Kussmaul." }
+          ],
+          farmako: [
+            { step: "1. Resusitasi Cairan Kristaloid Isotonik", detail: "NaCl 0.9% 1.000 mL pada 1 jam pertama untuk memulihkan perfusi dan hemodilusi glukosa." },
+            { step: "2. Koreksi Kalium Sebelum Drip Insulin", detail: "K+ serum 3.4 mEq/L. Berikan suplementasi KCl 20–30 mEq/L cairan infus sebelum memulai insulin untuk mencegah hipokalemia fatal." },
+            { step: "3. Terapi Insulin Intravena Dosis Rendah", detail: "Regular Insulin IV kontinu 0.1 unit/kgBB/jam setelah hemodinamik & K+ > 3.3 mEq/L aman; turunkan GDS 50–75 mg/dL/jam." }
+          ],
+          diet: [
+            { step: "1. Fase Akut (Puasa & Hidrasi Parenteral)", detail: "Pasien somnolen dipuasakan sementara; tambahkan Dextrose 5% saat GDS 200–250 mg/dL." },
+            { step: "2. Fase Transisi Oral", detail: "Setelah asidosis teratasi (pH > 7.30, HCO3 > 18) dan sadar penuh, mulai diet cair jernih ke lunak." },
+            { step: "3. Diet DM Terjadwal (3J)", detail: "1.700–1.900 kkal/hari, indeks glikemik rendah, protein cukup untuk penyembuhan ulkus." }
+          ]
+        },
+        probingQuestion: "Tn. R mengalami infeksi ulkus pedis berat sekaligus KAD dengan K+ 3.4 mEq/L. Bagaimana koordinasi tim multidisiplin mencegah edema serebri dan aritmia saat fase rehidrasi?",
+        branchingNodes: [
+          {
+            category: "Tahap 1 • Penegakan Diagnosis Prioritas (SDKI)",
+            question: "Berdasarkan data triase Tn. R (TD 88/56 mmHg, GDS 468 mg/dL, pH 7.18, ulkus pedis), diagnosis keperawatan prioritas utama adalah:",
+            context: "Gunakan prinsip penyelamatan nyawa (ABC) dan patofisiologi krisis hiperglikemia.",
+            options: [
+              { code: "A", label: "Hipovolemia (D.0023) & Ketidakstabilan Kadar Glukosa Darah (D.0027)", isOptimal: true, points: 35, feedbackTitle: "Tepat! Prioritas Sirkulasi & Krisis Metabolik", rationale: "Syok hipovolemik (TD 88/56) dan asidosis metabolik (pH 7.18) mengancam nyawa sehingga resusitasi cairan & koreksi metabolik mendahului perawatan luka.", standard: "SDKI: D.0023 & D.0027 | SIKI: Manajemen Hipovolemia (I.03116)" },
+              { code: "B", label: "Defisit Nutrisi (D.0019) sebagai Prioritas Utama", isOptimal: false, points: 10, feedbackTitle: "Kurang Tepat — Risiko Keterlambatan Resusitasi", rationale: "Nutrisi oral pada kondisi somnolen dan asidosis berat berisiko aspirasi.", standard: "Stabilisasi hemodinamik wajib dilakukan sebelum pemenuhan nutrisi." },
+              { code: "C", label: "Gangguan Integritas Kulit/Jaringan (D.0129) sebagai Prioritas I", isOptimal: false, points: 15, feedbackTitle: "Belum Tepat — Perawatan Luka Setelah Stabil", rationale: "Debridemen ulkus tidak boleh menunda resusitasi cairan IV dan pemantauan elektrolit.", standard: "SIKI I.03115: Prioritaskan akses IV dan cairan isotonik." }
+            ]
+          },
+          {
+            category: "Tahap 2 • Intervensi Kolaboratif & Keselamatan Obat (SIKI)",
+            question: "Kalium serum 3.4 mEq/L setelah loading NaCl 0.9% 1.000 mL pertama. Tindakan paling aman sebelum memulai drip Regular Insulin IV adalah:",
+            context: "Ingat efek insulin terhadap perpindahan kalium ekstraseluler ke intraseluler.",
+            options: [
+              { code: "A", label: "Langsung bolus Regular Insulin 10 unit IV agar GDS cepat di bawah 200 mg/dL", isOptimal: false, points: 5, feedbackTitle: "Peringatan Kritis! Risiko Hipokalemia & Aritmia Fatal", rationale: "Insulin mendorong K+ masuk ke sel; pada K+ 3.4 mEq/L, bolus insulin memicu aritmia ventrikel.", standard: "ADA Guideline: Jangan mulai insulin jika K+ < 3.3; koreksi bila 3.3–5.2 mEq/L." },
+              { code: "B", label: "Kolaborasi koreksi Kalium (KCl dalam infus) & pantau EKG bersamaan memulai drip insulin dosis rendah", isOptimal: true, points: 35, feedbackTitle: "Sangat Tepat! Keselamatan Terapi Elektrolit-Insulin", rationale: "Suplementasi kalium mempertahankan K+ di rentang 4.0–5.0 mEq/L selama drip insulin berjalan.", standard: "SIKI: Pemantauan Elektrolit (I.03122) & Manajemen Hiperglikemia (I.03115)" },
+              { code: "C", label: "Memberikan Natrium Bikarbonat IV rutin karena pH 7.18", isOptimal: false, points: 15, feedbackTitle: "Tidak Direkomendasikan pada pH ≥ 6.9", rationale: "Bikarbonat pada pH ≥ 6.9 tidak memperbaiki luaran dan berisiko hipokalemia.", standard: "EBP KAD: Bikarbonat hanya dipertimbangkan bila pH < 6.9." }
+            ]
+          },
+          {
+            category: "Tahap 3 • Evaluasi Luaran & Pencegahan Komplikasi (SLKI)",
+            question: "Pada jam ke-4, GDS turun menjadi 215 mg/dL sementara keton urin (+2) dan pH 7.26. Langkah evaluasi keperawatan yang tepat adalah:",
+            context: "Ketoasidosis teratasi berdasarkan penutupan anion gap & pH, bukan hanya GDS normal.",
+            options: [
+              { code: "A", label: "Menghentikan total drip insulin IV karena GDS mendekati 200 mg/dL", isOptimal: false, points: 10, feedbackTitle: "Keliru — Risiko Rebound Ketoasidosis", rationale: "Menghentikan insulin sebelum asidosis teratasi (pH > 7.30) memicu kembali lipolisis.", standard: "SLKI: Kestabilan Glukosa (L.03022) & Keseimbangan Asam-Basa (L.02009)." },
+              { code: "B", label: "Kolaborasi menambahkan Dextrose 5% sambil mempertahankan drip insulin titrasi hingga asidosis teratasi", isOptimal: true, points: 30, feedbackTitle: "Sangat Tepat! Strategi Clamp Glukosa-Insulin", rationale: "Penambahan D5% mencegah hipoglikemia sambil memungkinkan insulin menghentikan ketogenesis hingga pH normal.", standard: "Tuntas Penalaran Klinis Sistem Endokrin (KAD)!" },
+              { code: "C", label: "Mempercepat NaCl 0.45% agar GDS turun lebih drastis", isOptimal: false, points: 10, feedbackTitle: "Berisiko Edema Serebri", rationale: "Penurunan GDS terlalu cepat (>75–100 mg/dL/jam) meningkatkan risiko edema serebri.", standard: "Target penurunan GDS aman: 50–75 mg/dL per jam." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "imunologi",
+        shortName: "Imunologi (SLE)",
+        fullName: "Sistem Imunologi – Systemic Lupus Erythematosus (SLE)",
+        caseTitle: "Kajian Kasus Aktif: Ny. S (29 th), SLE Flare Berat dengan Nefritis Lupus & Pansitopenia",
+        vignette: "Ny. S (29 tahun) riwayat SLE 3 tahun dirawat dengan demam 38.3°C, ruam malar, ulkus mulut, artritis, kelelahan ekstrem, dan edema pretibial +2. Mendapat Metilprednisolon pulse dose & Mikofenolat Mofetil.",
+        vitals: [
+          { label: "TTV & Klinis", value: "TD 148/92 mmHg • N 104x/m • S 38.3°C • Edema +2", alert: true },
+          { label: "Hematologi", value: "Hb 8.9 g/dL • Leukosit 3.100/µL • Trombosit 98.000/µL", alert: true },
+          { label: "Imunologi", value: "ANA (+) • Anti-dsDNA tinggi • C3/C4 turun", alert: true },
+          { label: "Fungsi Ginjal", value: "Proteinuria (+3) • Kreatinin 1.4 mg/dL", alert: true }
+        ],
+        sdkiPrimary: "Hipervolemia (D.0022), Risiko Infeksi (D.0142), Gangguan Integritas Kulit (D.0129)",
+        andragogyPrompt: "Dalam praktik klinik di ruangan, edukasi keselamatan obat apa yang paling krusial saat pasien SLE mendapatkan kortikosteroid jangka panjang dan imunosupresan?",
+        conceptMap: {
+          pato: [
+            { step: "1. Hilangnya Toleransi Imun", detail: "Aktivasi sel B & T autoreaktif membentuk autoantibodi (ANA, Anti-dsDNA)." },
+            { step: "2. Deposisi Kompleks Imun", detail: "Mengendap di glomerulus (Nefritis Lupus), kulit, & sinovium → Konsumsi C3/C4." },
+            { step: "3. Sitopenia & Proteinuria", detail: "Kerusakan glomerulus memicu proteinuria & retensi cairan; destruksi sel darah memicu pansitopenia." }
+          ],
+          farmako: [
+            { step: "1. Kortikosteroid (Metilprednisolon)", detail: "Menekan sitokin flare; wajib tappering off bertahap untuk cegah krisis adrenal." },
+            { step: "2. DMARD (Hidroksiklorokuin & MMF)", detail: "Stabilisasi lisosom (monitor retinopati) & kendalikan nefritis lupus." },
+            { step: "3. Nefroproteksi & Kewaspadaan Infeksi", detail: "ACEi/ARB menurunkan proteinuria; cegah infeksi oportunistik saat leukosit 3.100/µL." }
+          ],
+          diet: [
+            { step: "1. TKTP Terkontrol", detail: "Protein 0.8–1.0 g/kgBB/hari cukup tanpa membebani glomerulus berlebih." },
+            { step: "2. Rendah Natrium (<2 g/hari)", detail: "Mengendalikan hipertensi (148/92) & edema pretibial." },
+            { step: "3. Kalsium, Vit D & Hindari UV", detail: "Cegah osteoporosis steroid & gunakan tabir surya SPF ≥ 30." }
+          ]
+        },
+        probingQuestion: "Ny. S berusia 29 tahun dengan Nefritis Lupus, leukopenia 3.100/µL, dan terapi imunosupresan. Aspek keselamatan apa yang perlu dikolaborasikan antartim?",
+        branchingNodes: [
+          {
+            category: "Tahap 1 • Analisis Prioritas Masalah Klinis (SDKI)",
+            question: "Melihat Proteinuria +3, Edema +2, TD 148/92, Leukosit 3.100/µL, dan demam 38.3°C, kombinasi diagnosis tepat adalah:",
+            context: "Perhatikan keterlibatan ginjal (Nefritis Lupus) dan kerentanan sepsis pada pasien imunosupresi.",
+            options: [
+              { code: "A", label: "Hipervolemia (D.0022) & Risiko Infeksi (D.0142) b.d. imunosupresi", isOptimal: true, points: 35, feedbackTitle: "Tepat! Fokus Nefritis Lupus & Pencegahan Sepsis", rationale: "Proteinuria +3 memicu hipervolemia sedangkan leukopenia + steroid meningkatkan risiko sepsis.", standard: "SDKI: D.0022 & D.0142 | SIKI I.03114 & I.14539" },
+              { code: "B", label: "Gangguan Mobilitas Fisik (D.0054) sebagai fokus tunggal", isOptimal: false, points: 10, feedbackTitle: "Kurang Komprehensif", rationale: "Mengabaikan nefritis lupus dan risiko sepsis berisiko gagal ginjal akut.", standard: "Prioritaskan ancaman organ vital & infeksi sistemik." },
+              { code: "C", label: "Hipotermia (D.0131)", isOptimal: false, points: 5, feedbackTitle: "Tidak Sesuai Data Klinis", rationale: "Suhu pasien 38.3°C (demam), bukan hipotermia.", standard: "SIKI Pencegahan Infeksi (I.14539)." }
+            ]
+          },
+          {
+            category: "Tahap 2 • Intervensi Keselamatan Farmakologi & Kulit (SIKI)",
+            question: "Edukasi EBP wajib bagi Ny. S yang mendapat Metilprednisolon & Hidroksiklorokuin adalah:",
+            context: "Steroid menekan aksis HPA dan UV memicu flare SLE.",
+            options: [
+              { code: "A", label: "Menghentikan Metilprednisolon mendadak bila ruam memudar", isOptimal: false, points: 5, feedbackTitle: "Berbahaya! Risiko Krisis Adrenal Akut", rationale: "Penghentian mendadak steroid memicu insufisiensi adrenal akut dan rebound flare.", standard: "Tappering off wajib sesuai instruksi dokter." },
+              { code: "B", label: "Tappering off steroid, pakai tabir surya SPF ≥ 30, & periksa mata berkala", isOptimal: true, points: 35, feedbackTitle: "Sangat Tepat! Edukasi Komprehensif Berbasis Bukti", rationale: "Fotoproteksi cegah flare UV, tappering off cegah krisis adrenal, skrining mata cegah toksisitas retina.", standard: "SIKI: Perawatan Integritas Kulit (I.11353) & Edukasi Pengobatan (I.12441)" },
+              { code: "C", label: "Berjemur sinar matahari pukul 10.00–12.00 setiap hari", isOptimal: false, points: 10, feedbackTitle: "Kontraindikasi pada SLE Fotosensitif", rationale: "Radiasi UVB memicu flare SLE dan memperberat malar rash.", standard: "EULAR Guidelines: Hindari paparan sinar UV langsung." }
+            ]
+          },
+          {
+            category: "Tahap 3 • Evaluasi Terapi Diet & Pemantauan Ginjal (SLKI)",
+            question: "Indikator keberhasilan luaran Keseimbangan Cairan (L.03020) setelah 72 jam adalah:",
+            context: "Evaluasi mencakup hemodinamik, balans cairan, dan derajat edema.",
+            options: [
+              { code: "A", label: "Edema berkurang, TD terkendali (<130/80 mmHg), balans seimbang & patuh diet Na < 2 g/hari", isOptimal: true, points: 30, feedbackTitle: "Tepat! Evaluasi Terukur Sesuai SLKI", rationale: "Membuktikan efektivitas terapi diuretik/ACEi dan pembatasan natrium pada nefritis lupus.", standard: "Tuntas Penalaran Klinis Sistem Imunologi (SLE)!" },
+              { code: "B", label: "Berat badan naik 2 kg dalam 2 hari disertai bengkak bertambah", isOptimal: false, points: 5, feedbackTitle: "Perburukan Retensi Cairan", rationale: "Kenaikan BB akut adalah tanda retensi cairan memburuk.", standard: "SIKI I.03114: Timbang berat badan harian." },
+              { code: "C", label: "Konsumsi makanan tinggi garam untuk nafsu makan", isOptimal: false, points: 10, feedbackTitle: "Bertentangan dengan Diet Nefritis", rationale: "Natrium berlebih memperparah hipertensi dan edema.", standard: "Diet rendah garam dengan bumbu rempah alami." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "pencernaan",
+        shortName: "Pencernaan (Sirosis)",
+        fullName: "Sistem Pencernaan – Sirosis Hepatis Dekompensata",
+        caseTitle: "Kajian Kasus Aktif: Tn. B (58 th), Sirosis Hepatis Child-Pugh C dengan Asites Masif & Asterixis",
+        vignette: "Tn. B (58 tahun) riwayat Hepatitis B kronis dirawat dengan asites grade 3 (lingkar perut 108 cm), orthopnea, ikterik, perubahan siklus tidur, dan flapping tremor (asterixis).",
+        vitals: [
+          { label: "Hemodinamik & Napas", value: "TD 96/60 mmHg • N 102x/m • RR 24x/m (orthopnea)", alert: true },
+          { label: "Abdomen", value: "Asites Grade 3 • Lingkar perut 108 cm", alert: true },
+          { label: "Hati & Koagulasi", value: "Albumin 2.1 g/dL • Bilirubin 4.8 • INR 2.1", alert: true },
+          { label: "Neurologis & Lab", value: "Asterixis (+) • Amonia naik • Na 128 mEq/L", alert: true }
+        ],
+        sdkiPrimary: "Hipervolemia (D.0022), Konfusi Akut (D.0064), Risiko Perdarahan (D.0012)",
+        andragogyPrompt: "Berdasarkan pengalaman Anda merawat pasien sirosis dengan asites dan asterixis, tanda klinis dini apa yang menandakan ensefalopati hepatikum?",
+        conceptMap: {
+          pato: [
+            { step: "1. Fibrosis & Hipertensi Portal", detail: "Resistensi vena porta meningkat → Asites & varises esofagus." },
+            { step: "2. Hipoalbuminemia & RAAS", detail: "Albumin 2.1 menurunkan tekanan onkotik → Retensi Na & air." },
+            { step: "3. Neurotoksisitas Amonia", detail: "Amonia lolos ke otak → Edema astrosit & asterixis." }
+          ],
+          farmako: [
+            { step: "1. Diuretik Spironolakton + Furosemid", detail: "Rasio 100:40 mg memaksimalkan natriuresis tanpa hipokalemia." },
+            { step: "2. Laktulosa Titrasi", detail: "Mengubah NH3 menjadi NH4+ di kolon (target BAB lembek 2–3x/hari)." },
+            { step: "3. Profilaksis Varises", detail: "Pantau melena/hematemesis mengingat koagulopati INR 2.1." }
+          ],
+          diet: [
+            { step: "1. Natrium Moderat (< 2 g/hari)", detail: "Mengendalikan asites tanpa menurunkan nafsu makan drastis." },
+            { step: "2. Protein 1.2–1.5 g/kgBB/hari (Nabati/BCAA)", detail: "EBP melarang restriksi protein ketat karena sarkopenia memperburuk amonia." },
+            { step: "3. Porsi Kecil Sering & Snack Malam", detail: "Cegah katabolisme otot dan hipoglikemia nokturnal." }
+          ]
+        },
+        probingQuestion: "Tn. B mengalami asites tegang (lingkar perut 108 cm) dengan Na 128 mEq/L dan ensefalopati. Kapan parasentesis terapeutik dengan infus albumin diindikasikan?",
+        branchingNodes: [
+          {
+            category: "Tahap 1 • Analisis Tanda Bahaya Neurologis & Cairan (SDKI)",
+            question: "Ditemukannya asterixis (+), gangguan tidur, dan amonia meningkat menunjukkan diagnosis:",
+            context: "Asterixis adalah tanda klasik ensefalopati hepatikum grade 2.",
+            options: [
+              { code: "A", label: "Konfusi Akut (D.0064) b.d. ensefalopati hepatikum & Hipervolemia (D.0022)", isOptimal: true, points: 35, feedbackTitle: "Tepat! Deteksi Dini Ensefalopati & Asites", rationale: "Asterixis menandakan neurotoksisitas amonia yang butuh laktulosa segera sebelum koma hepatikum.", standard: "SDKI: D.0064 & D.0022 | SIKI: Pemantauan Neurologis (I.06197)" },
+              { code: "B", label: "Ansietas (D.0080) psikologis semata", isOptimal: false, points: 10, feedbackTitle: "Misinterpretasi Gejala Organik", rationale: "Hindari pemberian sedatif/benzodiazepin pada pasien sirosis gelisah.", standard: "Peringatan Klinis: Benzodiazepin memicu koma hepatikum." },
+              { code: "C", label: "Diare (D.0020) sehingga diberi Loperamid", isOptimal: false, points: 5, feedbackTitle: "Berbahaya! Memicu Koma Hepatikum", rationale: "Memperlambat motilitas usus meningkatkan absorpsi amonia.", standard: "Target evakuasi feses 2–3x/hari dengan laktulosa." }
+            ]
+          },
+          {
+            category: "Tahap 2 • Rasional Farmakologi & Terapi Diet EBP (SIKI)",
+            question: "Terkait pertanyaan keluarga apakah pasien harus dipuasakan total dari protein, jawaban EBP perawat adalah:",
+            context: "Massa otot rangka membantu detoksifikasi amonia alternatif.",
+            options: [
+              { code: "A", label: "Harus diet bebas protein (<20 g/hari) seumur hidup", isOptimal: false, points: 10, feedbackTitle: "Konsep Lama Ditinggalkan EBP", rationale: "Restriksi protein memicu sarkopenia dan meningkatkan mortalitas.", standard: "EASL Guidelines: Pertahankan protein 1.2–1.5 g/kgBB/hari." },
+              { code: "B", label: "Tidak dipuasakan; protein terukur 1.2–1.5 g/kgBB/hari (nabati/BCAA) + titrasi Laktulosa", isOptimal: true, points: 35, feedbackTitle: "Sangat Tepat! Selaras Guideline Hepatologi Terkini", rationale: "Protein nabati & BCAA cegah sarkopenia sekaligus meminimalkan prekursor amonia aromatik.", standard: "Kolaborasi Gizi: Diet Hati rendah garam (<2 g/hari) + Laktulosa." },
+              { code: "C", label: "Diet tinggi garam & cairan 3.500 mL/hari", isOptimal: false, points: 5, feedbackTitle: "Memperparah Asites & Hiponatremia", rationale: "Natrium berlebih memperberat kongesti asites.", standard: "SIKI I.03114: Batasi Na < 2 g/hari & pantau lingkar perut." }
+            ]
+          },
+          {
+            category: "Tahap 3 • Pencegahan Perdarahan & Keselamatan Pasien (SLKI)",
+            question: "Dengan INR 2.1 dan hipertensi portal, tindakan prioritas untuk Tingkat Perdarahan Menurun (L.02017) adalah:",
+            context: "Cegah peningkatan tekanan varises esofagus dan trauma mukosa.",
+            options: [
+              { code: "A", label: "Sikat gigi lembut, cegah mengejan dengan laktulosa, hindari NSAID, pantau melena", isOptimal: true, points: 30, feedbackTitle: "Tepat! Pencegahan Perdarahan Komprehensif", rationale: "Mengejan meningkatkan tekanan portal; NSAID memicu erosi varises pada INR memanjang.", standard: "Tuntas Penalaran Klinis Sistem Pencernaan (Sirosis Hepatis)!" },
+              { code: "B", label: "Berikan injeksi IM analgesik NSAID bila nyeri", isOptimal: false, points: 5, feedbackTitle: "Kontraindikasi — Risiko Hematoma & Perdarahan GI", rationale: "IM pada INR 2.1 memicu hematoma luas dan NSAID memicu perdarahan varises.", standard: "SIKI I.02067: Hindari prosedur IM tak perlu & NSAID." },
+              { code: "C", label: "Pasang NGT besar untuk bilas lambung air es rutin", isOptimal: false, points: 10, feedbackTitle: "Berisiko Trauma Varises Esofagus", rationale: "Pemasangan NGT rutin tanpa indikasi dapat melukai varises.", standard: "Pantau feses, muntahan, & hemodinamik secara non-invasif." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "perkemihan",
+        shortName: "Perkemihan (CKD)",
+        fullName: "Sistem Perkemihan – Chronic Kidney Disease (CKD) Stadium 5",
+        caseTitle: "Kajian Kasus Aktif: Ny. M (61 th), CKD Stage 5 On HD dengan Edema Paru & Hiperkalemia 6.4 mEq/L",
+        vignette: "Ny. M (61 tahun) CKD Stage 5 on HD melewatkan jadwal dialisis karena kendala transportasi. Datang ke IGD dengan sesak berat (orthopnea), IDWG +4.5 kg, lemas otot, serta EKG menunjukkan tall tented T-wave.",
+        vitals: [
+          { label: "Hemodinamik & Napas", value: "TD 176/98 mmHg • RR 28x/m • SpO2 91% (ronki basal)", alert: true },
+          { label: "Status Cairan", value: "Edema anasarka • IDWG +4.5 kg", alert: true },
+          { label: "Elektrolit & EKG", value: "Kalium 6.4 mEq/L • EKG: Tall T-wave", alert: true },
+          { label: "Ginjal & Darah", value: "Ur 184 • Cr 9.6 • eGFR 5 • Hb 7.8 g/dL", alert: true }
+        ],
+        sdkiPrimary: "Hipervolemia (D.0022), Risiko Ketidakseimbangan Elektrolit (D.0037), Perfusi Perifer Tidak Efektif (D.0009)",
+        andragogyPrompt: "Saat menghadapi pasien CKD dengan sesak napas dan Kalium 6.4 mEq/L, langkah kolaborasi gawat darurat apa yang harus didahulukan sebelum HD dimulai?",
+        conceptMap: {
+          pato: [
+            { step: "1. Kerusakan Nefron (eGFR < 15)", detail: "Gagal ekskresi Na, air, kalium, ion H+, dan ureum-kreatinin." },
+            { step: "2. Hipervolemia & Edema Paru", detail: "IDWG +4.5 kg meningkatkan preload → Kongesti paru & hipertensi berat." },
+            { step: "3. Hiperkalemia & Toksisitas Jantung", detail: "K+ 6.4 mEq/L memicu tall T-wave dan berisiko fibrilasi ventrikel/asistol." }
+          ],
+          farmako: [
+            { step: "1. Kardioproteksi (Kalsium Glukonas 10% IV)", detail: "Menstabilkan membran sel miokard dalam 1–3 menit sambil memantau EKG." },
+            { step: "2. Redistribusi Kalium", detail: "Regular Insulin 10 U IV + D40% 50 mL IV memindahkan K+ ke intraseluler." },
+            { step: "3. Eliminasi Definitif (HD Cito)", detail: "Hemodialisis membuang kalium & cairan berlebih; EPO untuk anemia renal jangka panjang." }
+          ],
+          diet: [
+            { step: "1. Pembatasan Cairan Ketat", detail: "Urin 24 jam + 500 mL agar IDWG ≤ 3–4% BB kering." },
+            { step: "2. Rendah Kalium & Fosfat", detail: "Hindari pisang, air kelapa, jeruk, alpukat, bayam." },
+            { step: "3. Protein Adekuat On HD", detail: "1.0–1.2 g/kgBB/hari protein biologis tinggi." }
+          ]
+        },
+        probingQuestion: "Ny. M terpasang AV-Shunt di lengan kiri dengan Hb 7.8 g/dL dan membutuhkan HD serta evaluasi transfusi. Bagaimana kolaborasi menjaga patensi AV-Shunt & mencegah hiperkalemia pasca-transfusi?",
+        branchingNodes: [
+          {
+            category: "Tahap 1 • Triase Gawat Darurat Kardiovaskular-Renal (SDKI)",
+            question: "Pasien CKD dengan K+ 6.4 mEq/L, tall T-wave, dan SpO2 91% membutuhkan prioritas diagnosis:",
+            context: "Perubahan EKG akibat hiperkalemia bersifat time-critical.",
+            options: [
+              { code: "A", label: "Risiko Ketidakseimbangan Elektrolit (D.0037) & Hipervolemia (D.0022)", isOptimal: true, points: 35, feedbackTitle: "Tepat! Prioritas Penyelamatan Jantung & Paru", rationale: "Posisikan semi-Fowler/Fowler tinggi, oksigenasi, dan koreksi hiperkalemia cito sebelum HD.", standard: "SDKI: D.0037 & D.0022 | SLKI: L.03021 & L.03020" },
+              { code: "B", label: "Intoleransi Aktivitas (D.0056) b.d. Hb 7.8 g/dL", isOptimal: false, points: 10, feedbackTitle: "Kurang Tepat", rationale: "Anemia kronis bukan ancaman henti jantung akut seperti K+ 6.4 mEq/L.", standard: "Prioritaskan aritmia lethal dan hipoksia." },
+              { code: "C", label: "Defisit Pengetahuan (D.0111)", isOptimal: false, points: 5, feedbackTitle: "Ditunda Hingga Stabil", rationale: "Edukasi dilakukan setelah kegawatan paru & jantung teratasi.", standard: "SIKI I.03122: Monitor EKG kontinu." }
+            ]
+          },
+          {
+            category: "Tahap 2 • Protokol Kolaborasi Koreksi Hiperkalemia (SIKI)",
+            question: "Urutan kolaboratif tepat untuk melindungi jantung dan menurunkan kalium sambil menunggu mesin HD adalah:",
+            context: "3 pilar: Stabilisasi membran, Redistribusi, Eliminasi.",
+            options: [
+              { code: "A", label: "Kalsium Glukonas 10% IV perlahan (monitor EKG) → Insulin Regular + D40% IV → Hemodialisis cito", isOptimal: true, points: 35, feedbackTitle: "Sangat Tepat! Protokol Emas Hiperkalemia Akut", rationale: "Kalsium melindungi jantung segera, Insulin+D40% menurunkan K+ sementara, HD eliminasi definitif.", standard: "KDIGO & SIKI I.03122: Pantau GDS pasca Insulin-D40%." },
+              { code: "B", label: "Loading NaCl 0.9% 1.500 mL cepat untuk membilas kalium lewat urin", isOptimal: false, points: 5, feedbackTitle: "Kontraindikasi Berat! Memicu Edema Paru Fatal", rationale: "Pasien oliguria/anuria (eGFR 5) dengan edema paru.", standard: "Hindari loading cairan pada ESRD hipervolemik." },
+              { code: "C", label: "Memberikan suplemen KSR oral karena lemas otot", isOptimal: false, points: 0, feedbackTitle: "Kesalahan Fatal! Memperberat Hiperkalemia", rationale: "Lemas otot disebabkan hiperkalemia 6.4, bukan hipokalemia.", standard: "Verifikasi elektrolit sebelum pemberian suplemen." }
+            ]
+          },
+          {
+            category: "Tahap 3 • Proteksi Akses Vaskular & Edukasi Diet (SLKI)",
+            question: "Tindakan tepat pada lengan AV-Shunt (cimino) dan edukasi diet pulang Ny. M adalah:",
+            context: "AV-Shunt adalah akses vital pasien HD jangka panjang.",
+            options: [
+              { code: "A", label: "Mengukur TD & mengambil sampel darah dari lengan AV-Shunt", isOptimal: false, points: 5, feedbackTitle: "Melanggar Keselamatan Akses Vaskular", rationale: "Tensimeter dan pungsi vena memicu trombosis/ruptur AV-Shunt.", standard: "SIKI I.02079: Pasang penanda dilarang tensi/tusuk." },
+              { code: "B", label: "Cek thrill & bruit rutin, hindari tensi/tusukan di lengan AV-Shunt, edukasi batasi cairan & diet rendah kalium", isOptimal: true, points: 30, feedbackTitle: "Sangat Tepat! Asuhan Holistik & Pencegahan Kekambuhan", rationale: "Menjamin patensi cimino dan mencegah kekambuhan IDWG/hiperkalemia.", standard: "Tuntas Penalaran Klinis Sistem Perkemihan (CKD)!" },
+              { code: "C", label: "Menganjurkan minum air kelapa dan jus pisang tiap hari", isOptimal: false, points: 5, feedbackTitle: "Risiko Tinggi Hiperkalemia Berulang", rationale: "Air kelapa dan pisang sangat tinggi kalium.", standard: "Pilih buah rendah kalium seperti apel atau pir." }
+            ]
+          }
+        ]
+      },
+      {
+        id: "reproduksi",
+        shortName: "Reprod. Pria (BPH)",
+        fullName: "Sistem Reproduksi Pria – Benign Prostatic Hyperplasia (BPH)",
+        caseTitle: "Kajian Kasus Aktif: Tn. H (68 th), BPH dengan Retensi Urin Akut & Perawatan Pasca-TURP",
+        vignette: "Tn. H (68 tahun) masuk IGD karena retensi urin akut 12 jam disertai nyeri suprapubik 7/10 dan distensi vesika setinggi umbilikus (IPSS 26). Pasien menjalani TURP dan kini terpasang kateter 3-way dengan irigasi CBI.",
+        vitals: [
+          { label: "TTV & Nyeri", value: "TD 154/88 mmHg • N 98x/m • Nyeri suprapubik 7/10", alert: true },
+          { label: "Evaluasi Urologi", value: "Distensi vesika (+) • IPSS 26 • PSA 3.4 ng/mL", alert: true },
+          { label: "Fungsi Ginjal", value: "Ureum 52 • Kreatinin 1.6 mg/dL", alert: false },
+          { label: "Pasca-TURP", value: "Kateter 3-way • Irigasi NaCl 0.9% (CBI)", alert: true }
+        ],
+        sdkiPrimary: "Retensi Urin (D.0050), Nyeri Akut (D.0077), Risiko Perdarahan Pasca-TURP (D.0012)",
+        andragogyPrompt: "Pada perawatan pasca-operasi TURP dengan Continuous Bladder Irrigation (CBI), bagaimana cara membedakan perdarahan vena biasa dengan perdarahan arteri aktif?",
+        conceptMap: {
+          pato: [
+            { step: "1. Stimulasi DHT", detail: "5-alfa reduktase mengubah testosteron → Proliferasi epitel & stroma prostat." },
+            { step: "2. Obstruksi Mekanik & Dinamik", detail: "Menekan uretra prostatika & tonus otot polos alfa-adrenergik." },
+            { step: "3. Dekompensasi Detrusor", detail: "Residu urin tinggi, retensi urin akut, dan risiko nefropati obstruktif." }
+          ],
+          farmako: [
+            { step: "1. Alfa-1 Blocker (Tamsulosin)", detail: "Merelaksasi otot polos leher buli; waspadai hipotensi ortostatik." },
+            { step: "2. 5-Alfa Reduktase Inhibitor", detail: "Mengecilkan volume prostat secara bertahap (3–6 bulan)." },
+            { step: "3. CBI Steril NaCl 0.9%", detail: "Irigasi kontinyu mencegah bekuan darah menyumbat kateter 3-way." }
+          ],
+          diet: [
+            { step: "1. Hidrasi 2.000–2.500 mL/hari Pasca CBI", detail: "Irigasi alami membilas debris dan mencegah ISK." },
+            { step: "2. Diet Tinggi Serat", detail: "Mencegah konstipasi/mengejan yang memicu perdarahan ulang fosa prostat." },
+            { step: "3. Batasi Kafein/Pedas Sementara", detail: "Mengurangi iritasi mukosa uretra pasca reseksi." }
+          ]
+        },
+        probingQuestion: "Tn. H pasca-TURP 6 jam mengeluh nyeri suprapubik mendadak, cairan CBI melambat, dan berwarna merah pekat seperti saus tomat. Bagaimana membedakan spasme buli vs obstruksi bekuan?",
+        branchingNodes: [
+          {
+            category: "Tahap 1 • Penanganan Awal Retensi Urin Akut (SDKI)",
+            question: "Tiba di IGD dengan vesika penuh setinggi umbilikus dan nyeri 7/10, tindakan keperawatan segera adalah:",
+            context: "Retensi akut menimbulkan nyeri hebat dan refluks tekanan ke ginjal.",
+            options: [
+              { code: "A", label: "Retensi Urin (D.0050) & Nyeri Akut (D.0077) — Kolaborasi pemasangan kateter & pantau output", isOptimal: true, points: 35, feedbackTitle: "Tepat! Dekompresi Buli Melindungi Ginjal", rationale: "Kateter mengalirkan urin tertahan, meredakan nyeri, dan menurunkan kreatinin 1.6.", standard: "SDKI: D.0050 & D.0077 | SIKI: Kateterisasi Urin (I.04148)" },
+              { code: "B", label: "Berikan diuretik Furosemid 40 mg IV agar berkemih spontan", isOptimal: false, points: 0, feedbackTitle: "Kontraindikasi Berbahaya pada Obstruksi Mekanik!", rationale: "Diuretik pada uretra tersumbat berisiko ruptur kandung kemih.", standard: "Jangan beri diuretik pada retensi urin obstruktif." },
+              { code: "C", label: "Anjurkan minum 2 liter air sekaligus", isOptimal: false, points: 5, feedbackTitle: "Memperparah Distensi & Nyeri", rationale: "Menambah volume urin tanpa kateterisasi memperberat distensi.", standard: "SIKI I.04148: Dekompresi mekanik aseptik." }
+            ]
+          },
+          {
+            category: "Tahap 2 • Pemantauan Irigasi Kandung Kemih Kontinyu / CBI (SIKI)",
+            question: "Drainase CBI berubah merah pekat kental dan volume output lebih sedikit dari inflow. Tindakan prioritas adalah:",
+            context: "Bekuan darah menyumbat lumen drainase sementara irigasi terus masuk.",
+            options: [
+              { code: "A", label: "Mempercepat tetesan inflow tanpa cek selang keluar", isOptimal: false, points: 5, feedbackTitle: "Risiko Distensi & Ruptur Buli!", rationale: "Inflow cepat saat outflow tersumbat memicu overdistensi buli.", standard: "Output harus ≥ volume irigasi yang masuk." },
+              { code: "B", label: "Hentikan inflow sementara, cek patensi selang, lakukan spooling aseptik sesuai protokol, lapor bila merah terang arteri", isOptimal: true, points: 35, feedbackTitle: "Sangat Tepat! Manajemen Patensi CBI & Deteksi Arteri", rationale: "Pembilasan manual steril mengatasi bekuan darah agar warna kembali pink-tinged.", standard: "SIKI: Pencegahan Perdarahan (I.02067)" },
+              { code: "C", label: "Ganti cairan irigasi NaCl 0.9% dengan air steril (aquabidest)", isOptimal: false, points: 5, feedbackTitle: "Berisiko Sindrom TUR & Hemolisis", rationale: "Cairan hipotonik memicu hiponatremia dilusional berat (Sindrom TUR).", standard: "Gunakan hanya cairan isotonik NaCl 0.9%." }
+            ]
+          },
+          {
+            category: "Tahap 3 • Edukasi Pemulangan & Terapi Diet Pasca-TURP (SLKI)",
+            question: "Edukasi diet dan aktivitas pemulangan yang tepat untuk mencegah perdarahan sekunder adalah:",
+            context: "Keropeng pada fosa prostat luruh dalam 1–2 minggu pasca operasi.",
+            options: [
+              { code: "A", label: "Diet tinggi serat, minum 2–2.5 L/hari, cegah mengejan, tidak angkat beban >5 kg selama 4–6 minggu", isOptimal: true, points: 30, feedbackTitle: "Tepat! Pencegahan Perdarahan Sekunder & Konstipasi", rationale: "Melindungi area reseksi prostat selama fase epitelisasi.", standard: "Tuntas Penalaran Klinis Sistem Reproduksi Pria (BPH)!" },
+              { code: "B", label: "Membatasi minum (<800 mL/hari)", isOptimal: false, points: 10, feedbackTitle: "Keliru — Risiko ISK & Bekuan Darah", rationale: "Hidrasi adekuat penting membilas saluran kemih alami.", standard: "SLKI Eliminasi Urin (L.04034)." },
+              { code: "C", label: "Minum Aspirin dosis tinggi mandiri bila nyeri", isOptimal: false, points: 5, feedbackTitle: "Kontraindikasi — Risiko Hematuria Berat", rationale: "Antiplatelet memicu perdarahan pada luka fosa prostat.", standard: "Konsultasikan obat pengencer darah ke urolog." }
+            ]
+          }
+        ]
+      }
+    ];
+
+    function getMergedVccnSystems(includeInactive = false) {
+      const serverData = (state.session?.role === "dosen" ? state.dosenData?.vccn_data : state.mhsData?.vccn_data) || {};
+      const serverCases = Array.isArray(serverData.kasus_list) ? serverData.kasus_list : [];
+      const merged = VCCN_CLINICAL_SYSTEMS.map((base, idx) => {
+        const srv = serverCases.find(k => String(k.ID_Sistem) === base.id) || {};
+        const statusAktif = String(srv.Status_Aktif || "AKTIF").toUpperCase();
+        let serverQuestions = null;
+        try {
+          const parsed = JSON.parse(String(srv.Pertanyaan_JSON || ""));
+          if (Array.isArray(parsed) && parsed.length) serverQuestions = parsed;
+        } catch (e) {}
+        const vitalsFromSrv = String(srv.TTV_Lab_Kritis || "").trim()
+          ? String(srv.TTV_Lab_Kritis).split("|").map(s => s.trim()).filter(Boolean).map((val, i) => ({
+              label: `Parameter ${i + 1}`,
+              value: val,
+              alert: true
+            }))
+          : base.vitals;
+        return {
+          ...base,
+          idKasus: srv.ID_Kasus || `VCCN-0${idx + 1}`,
+          caseTitle: String(srv.Judul_Kasus || "").trim() || base.caseTitle,
+          vignette: String(srv.Profil_Pasien || "").trim() || base.vignette,
+          vitals: vitalsFromSrv,
+          sdkiPrimary: String(srv.Diagnosis_Utama_SDKI || "").trim() || base.sdkiPrimary,
+          andragogyPrompt: String(srv.Pemantik_Andragogi || "").trim() || base.andragogyPrompt,
+          probingQuestion: String(srv.Probing_Dosen || "").trim() || base.probingQuestion,
+          branchingNodes: serverQuestions || base.branchingNodes,
+          statusAktif
+        };
+      });
+      if (includeInactive) return merged;
+      const activeOnly = merged.filter(s => s.statusAktif !== "NONAKTIF");
+      return activeOnly.length > 0 ? activeOnly : merged;
+    }
+
+    // ==================== MAHASISWA VCCN VIEW (ROLE-LOCKED KE AKUN LOGIN) ====================
+    function renderVccnMahasiswaDashboard() {
+      const root = document.getElementById("mhs-vccn-root");
+      if (!root || !state.mhsData) return;
+
+      const profil = state.mhsData.profil || {};
+      const vccn = state.mhsData.vccn_data || {};
+      if (!vccn.media_published) {
+        root.innerHTML = `<div class="p-5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 flex items-start gap-3 text-xs"><i data-lucide="lock-keyhole" class="w-5 h-5 shrink-0"></i><div><p class="font-extrabold">Virtual Clinical Case Navigator belum diterbitkan</p><p class="mt-1">Semua layar terkunci sampai dosen menerbitkan media ini untuk mata kuliah dan kelas Anda.</p></div></div>`;
+        lucide.createIcons();
+        return;
+      }
+      const systems = getMergedVccnSystems(false);
+      if (!systems.some(s => s.id === state.vccnState.activeSystemId) && systems.length > 0) {
+        state.vccnState.activeSystemId = systems[0].id;
+      }
+      const myLogs = Array.isArray(vccn.my_logs) ? vccn.my_logs : [];
+      const activeSystemId = state.vccnState.activeSystemId;
+      const curLog = myLogs.find(l => String(l.ID_Sistem) === activeSystemId) || null;
+      let curDetail = {};
+      try { curDetail = JSON.parse(String(curLog?.Detail_Jawaban_JSON || "{}")); } catch (e) {}
+      const firstScreenComplete = Boolean(
+        curLog &&
+        String(curLog.Refleksi_Andragogi || "").trim() &&
+        String(curLog.Refleksi_Andragogi) !== "-" &&
+        ["pato", "farmako", "diet"].every(t => (curDetail.concept_reads || []).includes(t))
+      );
+      const sys = systems.find(s => s.id === state.vccnState.activeSystemId) || systems[0];
+      const logs = Array.isArray(vccn.my_logs) ? vccn.my_logs : [];
+      if (logs.length > 0 && !state.vccnState._unitSynced) {
+        if (logs[0].Unit_Kerja_RS && logs[0].Unit_Kerja_RS !== "-") state.vccnState.unitKerja = logs[0].Unit_Kerja_RS;
+        if (logs[0].Shift_Dinas && logs[0].Shift_Dinas !== "-") state.vccnState.shiftDinas = logs[0].Shift_Dinas;
+        state.vccnState._unitSynced = true;
+      }
+
+      const akses = vccn.akses_vccn || { allowed: true, reason: "" };
+      const isLocked = !akses.allowed;
+      const rekap = vccn.rekap || { modulSelesai: 0, modulTuntasKkm: 0, totalModul: systems.length, rataSimulasi: 0, nilaiPortofolio: null, nilaiAkhirVccn: 0 };
+      const scr = state.vccnState.mhsScreen || 1;
+
+      const unitOpts = ["IGD RSUD Tipe B", "Rawat Inap KMB", "ICU / HCU", "Unit Hemodialisis", "Ruang Bedah / OK", "Poli Rawat Jalan"];
+      const shiftOpts = ["Dinas Pagi", "Dinas Sore", "Dinas Malam", "Lepas Dinas"];
+
+      const lockBannerHtml = isLocked
+        ? `<div class="p-4 rounded-2xl bg-rose-50 border border-rose-300 text-rose-900 flex items-start gap-3 text-xs"><i data-lucide="lock" class="w-5 h-5 text-rose-600 shrink-0 mt-0.5"></i><div><p class="font-extrabold">Akses Pengerjaan VCCN Terkunci</p><p class="mt-0.5">${escapeHtml(akses.reason || "Kelas perkuliahan belum aktif / sudah berakhir.")}</p></div></div>`
+        : `<div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex flex-wrap items-center justify-between gap-2 text-xs"><span class="font-bold">Kelas Aktif • Mode Mahasiswa Terverifikasi (<span class="font-mono-code">${escapeHtml(profil.nim)}</span>)</span><span class="font-extrabold">Skor Integrasi VCCN LMS: ${rekap.nilaiAkhirVccn}/100 (${rekap.modulTuntasKkm}/${rekap.totalModul} Tuntas ≥ 75)</span></div>`;
+
+      const identityBarHtml = `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+          <div class="lg:col-span-6 flex flex-wrap items-center gap-2.5 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 font-extrabold">PERAN: MAHASISWA</span>
+            <span class="font-extrabold text-slate-900">${escapeHtml(profil.nama)}</span>
+            <span class="px-2 py-0.5 rounded bg-slate-100 font-mono-code font-bold text-slate-700">${escapeHtml(profil.nim)}</span>
+            <span class="px-2 py-0.5 rounded bg-indigo-50 font-bold text-indigo-700">${escapeHtml(profil.kelas)}</span>
+          </div>
+          <div class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Unit Kerja RS Anda</label>
+              <select id="vccn-mhs-unit" onchange="state.vccnState.unitKerja=this.value" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl font-semibold bg-white">
+                ${unitOpts.map(u => `<option value="${escapeHtml(u)}" ${state.vccnState.unitKerja === u ? "selected" : ""}>${escapeHtml(u)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Shift Dinas Aktif</label>
+              <select id="vccn-mhs-shift" onchange="state.vccnState.shiftDinas=this.value" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-xl font-semibold bg-white">
+                ${shiftOpts.map(s => `<option value="${escapeHtml(s)}" ${state.vccnState.shiftDinas === s ? "selected" : ""}>${escapeHtml(s)}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const screenNavHtml = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          ${[
+            { id: 1, label: "Layar 1 • Pra-Kelas & Peta Konsep" },
+            { id: 2, label: "Layar 2 • Simulasi Bercabang" },
+            { id: 3, label: "Layar 3 • Diskusi Lintas Unit" },
+            { id: 4, label: "Layar 4 • E-Portofolio & Angket" }
+          ].map(item => {
+            const secondLocked = item.id === 2 && !firstScreenComplete;
+            const thirdLocked = item.id === 3 && (!vccn.akses_layar_3?.allowed);
+            const fourthLocked = item.id === 4 && (!vccn.akses_layar_4?.allowed);
+            const locked = secondLocked || thirdLocked || fourthLocked;
+            return `<button type="button" ${locked ? "disabled" : ""} onclick="setVccnMhsScreen(${item.id})" class="px-3 py-2.5 rounded-xl text-xs font-extrabold border text-left transition ${locked ? "opacity-50 cursor-not-allowed bg-slate-100 text-slate-500 border-slate-200" : scr === item.id ? "bg-sky-700 text-white border-sky-700 shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
+              ${item.label}
+            </button>`;
+          }).join("")}
+        </div>
+      `;
+
+      let screenContentHtml = "";
+      if (scr === 1) {
+        screenContentHtml = buildVccnMhsScreen1Html(systems, sys, logs, curLog, isLocked);
+      } else if (scr === 2) {
+        screenContentHtml = buildVccnMhsScreen2Html(systems, sys, curLog, isLocked, vccn);
+      } else if (scr === 3) {
+        screenContentHtml = buildVccnMhsScreen3Html(systems, sys, vccn.diskusi_list || [], isLocked || !vccn.akses_layar_3?.allowed);
+      } else {
+        screenContentHtml = buildVccnMhsScreen4Html(systems, vccn, isLocked || !vccn.akses_layar_4?.allowed);
+      }
+
+      root.innerHTML = `${lockBannerHtml}${identityBarHtml}${screenNavHtml}${screenContentHtml}`;
+      if (scr === 4) recalcVccnL4Score();
+      lucide.createIcons();
+    }
+
+    function setVccnMhsScreen(screenNum) {
+      const vccn = state.mhsData?.vccn_data || {};
+      if (screenNum === 2) {
+        const sys = getMergedVccnSystems(false).find(s => s.id === state.vccnState.activeSystemId);
+        const log = (vccn.my_logs || []).find(l => String(l.ID_Sistem) === sys?.id);
+        let detail = {};
+        try { detail = JSON.parse(String(log?.Detail_Jawaban_JSON || "{}")); } catch (e) {}
+        const complete = log && String(log.Refleksi_Andragogi || "").trim() && String(log.Refleksi_Andragogi) !== "-" &&
+          ["pato", "farmako", "diet"].every(t => (detail.concept_reads || []).includes(t));
+        if (!complete) return showToast("Selesaikan peta konsep terintegrasi dan simpan refleksi Layar 1 terlebih dahulu.", "error");
+      }
+      if (screenNum === 3 && !vccn.akses_layar_3?.allowed) return showToast(vccn.akses_layar_3?.reason || "Layar 3 terkunci.", "error");
+      if (screenNum === 4) {
+        if (!vccn.akses_layar_4?.allowed) return showToast(vccn.akses_layar_4?.reason || "Layar 4 terkunci.", "error");
+        const diskusi = vccn.diskusi_list || [];
+        const nim = state.mhsData?.profil?.nim;
+        const hasMain = diskusi.some(d => String(d.NIM).trim() === String(nim).trim() && (!d.Parent_ID || String(d.Parent_ID).trim() === ""));
+        if (!hasMain) return showToast("Selesaikan dulu respons utama pada Layar 3 sebelum membuka Layar 4.", "error");
+      }
+      state.vccnState.mhsScreen = screenNum;
+      renderVccnMahasiswaDashboard();
+    }
+
+    function selectVccnMhsSystem(sysId) {
+      const vccn = state.mhsData?.vccn_data || {};
+      const currentId = state.vccnState.activeSystemId;
+      if (sysId !== currentId) {
+        const currentLog = (vccn.my_logs || []).find(l => String(l.ID_Sistem) === currentId);
+        let detail = {};
+        try { detail = JSON.parse(String(currentLog?.Detail_Jawaban_JSON || "{}")); } catch (e) {}
+        const complete = currentLog && String(currentLog.Refleksi_Andragogi || "").trim() && String(currentLog.Refleksi_Andragogi) !== "-" &&
+          ["pato", "farmako", "diet"].every(t => (detail.concept_reads || []).includes(t));
+        if (!complete) return showToast("Kasus saat ini dikunci sampai peta konsep dibaca dan refleksi andragogi disimpan.", "error");
+      }
+      state.vccnState.activeSystemId = sysId;
+      state.vccnState.activeNodeIndex = 0;
+      renderVccnMahasiswaDashboard();
+    }
+
+    async function selectVccnConceptTab(tabKey) {
+      state.vccnState.activeConceptTab = tabKey;
+      renderVccnMahasiswaDashboard();
+      const sys = getMergedVccnSystems(false).find(s => s.id === state.vccnState.activeSystemId);
+      if (!sys) return;
+      await callApi("vccnSimpanPetaKonsep", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        id_sistem: sys.id,
+        nama_sistem: sys.shortName,
+        unit_kerja: state.vccnState.unitKerja,
+        shift_dinas: state.vccnState.shiftDinas,
+        tab: tabKey
+      });
+      await loadDashboardMahasiswa();
+    }
+
+    function buildVccnMhsScreen1Html(systems, sys, logs, curLog, isLocked) {
+      const cTab = state.vccnState.activeConceptTab || "pato";
+      const savedRefleksi = curLog && curLog.Refleksi_Andragogi && curLog.Refleksi_Andragogi !== "-" ? curLog.Refleksi_Andragogi : "";
+      const cSteps = sys.conceptMap?.[cTab] || [];
+
+      return `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold uppercase text-sky-800">Pilih 1 dari 5 Sistem Organ KMB Dewasa</span>
+              <span class="text-[11px] font-semibold text-slate-500">KKM Ketuntasan OBE: ≥ 75</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${systems.map(s => {
+                const slog = logs.find(l => String(l.ID_Sistem) === s.id);
+                const hasScore = slog && String(slog.Skor_Simulasi).trim() !== "";
+                const sc = hasScore ? Number(slog.Skor_Simulasi) : null;
+                const active = s.id === sys.id;
+                return `<button type="button" onclick="selectVccnMhsSystem('${s.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${active ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}">
+                  <span>${escapeHtml(s.shortName)}</span>
+                  ${hasScore ? `<span class="px-1.5 py-0.5 rounded text-[10px] ${sc >= 75 ? "bg-emerald-500 text-white" : "bg-amber-400 text-slate-900"}">${sc}</span>` : ""}
+                </button>`;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
+              <div>
+                <span class="px-2.5 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-extrabold uppercase">Vignette Klinis Aktif</span>
+                <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1.5">${escapeHtml(sys.caseTitle)}</h4>
+                <p class="text-xs sm:text-sm text-slate-700 leading-relaxed mt-2">${escapeHtml(sys.vignette)}</p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${(sys.vitals || []).map(v => `
+                  <div class="p-3 rounded-xl border ${v.alert ? "bg-rose-50/70 border-rose-200" : "bg-slate-50 border-slate-200"}">
+                    <span class="text-[10px] font-bold uppercase text-slate-500 block">${escapeHtml(v.label)}</span>
+                    <span class="text-xs font-extrabold text-slate-900">${escapeHtml(v.value)}</span>
+                  </div>
+                `).join("")}
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs">
+                <b class="text-indigo-950">Fokus Diagnosis Utama (SDKI):</b> <span class="text-indigo-900">${escapeHtml(sys.sdkiPrimary)}</span>
+              </div>
+              <form onsubmit="submitVccnRefleksi(event)" class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2.5">
+                <span class="text-[10px] font-extrabold uppercase text-sky-800 block">Pemantik Refleksi Andragogi (Pra-Kelas)</span>
+                <p class="text-xs font-bold text-slate-800">${escapeHtml(sys.andragogyPrompt)}</p>
+                <textarea id="vccn-l1-refleksi" rows="3" required ${isLocked ? "disabled" : ""} placeholder="Tuliskan analisis berdasarkan pengalaman klinis Anda di unit kerja RS..." class="w-full px-3 py-2 text-xs sm:text-sm bg-white border border-sky-300 rounded-xl">${escapeHtml(savedRefleksi)}</textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <button type="submit" ${isLocked ? "disabled" : ""} class="px-4 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 disabled:opacity-50 text-white text-xs font-bold transition">Simpan Refleksi Andragogi</button>
+                  <button type="button" onclick="setVccnMhsScreen(2)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Lanjut ke Simulasi Bercabang (Layar 2) →</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
+              <div>
+                <h4 class="text-sm font-extrabold text-slate-900">Peta Konsep Terintegrasi (Micro-Learning)</h4>
+                <p class="text-xs text-slate-500">Pelajari keterkaitan patofisiologi, farmakologi, dan terapi diet di sela shift.</p>
+              </div>
+              <div class="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl text-xs">
+                <button type="button" onclick="selectVccnConceptTab('pato')" class="py-2 rounded-lg font-bold transition ${cTab === "pato" ? "bg-white text-sky-700 shadow-xs" : "text-slate-600"}">Patofisiologi</button>
+                <button type="button" onclick="selectVccnConceptTab('farmako')" class="py-2 rounded-lg font-bold transition ${cTab === "farmako" ? "bg-white text-sky-700 shadow-xs" : "text-slate-600"}">Farmakologi</button>
+                <button type="button" onclick="selectVccnConceptTab('diet')" class="py-2 rounded-lg font-bold transition ${cTab === "diet" ? "bg-white text-sky-700 shadow-xs" : "text-slate-600"}">Terapi Diet</button>
+              </div>
+              <div class="space-y-2.5">
+                ${cSteps.map(st => `
+                  <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <div class="text-xs font-extrabold text-slate-900">${escapeHtml(st.step)}</div>
+                    <p class="text-xs text-slate-700 leading-relaxed">${escapeHtml(st.detail)}</p>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildVccnMhsScreen2Html(systems, sys, curLog, isLocked, vccn) {
+      const nodes = sys.branchingNodes || [];
+      const ansMap = state.vccnState.branchAnswers[sys.id] || {};
+      const nodeIdx = Math.min(nodes.length - 1, Math.max(0, state.vccnState.activeNodeIndex || 0));
+      let savedDetail = {};
+      try { savedDetail = JSON.parse(String(curLog?.Detail_Jawaban_JSON || "{}")); } catch (e) {}
+      const submitted = Boolean(savedDetail.submitted);
+      const curNode = nodes[nodeIdx];
+      const chosenCode = ansMap[nodeIdx] || null;
+      const chosenOpt = curNode ? curNode.options.find(o => o.code === chosenCode) : null;
+
+      let totalPoints = 0;
+      let maximumPoints = 0;
+      let answeredCount = 0;
+      nodes.forEach((n, idx) => {
+        maximumPoints += Math.max(0, ...n.options.map(o => Number(o.points) || 0));
+        const c = ansMap[idx];
+        if (c) {
+          answeredCount++;
+          const opt = n.options.find(o => o.code === c);
+          if (opt) totalPoints += Number(opt.points || 0);
+        }
+      });
+      const currentScore = maximumPoints > 0 ? Math.round((totalPoints / maximumPoints) * 100) : 0;
+      const displayScore = answeredCount === nodes.length ? currentScore : (curLog && String(curLog.Skor_Simulasi).trim() !== "" ? Number(curLog.Skor_Simulasi) : currentScore);
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Layar 2 • Simulasi Penalaran Klinis Bercabang</span>
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-900 mt-1">${escapeHtml(sys.fullName)}</h4>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${displayScore >= 75 ? "bg-emerald-100 text-emerald-800 border border-emerald-300" : "bg-amber-100 text-amber-800 border border-amber-300"}">Skor Simulasi: ${displayScore}/100 (KKM 75)</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            ${nodes.map((n, i) => `
+              <button type="button" ${i > 0 && !ansMap[i - 1] ? "disabled" : ""} onclick="state.vccnState.activeNodeIndex=${i}; renderVccnMahasiswaDashboard();" class="px-3 py-1.5 rounded-lg text-xs font-bold border ${i > 0 && !ansMap[i - 1] ? "opacity-40 cursor-not-allowed" : i === nodeIdx ? "bg-slate-900 text-white border-slate-900" : ansMap[i] ? "bg-emerald-50 text-emerald-800 border-emerald-300" : "bg-slate-50 text-slate-600 border-slate-200"}">
+                Tahap ${i + 1} ${ansMap[i] ? "✓" : ""}
+              </button>
+            `).join("")}
+          </div>
+
+          ${curNode ? `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div class="text-xs font-extrabold text-sky-800 uppercase">${escapeHtml(curNode.category)}</div>
+              <p class="text-sm font-extrabold text-slate-900">${escapeHtml(curNode.question)}</p>
+              <p class="text-xs text-slate-600 italic">${escapeHtml(curNode.context)}</p>
+              <div class="space-y-2 pt-1">
+                ${curNode.options.map(opt => {
+                  const selected = chosenCode === opt.code;
+                  let cls = "border-slate-200 bg-white hover:bg-sky-50";
+                  if (selected) cls = opt.isOptimal ? "border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200" : "border-rose-400 bg-rose-50 ring-2 ring-rose-200";
+                  return `<button type="button" ${isLocked ? "disabled" : ""} onclick="pickVccnBranchOption('${sys.id}', ${nodeIdx}, '${opt.code}')" class="w-full text-left p-3.5 rounded-xl border text-xs sm:text-sm font-semibold transition flex items-start gap-2.5 ${cls}">
+                    <span class="px-2 py-0.5 rounded bg-slate-900 text-white text-xs font-bold shrink-0">${opt.code}</span>
+                    <span>${escapeHtml(opt.label)}</span>
+                  </button>`;
+                }).join("")}
+              </div>
+              ${chosenOpt && submitted ? `
+                <div class="p-3.5 rounded-xl border text-xs space-y-1 ${chosenOpt.isOptimal ? "bg-emerald-50 border-emerald-300 text-emerald-950" : "bg-amber-50 border-amber-300 text-amber-950"}">
+                  <div class="font-extrabold">${escapeHtml(chosenOpt.feedbackTitle)} (+${chosenOpt.points} poin)</div>
+                  <p>${escapeHtml(chosenOpt.rationale)}</p>
+                  <div class="font-bold pt-1 text-[11px]">Rujukan: ${escapeHtml(chosenOpt.standard)}</div>
+                </div>
+              ` : ""}
+            </div>
+          ` : ""}
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div class="flex gap-2">
+              <button type="button" onclick="state.vccnState.activeNodeIndex=Math.max(0,${nodeIdx - 1}); renderVccnMahasiswaDashboard();" ${nodeIdx === 0 ? "disabled" : ""} class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 disabled:opacity-40 text-xs font-bold">← Tahap Sebelumnya</button>
+              <button type="button" onclick="state.vccnState.activeNodeIndex=Math.min(${nodes.length - 1},${nodeIdx + 1}); renderVccnMahasiswaDashboard();" ${nodeIdx >= nodes.length - 1 || !ansMap[nodeIdx] ? "disabled" : ""} class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 disabled:opacity-40 text-xs font-bold">Tahap Berikutnya →</button>
+            </div>
+            <button type="button" ${isLocked ? "disabled" : ""} onclick="saveVccnSimulasiScore('${sys.id}')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-extrabold shadow-xs transition">
+              Simpan Skor Simulasi ke LMS (${totalPoints}/100)
+            </button>
+          </div>
+          ${submitted ? `
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
+              <h5 class="text-xs font-extrabold text-sky-900">Review Setelah Pengiriman</h5>
+              <p class="text-xs text-slate-700">Jawaban Anda telah dikirim. Skor tersimpan: <b>${curLog.Skor_Simulasi}/100</b>.</p>
+              ${((vccn?.peer_answer_summary || []).filter(p => p.id_sistem === sys.id).slice(0, 5).map(p =>
+                `<div class="text-[11px] p-2.5 rounded-lg bg-white border border-sky-100"><b>Mahasiswa lain:</b> skor ${p.skor}/100 • ${escapeHtml((p.detail.answers || []).join(" | "))}</div>`
+              ).join("") || `<p class="text-[11px] text-slate-500">Belum ada jawaban mahasiswa lain yang dapat ditampilkan.</p>`)}
+            </div>
+          ` : `
+            <div class="p-3 rounded-xl bg-slate-100 border border-slate-200 text-[11px] text-slate-600">Review jawaban, jawaban mahasiswa lain, dan skor hanya muncul setelah semua tahap dikirim.</div>
+          `}
+        </div>
+      `;
+    }
+
+    function buildVccnMhsScreen3Html(systems, sys, diskusiList, isLocked) {
+      const nim = state.mhsData?.profil?.nim;
+      const hasMainPost = diskusiList.some(d =>
+        String(d.NIM).trim() === String(nim).trim() &&
+        (!d.Parent_ID || String(d.Parent_ID).trim() === "")
+      );
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form onsubmit="submitVccnDiskusiMhs(event)" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3 text-xs">
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-amber-100 text-amber-900">Layar 3 • Diskusi Lintas Unit &amp; EBP</span>
+            <h4 class="text-sm font-extrabold text-slate-900">Kanvas Komparasi Kasus Nyata RS</h4>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
+              <div class="font-extrabold text-amber-900 uppercase text-[10px]">Probing Question Dosen Fasilitator:</div>
+              <p id="vccn-l3-probing-preview" class="font-semibold text-slate-800">${escapeHtml(sys.probingQuestion)}</p>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Sistem Organ Dikaji</label>
+              <select id="vccn-l3-sistem" onchange="updateVccnL3Probing()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-white">
+                ${systems.map(s => `<option value="${escapeHtml(s.shortName)}" ${s.id === sys.id ? "selected" : ""}>${escapeHtml(s.fullName)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Komparasi Kasus Nyata di Unit RS Anda</label>
+              <textarea id="vccn-l3-komparasi" rows="2" required ${isLocked ? "disabled" : ""} placeholder="Bandingkan kasus pasien di unit RS Anda..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Sinkronisasi SDKI–SLKI–SIKI &amp; PPK RS</label>
+              <textarea id="vccn-l3-sinkron" rows="2" required ${isLocked ? "disabled" : ""} placeholder="Integrasikan PPK RS dan kode PPNI..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Telaah Jurnal EBP (5 Tahun Terakhir)</label>
+              <textarea id="vccn-l3-jurnal" rows="2" required ${isLocked ? "disabled" : ""} placeholder="Rujukan guideline/jurnal EBP terkini..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Jawaban Probing Multidisiplin</label>
+              <textarea id="vccn-l3-probing-ans" rows="2" ${isLocked ? "disabled" : ""} placeholder="Koordinasi dengan DPJP, Farmasi, dan Gizi..." class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+            <button type="submit" ${isLocked || hasMainPost ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-50 text-white font-extrabold transition">${hasMainPost ? "Respons Utama Sudah Terkirim" : "Posting Respons Utama Layar 3"}</button>
+          </form>
+
+          <div class="lg:col-span-7 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">Papan Kolaborasi Lintas Unit (${diskusiList.length} Kontribusi)</h4>
+            ${diskusiList.length === 0 ? `<div class="bg-white p-6 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada diskusi lintas unit untuk kelas ini.</div>` : diskusiList.map(d => `
+              <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-2 text-xs shadow-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="font-extrabold text-slate-900">${escapeHtml(d.Nama_Mahasiswa)}</span>
+                    <span class="ml-1.5 px-2 py-0.5 rounded bg-sky-50 text-sky-800 font-bold">${escapeHtml(d.Unit_Kerja_RS)}</span>
+                    <span class="ml-1 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${escapeHtml(d.Shift_Dinas)}</span>
+                  </div>
+                  <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${escapeHtml(d.Sistem_Organ)}</span>
+                </div>
+                <p><b>Komparasi Unit:</b> ${escapeHtml(d.Komparasi_Kasus_Lapangan)}</p>
+                <p><b>SDKI–SLKI–SIKI &amp; PPK:</b> ${escapeHtml(d.Sinkronisasi_SDKI_PPK_RS)}</p>
+                <p><b>Telaah EBP:</b> ${escapeHtml(d.Telaah_Jurnal_EBP)}</p>
+                ${d.Respon_Probing && d.Respon_Probing !== "-" ? `<p><b>Respon Probing:</b> ${escapeHtml(d.Respon_Probing)}</p>` : ""}
+                ${String(d.Catatan_Fasilitator_Dosen || "").trim() ? `
+                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950">
+                    <b>Catatan Dosen Fasilitator:</b> ${escapeHtml(d.Catatan_Fasilitator_Dosen)}
+                  </div>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildVccnMhsScreen4Html(systems, vccn, isLocked) {
+      const myPorts = Array.isArray(vccn.my_portofolio) ? vccn.my_portofolio : [];
+      const peerPorts = Array.isArray(vccn.peer_portofolio) ? vccn.peer_portofolio : [];
+      const myEval = vccn.my_evaluasi || null;
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <form onsubmit="submitVccnPortofolioMhs(event)" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 text-xs">
+            <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-purple-100 text-purple-900">Layar 4 • E-Portofolio OBE &amp; Exit Ticket</span>
+            <h4 class="text-sm font-extrabold text-slate-900">Unggah Artefak Studi Kasus Autentik</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Sistem Organ</label>
+                <select id="vccn-l4-sistem" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-white">
+                  ${systems.map(s => `<option value="${escapeHtml(s.shortName)}">${escapeHtml(s.fullName)}</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tautan PDF / Google Drive (Wajib)</label>
+                <input id="vccn-l4-link" type="url" required ${isLocked ? "disabled" : ""} placeholder="https://drive.google.com/..." class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+              </div>
+            </div>
+            <label class="flex items-start gap-2 p-3 rounded-xl bg-amber-50 border border-amber-200 font-semibold text-amber-950">
+              <input id="vccn-l4-editor-confirm" type="checkbox" ${isLocked ? "disabled" : ""} class="mt-0.5 rounded" />
+              <span>Saya telah membagikan tautan file tugas sebagai <b>editor</b> bagi dosen/pengajar.</span>
+            </label>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Judul Artefak Studi Kasus Asuhan Keperawatan</label>
+              <input id="vccn-l4-judul" type="text" required ${isLocked ? "disabled" : ""} placeholder="Contoh: Asuhan Keperawatan CKD Stage 5 dengan Hiperkalemia di Unit HD" class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+            </div>
+            <div class="p-3.5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="font-extrabold text-purple-950">Self-Assessment Rubrik Analitik (Skala 1–4)</span>
+                <span id="vccn-l4-score-badge" class="px-2.5 py-1 rounded-full font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300">Nilai Konversi: 100/100</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div><label class="block font-bold mb-1">A. Patofisiologi</label><select id="vccn-l4-pato" onchange="recalcVccnL4Score()" class="w-full p-2 border border-slate-300 rounded-lg bg-white font-semibold"><option value="4" selected>4 - Sangat Komprehensif</option><option value="3">3 - Tepat</option><option value="2">2 - Cukup</option><option value="1">1 - Kurang</option></select></div>
+                <div><label class="block font-bold mb-1">B. SDKI–SLKI–SIKI</label><select id="vccn-l4-sdki" onchange="recalcVccnL4Score()" class="w-full p-2 border border-slate-300 rounded-lg bg-white font-semibold"><option value="4" selected>4 - Prioritas &amp; Kode Akurat</option><option value="3">3 - Sesuai PPNI</option><option value="2">2 - Cukup</option><option value="1">1 - Tidak Selaras</option></select></div>
+                <div><label class="block font-bold mb-1">C. Farmako, Diet &amp; EBP</label><select id="vccn-l4-ebp" onchange="recalcVccnL4Score()" class="w-full p-2 border border-slate-300 rounded-lg bg-white font-semibold"><option value="4" selected>4 - Terintegrasi EBP</option><option value="3">3 - Rasional Tepat</option><option value="2">2 - Rutin</option><option value="1">1 - Tanpa EBP</option></select></div>
+                <div><label class="block font-bold mb-1">D. Etika &amp; Keselamatan</label><select id="vccn-l4-etika" onchange="recalcVccnL4Score()" class="w-full p-2 border border-slate-300 rounded-lg bg-white font-semibold"><option value="4" selected>4 - Optimal</option><option value="3">3 - Memadai</option><option value="2">2 - Perlu Penguatan</option><option value="1">1 - Kurang</option></select></div>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Exit Ticket: Rencana Perubahan Praktik Klinis Berbasis EBP</label>
+              <textarea id="vccn-l4-exit" rows="2" required ${isLocked ? "disabled" : ""} placeholder="Perubahan berbasis bukti apa yang akan Anda terapkan di unit RS?" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
+            </div>
+            <button type="submit" ${isLocked ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 disabled:opacity-50 text-white font-extrabold transition">Kirim E-Portofolio &amp; Exit Ticket ke LMS</button>
+
+            ${myPorts.length > 0 ? `
+              <div class="pt-3 border-t border-slate-100 space-y-2">
+                <h5 class="font-extrabold text-slate-900">Portofolio Terkumpul &amp; Status Verifikasi Dosen</h5>
+                ${myPorts.map(p => {
+                  const hasVer = String(p.Nilai_Verifikasi_Dosen || "").trim() !== "";
+                  return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-extrabold text-slate-900">${escapeHtml(p.Sistem_Pilihan)} — ${escapeHtml(p.Judul_Artefak_Kasus)}</span>
+                      <span class="px-2 py-0.5 rounded font-bold ${hasVer ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${hasVer ? `Terverifikasi Dosen: ${p.Nilai_Verifikasi_Dosen}/100` : `Skor Awal: ${p.Nilai_Konversi_100}/100 (Menunggu Dosen)`}</span>
+                    </div>
+                    ${String(p.Catatan_Dosen || "").trim() ? `<p class="text-emerald-900 font-semibold">Catatan Dosen: ${escapeHtml(p.Catatan_Dosen)}</p>` : ""}
+                  </div>`;
+                }).join("")}
+              </div>
+            ` : ""}
+          </form>
+
+          <div class="lg:col-span-5 space-y-4 text-xs">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+              <h4 class="text-sm font-extrabold text-slate-900">Diskusi Layar 4 • Balasan Mahasiswa</h4>
+              ${(() => {
+                const nim = state.mhsData?.profil?.nim;
+                const diskusi = Array.isArray(vccn.diskusi_list) ? vccn.diskusi_list : [];
+                const mains = diskusi.filter(d => !d.Parent_ID || String(d.Parent_ID).trim() === "");
+                const myReplies = diskusi.filter(d => String(d.NIM).trim() === String(nim).trim() && d.Parent_ID);
+                const repliedIds = new Set(myReplies.map(d => String(d.Parent_ID)));
+                return `
+                  <div class="text-[11px] text-slate-600">Ketuntasan: <b>${repliedIds.size}/2 postingan mahasiswa lain</b></div>
+                  ${mains.filter(d => String(d.NIM).trim() !== String(nim).trim()).map(d => `
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                      <div class="font-bold text-slate-900">${escapeHtml(d.Nama_Mahasiswa)} • ${escapeHtml(d.Sistem_Organ)}</div>
+                      <p>${escapeHtml(d.Komparasi_Kasus_Lapangan)}</p>
+                      ${repliedIds.has(String(d.ID_Diskusi)) ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">Sudah dibalas</span>` : `
+                        <div class="flex gap-1.5">
+                          <input id="vccn-l4-reply-${escapeHtml(d.ID_Diskusi)}" type="text" ${isLocked ? "disabled" : ""} placeholder="Tulis balasan..." class="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg" />
+                          <button type="button" ${isLocked ? "disabled" : ""} onclick="submitVccnDiskusiBalasan('${escapeHtml(d.ID_Diskusi)}')" class="px-3 py-1.5 rounded-lg bg-amber-600 text-white font-bold">Kirim</button>
+                        </div>
+                      `}
+                    </div>
+                  `).join("")}
+                `;
+              })()}
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+              <h4 class="text-sm font-extrabold text-slate-900">Peer-Review Sejawat Lintas RS</h4>
+              ${peerPorts.length === 0 ? `<p class="text-slate-400">Belum ada artefak rekan sekelas untuk direview.</p>` : peerPorts.slice(0, 4).map(peer => {
+                let peers = [];
+                try { peers = JSON.parse(peer.Peer_Reviews_JSON || "[]"); } catch (e) {}
+                return `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-purple-900">${escapeHtml(peer.Nama_Mahasiswa)} (${escapeHtml(peer.Sistem_Pilihan)})</span>
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">${peer.Nilai_Verifikasi_Dosen || peer.Nilai_Konversi_100}/100</span>
+                  </div>
+                  <p class="font-semibold text-slate-800">${escapeHtml(peer.Judul_Artefak_Kasus)}</p>
+                  <div class="flex gap-1.5">
+                    <input type="text" id="vccn-peer-input-${escapeHtml(peer.ID_Portofolio)}" ${isLocked ? "disabled" : ""} placeholder="Tulis umpan balik sejawat..." class="flex-1 px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg" />
+                    <button type="button" ${isLocked ? "disabled" : ""} onclick="submitVccnPeerReview('${escapeHtml(peer.ID_Portofolio)}')" class="px-3 py-1.5 bg-slate-800 text-white font-bold rounded-lg">Kirim</button>
+                  </div>
+                  ${Array.isArray(peers) && peers.length > 0 ? `<div class="text-[11px] text-slate-600 space-y-1">${peers.map(pr => `<div>• <b>${escapeHtml(pr.nama)}:</b> ${escapeHtml(pr.komentar)}</div>`).join("")}</div>` : ""}
+                </div>`;
+              }).join("")}
+            </div>
+
+            <form onsubmit="submitVccnEvaluasiMedia(event)" class="bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-sky-100 text-sky-800">Instrumen Evaluasi Media (Bab 7)</span>
+              <h4 class="text-sm font-extrabold text-slate-900">Angket Efektivitas Media VCCN</h4>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">1. Kemudahan akses di sela dinas shift (1–5)</label>
+                <select id="vccn-eval-akses" class="w-full p-2 border border-slate-300 rounded-lg bg-slate-50 font-semibold">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(myEval?.Skor_Akses_Shift || 5) === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">2. Relevansi skenario klinis RS (1–5)</label>
+                <select id="vccn-eval-relevansi" class="w-full p-2 border border-slate-300 rounded-lg bg-slate-50 font-semibold">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(myEval?.Skor_Relevansi_Klinis || 5) === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">3. Kejelasan alur SDKI–SLKI–SIKI &amp; beban kognitif (1–5)</label>
+                <select id="vccn-eval-kognitif" class="w-full p-2 border border-slate-300 rounded-lg bg-slate-50 font-semibold">${[5, 4, 3, 2, 1].map(n => `<option value="${n}" ${Number(myEval?.Skor_Beban_Kognitif || 5) === n ? "selected" : ""}>${n}</option>`).join("")}</select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Saran Pengembangan Kasus</label>
+                <input id="vccn-eval-saran" type="text" value="${escapeHtml(myEval?.Saran_Pengembangan || "")}" placeholder="Masukan Anda..." class="w-full p-2 border border-slate-300 rounded-lg" />
+              </div>
+              <button type="submit" ${isLocked ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 disabled:opacity-50 text-white font-bold transition">${myEval ? "Perbarui Angket Evaluasi" : "Kirim Angket Evaluasi Media"}</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateVccnL3Probing() {
+      const sel = document.getElementById("vccn-l3-sistem");
+      const preview = document.getElementById("vccn-l3-probing-preview");
+      if (!sel || !preview) return;
+      const systems = getMergedVccnSystems(false);
+      const found = systems.find(s => s.shortName === sel.value) || systems[0];
+      if (found) preview.textContent = found.probingQuestion;
+    }
+
+    function pickVccnBranchOption(sysId, nodeIdx, optCode) {
+      if (!state.vccnState.branchAnswers[sysId]) state.vccnState.branchAnswers[sysId] = {};
+      state.vccnState.branchAnswers[sysId][nodeIdx] = optCode;
+      renderVccnMahasiswaDashboard();
+    }
+
+    async function submitVccnRefleksi(e) {
+      e.preventDefault();
+      const sys = getMergedVccnSystems(false).find(s => s.id === state.vccnState.activeSystemId);
+      const res = await callApi("vccnSimpanRefleksi", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        id_sistem: sys.id,
+        nama_sistem: sys.shortName,
+        unit_kerja: state.vccnState.unitKerja,
+        shift_dinas: state.vccnState.shiftDinas,
+        refleksi: document.getElementById("vccn-l1-refleksi").value.trim()
+      }, "Menyimpan refleksi andragogi...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    async function saveVccnSimulasiScore(sysId) {
+      const sys = getMergedVccnSystems(false).find(s => s.id === sysId);
+      const ansMap = state.vccnState.branchAnswers[sysId] || {};
+      const nodes = sys.branchingNodes || [];
+      let total = 0;
+      let maximum = 0;
+      const answers = nodes.map((n, i) => {
+        maximum += Math.max(0, ...n.options.map(o => Number(o.points) || 0));
+        const opt = n.options.find(o => o.code === ansMap[i]);
+        if (opt) total += Number(opt.points || 0);
+        return opt ? `${i + 1}:${opt.code}(${opt.points})` : `${i + 1}:-`;
+      });
+      if (nodes.some((_, index) => !ansMap[index])) {
+        return showToast("Selesaikan semua tahap simulasi terlebih dahulu.", "error");
+      }
+      const normalizedScore = maximum > 0 ? Math.round((total / maximum) * 100) : 0;
+      const res = await callApi("vccnSimpanSimulasi", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        id_sistem: sys.id,
+        nama_sistem: sys.shortName,
+        unit_kerja: state.vccnState.unitKerja,
+        shift_dinas: state.vccnState.shiftDinas,
+        skor: normalizedScore,
+        answers,
+        summary: `${sys.shortName} (${normalizedScore}/100)`
+      }, "Menyimpan skor simulasi ke LMS...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    async function submitVccnDiskusiMhs(e) {
+      e.preventDefault();
+      const res = await callApi("vccnKirimDiskusi", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        screen: 3,
+        unit_kerja: state.vccnState.unitKerja,
+        shift_dinas: state.vccnState.shiftDinas,
+        sistem_organ: document.getElementById("vccn-l3-sistem").value,
+        komparasi_kasus: document.getElementById("vccn-l3-komparasi").value.trim(),
+        sinkronisasi_standar: document.getElementById("vccn-l3-sinkron").value.trim(),
+        telaah_jurnal: document.getElementById("vccn-l3-jurnal").value.trim(),
+        respon_probing: document.getElementById("vccn-l3-probing-ans").value.trim()
+      }, "Mengirim diskusi lintas unit...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    async function submitVccnDiskusiBalasan(parentId) {
+      const inp = document.getElementById(`vccn-l4-reply-${parentId}`);
+      const komentar = inp ? inp.value.trim() : "";
+      if (!komentar) return showToast("Isi balasan diskusi terlebih dahulu.", "error");
+      const res = await callApi("vccnKirimDiskusi", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        screen: 4,
+        unit_kerja: state.vccnState.unitKerja,
+        shift_dinas: state.vccnState.shiftDinas,
+        sistem_organ: "-",
+        parent_id: parentId,
+        komparasi_kasus: komentar,
+        sinkronisasi_standar: "-",
+        telaah_jurnal: "-",
+        respon_probing: "-"
+      }, "Mengirim balasan diskusi...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    function recalcVccnL4Score() {
+      const p = Number(document.getElementById("vccn-l4-pato")?.value || 4);
+      const s = Number(document.getElementById("vccn-l4-sdki")?.value || 4);
+      const e = Number(document.getElementById("vccn-l4-ebp")?.value || 4);
+      const et = Number(document.getElementById("vccn-l4-etika")?.value || 4);
+      const sc = Math.round(((p + s + e + et) / 16) * 100);
+      const badge = document.getElementById("vccn-l4-score-badge");
+      if (badge) {
+        badge.textContent = `Nilai Konversi: ${sc}/100 (${sc >= 75 ? "TUNTAS CPMK ✓" : "REVISI <75"})`;
+        badge.className = `px-2.5 py-1 rounded-full font-extrabold border ${sc >= 75 ? "bg-emerald-100 text-emerald-800 border-emerald-300" : "bg-amber-100 text-amber-800 border-amber-300"}`;
+      }
+    }
+
+    async function submitVccnPortofolioMhs(e) {
+      e.preventDefault();
+      const link = document.getElementById("vccn-l4-link").value.trim();
+      if (!/^https?:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(link)) {
+        return showToast("Tautan harus berupa Google Drive atau Google Docs yang valid.", "error");
+      }
+      if (!document.getElementById("vccn-l4-editor-confirm").checked) {
+        return showToast("Aktifkan konfirmasi bahwa tautan sudah dibagikan sebagai editor.", "error");
+      }
+      const res = await callApi("vccnSimpanPortofolio", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        screen: 4,
+        unit_kerja: state.vccnState.unitKerja,
+        sistem_pilihan: document.getElementById("vccn-l4-sistem").value,
+        tautan_dokumen: document.getElementById("vccn-l4-link").value.trim(),
+        judul_artefak: document.getElementById("vccn-l4-judul").value.trim(),
+        skor_pato: Number(document.getElementById("vccn-l4-pato").value),
+        skor_sdki: Number(document.getElementById("vccn-l4-sdki").value),
+        skor_ebp: Number(document.getElementById("vccn-l4-ebp").value),
+        skor_etika: Number(document.getElementById("vccn-l4-etika").value),
+        exit_ticket: document.getElementById("vccn-l4-exit").value.trim(),
+        editor_confirmation: document.getElementById("vccn-l4-editor-confirm").checked
+      }, "Mengunggah E-Portofolio OBE...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    async function submitVccnPeerReview(idPort) {
+      const inp = document.getElementById(`vccn-peer-input-${idPort}`);
+      const komentar = inp ? inp.value.trim() : "";
+      if (!komentar) return showToast("Tuliskan komentar peer-review terlebih dahulu.", "error");
+      const res = await callApi("vccnKirimPeerReview", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        screen: 4,
+        id_portofolio: idPort,
+        unit_kerja: state.vccnState.unitKerja,
+        komentar
+      }, "Menyimpan peer-review sejawat...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    async function submitVccnEvaluasiMedia(e) {
+      e.preventDefault();
+      const res = await callApi("vccnKirimEvaluasiMedia", {
+        id_mk: document.getElementById("mhs-select-mk").value,
+        nim: state.mhsData.profil.nim,
+        screen: 4,
+        unit_kerja: state.vccnState.unitKerja,
+        akses_shift: Number(document.getElementById("vccn-eval-akses").value),
+        relevansi_klinis: Number(document.getElementById("vccn-eval-relevansi").value),
+        beban_kognitif: Number(document.getElementById("vccn-eval-kognitif").value),
+        saran: document.getElementById("vccn-eval-saran").value.trim()
+      }, "Mengirim angket evaluasi media...");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
+    }
+
+    // ==================== DOSEN VCCN VIEW (ANALITIK, VERIFIKASI, MODERASI, BANK KASUS) ====================
+    function switchDosenVccnSubtab(sub) {
+      state.vccnState.dosenSubtab = sub;
+      ["matriks", "portofolio", "diskusi", "kasus"].forEach(k => {
+        const btn = document.getElementById(`dvccn-subtab-${k}`);
+        const pan = document.getElementById(`dvccn-panel-${k}`);
+        if (!btn || !pan) return;
+        if (k === sub) {
+          btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-sky-600 text-white shadow-xs transition";
+          pan.classList.remove("hidden");
+        } else {
+          btn.className = "px-3.5 py-2 text-xs font-bold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+          pan.classList.add("hidden");
+        }
+      });
+    }
+
+    function renderVccnDosenDashboard() {
+      const vccn = state.dosenData?.vccn_data;
+      if (!vccn) return;
+      const matPanel = document.getElementById("dvccn-panel-matriks");
+      const portPanel = document.getElementById("dvccn-panel-portofolio");
+      const diskPanel = document.getElementById("dvccn-panel-diskusi");
+      const kasPanel = document.getElementById("dvccn-panel-kasus");
+      if (!matPanel || !portPanel || !diskPanel || !kasPanel) return;
+
+      const matriks = vccn.matriks_mahasiswa || [];
+      const ports = vccn.portofolio_list || [];
+      const disks = vccn.diskusi_list || [];
+      const evalSummary = vccn.ringkasan_evaluasi || { total_responden: 0, rata_akses_shift: 0, rata_relevansi_klinis: 0, rata_beban_kognitif: 0, skor_keseluruhan: 0 };
+      const evalList = vccn.evaluasi_media_list || [];
+      const systems = getMergedVccnSystems(true);
+
+      const pendingVerifCount = ports.filter(p => String(p.Nilai_Verifikasi_Dosen || "").trim() === "").length;
+      const avgNilaiVccn = matriks.length > 0 ? Math.round((matriks.reduce((a, b) => a + (Number(b.nilai_akhir_vccn) || 0), 0) / matriks.length) * 10) / 10 : 0;
+
+      // 1. Analitik & Matriks Ketuntasan
+      matPanel.innerHTML = `
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 tabular-nums">
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200">
+            <span class="text-[11px] font-bold uppercase text-sky-800 block">Mahasiswa Kelas</span>
+            <span class="text-xl font-extrabold text-sky-900">${matriks.length} Mhs</span>
+            <span class="text-[11px] text-sky-700 block">Aktif mengerjakan VCCN</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <span class="text-[11px] font-bold uppercase text-emerald-800 block">Rata Nilai VCCN</span>
+            <span class="text-xl font-extrabold text-emerald-800">${avgNilaiVccn}</span>
+            <span class="text-[11px] text-emerald-700 block">Target KKM OBE ≥ 75</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200">
+            <span class="text-[11px] font-bold uppercase text-purple-800 block">Antrean Verifikasi</span>
+            <span class="text-xl font-extrabold text-purple-900">${pendingVerifCount} / ${ports.length}</span>
+            <span class="text-[11px] text-purple-700 block">E-Portofolio menunggu nilai dosen</span>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+            <span class="text-[11px] font-bold uppercase text-amber-800 block">Skor Evaluasi Media</span>
+            <span class="text-xl font-extrabold text-amber-900">${evalSummary.skor_keseluruhan}/5</span>
+            <span class="text-[11px] text-amber-700 block">${evalSummary.total_responden} Responden (Bab 7)</span>
+          </div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-x-auto">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold">
+              <tr>
+                <th class="p-3">Mahasiswa &amp; Unit RS</th>
+                <th class="p-3 text-center">Endokrin</th>
+                <th class="p-3 text-center">Imunologi</th>
+                <th class="p-3 text-center">Pencernaan</th>
+                <th class="p-3 text-center">Perkemihan</th>
+                <th class="p-3 text-center">Reprod. Pria</th>
+                <th class="p-3 text-center">Simulasi</th>
+                <th class="p-3 text-center">Portofolio</th>
+                <th class="p-3 text-center">Nilai VCCN</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${matriks.length === 0 ? `<tr><td colspan="9" class="p-5 text-center text-slate-400">Belum ada mahasiswa di kelas ini.</td></tr>` : matriks.map(m => {
+                const cell = sid => {
+                  const sc = m.skor_sistem?.[sid];
+                  if (sc === undefined) return `<span class="text-slate-300">-</span>`;
+                  return `<span class="px-2 py-0.5 rounded font-bold ${sc >= 75 ? "bg-emerald-100 text-emerald-800" : "bg-amber-100 text-amber-800"}">${sc}</span>`;
+                };
+                return `<tr class="hover:bg-slate-50">
+                  <td class="p-3"><b>${escapeHtml(m.nama)}</b> <span class="font-mono-code text-slate-500">(${m.nim})</span><div class="text-[11px] text-slate-500">${escapeHtml(m.unit_kerja)} • ${escapeHtml(m.shift_dinas)}</div></td>
+                  <td class="p-3 text-center">${cell("endokrin")}</td>
+                  <td class="p-3 text-center">${cell("imunologi")}</td>
+                  <td class="p-3 text-center">${cell("pencernaan")}</td>
+                  <td class="p-3 text-center">${cell("perkemihan")}</td>
+                  <td class="p-3 text-center">${cell("reproduksi")}</td>
+                  <td class="p-3 text-center font-bold">${m.rata_simulasi}</td>
+                  <td class="p-3 text-center font-bold">${m.nilai_portofolio ?? "-"}</td>
+                  <td class="p-3 text-center font-extrabold text-sky-900 bg-sky-50/50">${m.nilai_akhir_vccn}</td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      // 2. Verifikasi E-Portofolio
+      portPanel.innerHTML = ports.length === 0
+        ? `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada E-Portofolio mahasiswa yang dikumpulkan.</div>`
+        : `<div class="space-y-3">${ports.map(p => {
+            const hasVer = String(p.Nilai_Verifikasi_Dosen || "").trim() !== "";
+            let peers = [];
+            try { peers = JSON.parse(p.Peer_Reviews_JSON || "[]"); } catch (e) {}
+            return `<div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-extrabold text-slate-900">${escapeHtml(p.Nama_Mahasiswa)} (${escapeHtml(p.NIM)})</span>
+                  <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 font-bold">${escapeHtml(p.Sistem_Pilihan)}</span>
+                  <span class="px-2 py-0.5 rounded ${hasVer ? "bg-emerald-100 text-emerald-800 font-bold" : "bg-amber-100 text-amber-800 font-bold"}">${hasVer ? `Terverifikasi: ${p.Nilai_Verifikasi_Dosen}/100` : `Klaim Awal: ${p.Nilai_Konversi_100}/100`}</span>
+                </div>
+                <p class="font-bold text-slate-800">${escapeHtml(p.Judul_Artefak_Kasus)}</p>
+                <p class="text-slate-600"><b>Exit Ticket:</b> ${escapeHtml(p.Exit_Ticket_Refleksi)}</p>
+                <div class="text-[11px] text-slate-500 flex flex-wrap gap-3">
+                  <span>Rubrik (Pato:${p.Skor_Pato} SDKI:${p.Skor_SDKI} EBP:${p.Skor_EBP} Etika:${p.Skor_Etika})</span>
+                  <span>Peer Review: ${Array.isArray(peers) ? peers.length : 0}</span>
+                  ${p.Tautan_Dokumen_PDF ? `<a href="${escapeHtml(p.Tautan_Dokumen_PDF)}" target="_blank" rel="noopener" class="text-sky-600 font-bold hover:underline">Buka Dokumen ↗</a>` : ""}
+                </div>
+                ${String(p.Catatan_Dosen || "").trim() ? `<div class="p-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900"><b>Catatan Dosen:</b> ${escapeHtml(p.Catatan_Dosen)}</div>` : ""}
+              </div>
+              <button type="button" onclick="openVccnVerifyModal('${escapeHtml(p.ID_Portofolio)}')" class="shrink-0 px-3.5 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold rounded-xl transition">Verifikasi &amp; Nilai</button>
+            </div>`;
+          }).join("")}</div>`;
+
+      // 3. Moderasi & Probing Diskusi
+      diskPanel.innerHTML = disks.length === 0
+        ? `<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-xs text-slate-400">Belum ada diskusi lintas unit pada kelas ini.</div>`
+        : `<div class="space-y-3">${disks.map(d => `
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-extrabold text-slate-900">${escapeHtml(d.Nama_Mahasiswa)} (${escapeHtml(d.NIM)})</span>
+                <span class="ml-1.5 px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-bold">${escapeHtml(d.Unit_Kerja_RS)}</span>
+                <span class="ml-1 px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">${escapeHtml(d.Sistem_Organ)}</span>
+              </div>
+              <button type="button" onclick="confirmHapusVccnDiskusi('${escapeHtml(d.ID_Diskusi)}')" class="px-2.5 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg">Hapus</button>
+            </div>
+            <p><b>Komparasi Unit:</b> ${escapeHtml(d.Komparasi_Kasus_Lapangan)}</p>
+            <p><b>SDKI–SLKI–SIKI &amp; PPK:</b> ${escapeHtml(d.Sinkronisasi_SDKI_PPK_RS)}</p>
+            <p><b>Telaah Jurnal EBP:</b> ${escapeHtml(d.Telaah_Jurnal_EBP)}</p>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="text" id="dvccn-probe-input-${escapeHtml(d.ID_Diskusi)}" value="${escapeHtml(d.Catatan_Fasilitator_Dosen || "")}" placeholder="Tulis umpan balik / probing fasilitator dosen..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl" />
+              <button type="button" onclick="submitVccnResponDosen('${escapeHtml(d.ID_Diskusi)}')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shrink-0">Simpan Catatan Dosen</button>
+            </div>
+          </div>
+        `).join("")}</div>`;
+
+      // 4. Bank Kasus & Angket Media (Bab 7)
+      kasPanel.innerHTML = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-2xl border ${vccn.media_published ? "bg-emerald-50 border-emerald-300" : "bg-amber-50 border-amber-300"} flex flex-wrap items-center justify-between gap-3">
+            <div class="text-xs">
+              <p class="font-extrabold text-slate-900">Publikasi Media untuk ${escapeHtml(document.getElementById("dosen-select-mk").selectedOptions[0]?.textContent || "Mata Kuliah")} • Kelas ${escapeHtml(document.getElementById("dosen-select-kelas").value || "-")}</p>
+              <p class="mt-1 text-slate-700">${vccn.media_published ? "Semua layar VCCN dapat diakses mahasiswa kelas ini sesuai jadwal." : "Default terkunci. Terbitkan untuk membuka Layar 1–2; Layar 3–4 tetap mengikuti jadwal."}</p>
+            </div>
+            <button type="button" onclick="toggleVccnPublication(${!vccn.media_published})" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white ${vccn.media_published ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"}">${vccn.media_published ? "Tarik Publikasi / Kunci" : "Terbitkan VCCN untuk Kelas Ini"}</button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${systems.map(s => `
+              <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-extrabold text-slate-900">${escapeHtml(s.shortName)}</span>
+                  <span class="px-2 py-0.5 rounded font-bold ${s.statusAktif === "AKTIF" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"}">${escapeHtml(s.statusAktif)}</span>
+                </div>
+                <p class="font-bold text-slate-800">${escapeHtml(s.caseTitle)}</p>
+                <p class="text-slate-600 line-clamp-2">${escapeHtml(s.vignette)}</p>
+                <div class="flex justify-end gap-2 pt-1">
+                  <button type="button" onclick="openVccnEditKasusModal('${s.id}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg">Edit Kasus / Probing</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-slate-900">Rekap Instrumen Evaluasi Efektivitas Media VCCN (Bab 7)</h4>
+              <span class="font-bold text-sky-700">${evalSummary.total_responden} Responden</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 tabular-nums">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><span class="text-[10px] font-bold uppercase text-slate-500 block">Akses Sela Shift</span><b class="text-base text-slate-900">${evalSummary.rata_akses_shift} / 5</b></div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><span class="text-[10px] font-bold uppercase text-slate-500 block">Relevansi Klinis</span><b class="text-base text-slate-900">${evalSummary.rata_relevansi_klinis} / 5</b></div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><span class="text-[10px] font-bold uppercase text-slate-500 block">Beban Kognitif</span><b class="text-base text-slate-900">${evalSummary.rata_beban_kognitif} / 5</b></div>
+              <div class="p-3 bg-sky-50 rounded-xl border border-sky-200"><span class="text-[10px] font-bold uppercase text-sky-700 block">Rata Keseluruhan</span><b class="text-base text-sky-900">${evalSummary.skor_keseluruhan} / 5</b></div>
+            </div>
+            ${evalList.length === 0 ? `<p class="text-slate-400">Belum ada responden angket evaluasi media.</p>` : `
+              <div class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                ${evalList.map(ev => `<div class="p-2.5 flex flex-wrap items-center justify-between gap-2"><span><b>${escapeHtml(ev.Nama_Mahasiswa)}</b> (${escapeHtml(ev.Unit_Kerja_RS)}) — Akses:${ev.Skor_Akses_Shift} Rel:${ev.Skor_Relevansi_Klinis} Kog:${ev.Skor_Beban_Kognitif}</span><span class="text-slate-600 italic">${escapeHtml(ev.Saran_Pengembangan || "-")}</span></div>`).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      switchDosenVccnSubtab(state.vccnState.dosenSubtab || "matriks");
+    }
+
+    async function toggleVccnPublication(published) {
+      const res = await callApi("vccnTerbitkanMedia", {
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value,
+        published
+      }, published ? "Menerbitkan media VCCN untuk kelas..." : "Mengunci kembali media VCCN...");
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardDosen();
+    }
+
+    function openVccnVerifyModal(idPort) {
+      const p = (state.dosenData?.vccn_data?.portofolio_list || []).find(x => String(x.ID_Portofolio) === String(idPort));
+      if (!p) return;
+      document.getElementById("vccn-verif-id").value = p.ID_Portofolio;
+      document.getElementById("vccn-verif-mhs-info").innerHTML = `<div><b>${escapeHtml(p.Nama_Mahasiswa)}</b> (${escapeHtml(p.NIM)}) • ${escapeHtml(p.Sistem_Pilihan)}</div><div>${escapeHtml(p.Judul_Artefak_Kasus)}</div>`;
+      document.getElementById("vccn-verif-pato").value = String(p.Skor_Pato || 4);
+      document.getElementById("vccn-verif-sdki").value = String(p.Skor_SDKI || 4);
+      document.getElementById("vccn-verif-ebp").value = String(p.Skor_EBP || 4);
+      document.getElementById("vccn-verif-etika").value = String(p.Skor_Etika || 4);
+      document.getElementById("vccn-verif-nilai").value = String(p.Nilai_Verifikasi_Dosen || p.Nilai_Konversi_100 || 100);
+      document.getElementById("vccn-verif-catatan").value = p.Catatan_Dosen || "";
+      openModal("modal-vccn-verifikasi");
+    }
+
+    function recalcVccnVerifyModalScore() {
+      const sum = Number(document.getElementById("vccn-verif-pato").value)
+        + Number(document.getElementById("vccn-verif-sdki").value)
+        + Number(document.getElementById("vccn-verif-ebp").value)
+        + Number(document.getElementById("vccn-verif-etika").value);
+      document.getElementById("vccn-verif-nilai").value = String(Math.round((sum / 16) * 100));
+    }
+
+    async function submitVccnVerifikasiDosen(e) {
+      e.preventDefault();
+      const res = await callApi("vccnVerifikasiPortofolioDosen", {
+        id_portofolio: document.getElementById("vccn-verif-id").value,
+        skor_pato: Number(document.getElementById("vccn-verif-pato").value),
+        skor_sdki: Number(document.getElementById("vccn-verif-sdki").value),
+        skor_ebp: Number(document.getElementById("vccn-verif-ebp").value),
+        skor_etika: Number(document.getElementById("vccn-verif-etika").value),
+        nilai_verifikasi: Number(document.getElementById("vccn-verif-nilai").value),
+        catatan_dosen: document.getElementById("vccn-verif-catatan").value.trim()
+      }, "Menyimpan verifikasi portofolio...");
+      closeModal("modal-vccn-verifikasi");
+      showToast(res.message, "success");
+      await loadDashboardDosen();
+    }
+
+    async function submitVccnResponDosen(idDisk) {
+      const inp = document.getElementById(`dvccn-probe-input-${idDisk}`);
+      const catatan = inp ? inp.value.trim() : "";
+      if (!catatan) return showToast("Isi catatan probing dosen terlebih dahulu.", "error");
+      const res = await callApi("vccnResponDiskusiDosen", { id_diskusi: idDisk, catatan_dosen: catatan }, "Menyimpan catatan dosen...");
+      showToast(res.message, "success");
+      await loadDashboardDosen();
+    }
+
+    function confirmHapusVccnDiskusi(idDisk) {
+      showConfirmModal("Hapus Kontribusi Diskusi VCCN?", "Entri diskusi lintas unit ini akan dihapus permanen.", async () => {
+        const res = await callApi("vccnHapusDiskusi", { id_diskusi: idDisk }, "Menghapus diskusi...");
+        showToast(res.message, "success");
+        await loadDashboardDosen();
+      });
+    }
+
+    function openVccnEditKasusModal(sysId) {
+      const s = getMergedVccnSystems(true).find(x => x.id === sysId);
+      if (!s) return;
+      document.getElementById("vccn-kasus-id").value = s.idKasus;
+      document.getElementById("vccn-edit-kasus-heading").textContent = `Edit Kasus: ${s.shortName}`;
+      document.getElementById("vccn-kasus-judul").value = s.caseTitle;
+      document.getElementById("vccn-kasus-status").value = s.statusAktif || "AKTIF";
+      document.getElementById("vccn-kasus-profil").value = s.vignette;
+      document.getElementById("vccn-kasus-ttv").value = (s.vitals || []).map(v => v.value).join(" | ");
+      document.getElementById("vccn-kasus-andragogi").value = s.andragogyPrompt;
+      document.getElementById("vccn-kasus-probing").value = s.probingQuestion;
+      state.vccnState.editingQuestions = JSON.parse(JSON.stringify(s.branchingNodes || []));
+      renderVccnQuestionEditor();
+      openModal("modal-vccn-edit-kasus");
+    }
+
+    function renderVccnQuestionEditor() {
+      const root = document.getElementById("vccn-kasus-soal-editor");
+      if (!root) return;
+      root.innerHTML = (state.vccnState.editingQuestions || []).map((q, qi) => `
+        <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2"><b class="text-slate-800">Soal ${qi + 1}</b><button type="button" onclick="removeVccnQuestion(${qi})" class="text-rose-700 font-bold">Hapus soal</button></div>
+          <input value="${escapeHtml(q.category || `Tahap ${qi + 1}`)}" oninput="updateVccnQuestionField(${qi},'category',this.value)" placeholder="Judul tahap" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg" />
+          <textarea rows="2" oninput="updateVccnQuestionField(${qi},'question',this.value)" placeholder="Pertanyaan klinis" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg">${escapeHtml(q.question || "")}</textarea>
+          <textarea rows="2" oninput="updateVccnQuestionField(${qi},'context',this.value)" placeholder="Konteks/petunjuk untuk mahasiswa (opsional)" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg">${escapeHtml(q.context || "")}</textarea>
+          <label class="block text-[11px] font-bold text-slate-600">Jawaban terbaik</label>
+          <select onchange="setVccnQuestionOptimal(${qi},this.value)" class="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white">
+            ${(q.options || []).map(o => `<option value="${escapeHtml(o.code)}" ${o.isOptimal ? "selected" : ""}>${escapeHtml(o.code)}</option>`).join("")}
+          </select>
+          ${(q.options || []).map((o, oi) => `
+            <div class="grid grid-cols-12 gap-2 items-start p-2 rounded-lg bg-slate-50">
+              <span class="col-span-1 pt-2 font-extrabold">${escapeHtml(o.code)}</span>
+              <textarea rows="2" oninput="updateVccnQuestionOption(${qi},${oi},'label',this.value)" placeholder="Teks opsi" class="col-span-11 px-2.5 py-2 border border-slate-300 rounded-lg">${escapeHtml(o.label || "")}</textarea>
+              <input value="${escapeHtml(o.feedbackTitle || "")}" oninput="updateVccnQuestionOption(${qi},${oi},'feedbackTitle',this.value)" placeholder="Judul umpan balik" class="col-span-12 sm:col-span-5 px-2.5 py-2 border border-slate-300 rounded-lg" />
+              <input value="${Number(o.points) || 0}" type="number" min="0" max="100" oninput="updateVccnQuestionOption(${qi},${oi},'points',this.value)" placeholder="Poin" class="col-span-4 sm:col-span-2 px-2.5 py-2 border border-slate-300 rounded-lg" />
+              <textarea rows="2" oninput="updateVccnQuestionOption(${qi},${oi},'rationale',this.value)" placeholder="Alasan jawaban/umpan balik" class="col-span-8 sm:col-span-5 px-2.5 py-2 border border-slate-300 rounded-lg">${escapeHtml(o.rationale || "")}</textarea>
+              <input value="${escapeHtml(o.standard || "")}" oninput="updateVccnQuestionOption(${qi},${oi},'standard',this.value)" placeholder="Rujukan klinis / standar" class="col-span-12 px-2.5 py-2 border border-slate-300 rounded-lg" />
+              ${(q.options || []).length > 2 ? `<button type="button" onclick="removeVccnQuestionOption(${qi},${oi})" class="col-span-12 text-right text-[11px] text-rose-700 font-bold">Hapus opsi ${escapeHtml(o.code)}</button>` : ""}
+            </div>
+          `).join("")}
+          ${(q.options || []).length < 5 ? `<button type="button" onclick="addVccnQuestionOption(${qi})" class="text-[11px] text-sky-700 font-bold">+ Tambah opsi jawaban</button>` : ""}
+        </div>
+      `).join("") || `<p class="p-3 text-xs text-slate-500 border border-dashed border-slate-300 rounded-xl">Belum ada soal. Tambahkan soal simulasi untuk menyimpan perubahan.</p>`;
+    }
+
+    function updateVccnQuestionField(questionIndex, key, value) {
+      const question = state.vccnState.editingQuestions[questionIndex];
+      if (question) question[key] = value;
+    }
+
+    function updateVccnQuestionOption(questionIndex, optionIndex, key, value) {
+      const option = state.vccnState.editingQuestions[questionIndex]?.options?.[optionIndex];
+      if (option) option[key] = key === "points" ? Math.max(0, Math.min(100, Number(value) || 0)) : value;
+    }
+
+    function setVccnQuestionOptimal(questionIndex, code) {
+      const options = state.vccnState.editingQuestions[questionIndex]?.options || [];
+      options.forEach(option => {
+        const wasOptimal = option.isOptimal;
+        option.isOptimal = option.code === code;
+        if (option.isOptimal && !wasOptimal && Number(option.points) === 0) option.points = 100;
+        if (!option.isOptimal && wasOptimal) option.points = 0;
+      });
+      renderVccnQuestionEditor();
+    }
+
+    function addVccnQuestion() {
+      const questions = state.vccnState.editingQuestions;
+      if (questions.length >= 12) return showToast("Maksimal 12 tahap soal per kasus.", "error");
+      const stage = questions.length + 1;
+      questions.push({
+        category: `Tahap ${stage} • Soal Baru`,
+        question: "",
+        context: "",
+        options: [
+          { code: "A", label: "", isOptimal: true, points: 100, feedbackTitle: "Jawaban terbaik", rationale: "", standard: "" },
+          { code: "B", label: "", isOptimal: false, points: 0, feedbackTitle: "Perlu ditinjau", rationale: "", standard: "" },
+          { code: "C", label: "", isOptimal: false, points: 0, feedbackTitle: "Perlu ditinjau", rationale: "", standard: "" }
+        ]
+      });
+      renderVccnQuestionEditor();
+    }
+
+    function removeVccnQuestion(questionIndex) {
+      if (state.vccnState.editingQuestions.length <= 1) return showToast("Kasus harus memiliki minimal satu soal.", "error");
+      state.vccnState.editingQuestions.splice(questionIndex, 1);
+      renderVccnQuestionEditor();
+    }
+
+    function addVccnQuestionOption(questionIndex) {
+      const options = state.vccnState.editingQuestions[questionIndex]?.options || [];
+      if (options.length >= 5) return;
+      const code = String.fromCharCode(65 + options.length);
+      options.push({ code, label: "", isOptimal: false, points: 0, feedbackTitle: "Perlu ditinjau", rationale: "", standard: "" });
+      renderVccnQuestionEditor();
+    }
+
+    function removeVccnQuestionOption(questionIndex, optionIndex) {
+      const question = state.vccnState.editingQuestions[questionIndex];
+      if (!question || question.options.length <= 2) return showToast("Soal minimal memiliki dua opsi jawaban.", "error");
+      const removed = question.options.splice(optionIndex, 1)[0];
+      question.options.forEach((option, index) => { option.code = String.fromCharCode(65 + index); });
+      if (removed?.isOptimal) {
+        question.options[0].isOptimal = true;
+        question.options[0].points = Math.max(1, Number(question.options[0].points) || 0);
+      }
+      renderVccnQuestionEditor();
+    }
+
+    async function submitVccnSimpanKasus(e) {
+      e.preventDefault();
+      const res = await callApi("vccnSimpanKasus", {
+        id_kasus: document.getElementById("vccn-kasus-id").value,
+        judul_kasus: document.getElementById("vccn-kasus-judul").value.trim(),
+        status_aktif: document.getElementById("vccn-kasus-status").value,
+        profil_pasien: document.getElementById("vccn-kasus-profil").value.trim(),
+        ttv_lab_kritis: document.getElementById("vccn-kasus-ttv").value.trim(),
+        pemantik_andragogi: document.getElementById("vccn-kasus-andragogi").value.trim(),
+        probing_dosen: document.getElementById("vccn-kasus-probing").value.trim(),
+        soal_json: JSON.stringify(state.vccnState.editingQuestions)
+      }, "Memperbarui bank kasus VCCN...");
+      if (res.status !== "success") return showToast(res.message, "error");
+      closeModal("modal-vccn-edit-kasus");
+      showToast(res.message, "success");
+      await loadDashboardDosen();
+    }
+
+    function exportVccnDosenCsv() {
+      const matriks = state.dosenData?.vccn_data?.matriks_mahasiswa || [];
+      const headers = ["NIM", "Nama", "Kelas", "Unit_RS", "Shift", "Endokrin", "Imunologi", "Pencernaan", "Perkemihan", "Reproduksi", "Rata_Simulasi", "Portofolio", "Nilai_Akhir_VCCN"];
+      const rows = matriks.map(m => [
+        m.nim, `"${(m.nama || "").replace(/"/g, '""')}"`, m.kelas, `"${m.unit_kerja}"`, `"${m.shift_dinas}"`,
+        m.skor_sistem?.endokrin ?? "", m.skor_sistem?.imunologi ?? "", m.skor_sistem?.pencernaan ?? "", m.skor_sistem?.perkemihan ?? "", m.skor_sistem?.reproduksi ?? "",
+        m.rata_simulasi, m.nilai_portofolio ?? "", m.nilai_akhir_vccn
+      ]);
+      const a = document.createElement("a");
+      a.href = encodeURI("data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(r => r.join(","))].join("\n"));
+      a.download = `Rekap_VCCN_KMB_${document.getElementById("dosen-select-kelas")?.value || "Kelas"}.csv`;
+      a.click();
     }
   </script>
 </body>
