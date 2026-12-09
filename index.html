@@ -1160,8 +1160,8 @@
 
         <div class="p-3.5 bg-purple-50/60 border border-purple-200 rounded-xl space-y-2">
           <p class="text-xs font-extrabold text-purple-900 uppercase">Tahap 7: Soal Evaluasi (CBT)</p>
-          <select id="paket-bank-soal-id" class="w-full px-3 py-2 text-xs bg-white border border-purple-300 rounded-xl font-semibold">
-            <option value="">-- Tautkan nanti / Buat tahap evaluasi saja --</option>
+          <select id="paket-bank-soal-id" required class="w-full px-3 py-2 text-xs bg-white border border-purple-300 rounded-xl font-semibold">
+            <option value="">-- Pilih Bank Soal CBT --</option>
           </select>
         </div>
 
@@ -2726,7 +2726,7 @@
         seen.add(bId);
         return k.Kategori !== "UTS" && k.Kategori !== "UAS";
       });
-      bankSel.innerHTML = `<option value="">-- Tautkan nanti / Buat tahap evaluasi saja --</option>` +
+      bankSel.innerHTML = `<option value="">-- Pilih Bank Soal CBT --</option>` +
         banks.map(k => `<option value="${k.ID_Bank_Soal || k.ID_Kuis}">[${k.Kategori}] ${escapeHtml(k.Judul_Kuis)}${k.Status === "Draft" ? " • Bank Soal" : ` • ${escapeHtml(k.Kelas)}`}</option>`).join("");
       openModal("modal-paket-pertemuan");
     }
@@ -2748,6 +2748,7 @@
         instruksi_tugas: document.getElementById("paket-tugas-instruksi").value.trim(),
         id_bank_soal_evaluasi: document.getElementById("paket-bank-soal-id").value
       }, "Membuat 7 aktivitas pembelajaran terintegrasi...");
+      if (res.status !== "success") return showToast(res.message || "Paket alur tidak dapat dibuat.", "error");
       closeModal("modal-paket-pertemuan");
       showToast(res.message, "success");
       await loadDashboardDosen();
@@ -2806,6 +2807,7 @@
       });
       if (target_kelas_list.length === 0) return showToast("Centang minimal satu kelas tujuan.", "error");
       const res = await callApi("salinAlurBelajarMultiKelas", { id_mk: document.getElementById("dosen-select-mk").value, kelas_sumber, pertemuan_sumber, target_kelas_list }, "Menyalin paket alur belajar...");
+      if (res.status !== "success") return showToast(res.message || "Alur belajar tidak dapat disalin.", "error");
       closeModal("modal-salin-multi-kelas");
       showToast(res.message, "success");
       await loadDashboardDosen();
@@ -4042,7 +4044,9 @@
         });
         const locked = !k.sudah_kerja && (Boolean(k.terkunci_akses) || !clientDec.allowed || Boolean(k.terkunci_alur));
         const lockReason = k.alasan_kunci_alur || k.alasan_kunci || clientDec.reason || "Akses kuis ditutup.";
-        const scoreLabel = k.skor === null || k.skor === undefined || !Number.isFinite(Number(k.skor)) ? "Belum dihitung" : Number(k.skor);
+        const scoreRaw = String(k.skor === null || k.skor === undefined ? "" : k.skor).trim();
+        const scoreNumber = scoreRaw === "" || scoreRaw.toLowerCase() === "null" ? null : Number(scoreRaw);
+        const scoreLabel = scoreNumber === null || !Number.isFinite(scoreNumber) ? "Belum dihitung" : scoreNumber;
         return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800">${scoreLabel}</span></div>` : locked ? `<span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">🔒 ${escapeHtml(lockReason)}</span>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`;
       }).join("");
     }
@@ -4215,9 +4219,11 @@
       const jenis = document.getElementById("tahap-jenis").value;
       const urlBox = document.getElementById("tahap-url-box"); const refBox = document.getElementById("tahap-ref-box"); const refSel = document.getElementById("tahap-ref-id");
       if (jenis === "Tugas") {
+        refSel.required = true;
         urlBox.classList.add("hidden"); refBox.classList.remove("hidden");
         refSel.innerHTML = `<option value="">-- Pilih Tugas Tertaut --</option>` + (state.dosenData.tugas_list || []).map(t => `<option value="${t.ID_Tugas}" ${t.ID_Tugas === selectedRef ? "selected" : ""}>${escapeHtml(t.Judul_Tugas)}</option>`).join("");
       } else if (jenis === "Evaluasi") {
+        refSel.required = true;
         urlBox.classList.add("hidden"); refBox.classList.remove("hidden");
         const seen = new Set();
         const banks = (state.dosenData.bank_kuis_list || []).filter(k => {
@@ -4232,7 +4238,7 @@
             (state.dosenData.kuis_list || []).some(q => String(q.ID_Kuis) === String(selectedRef) && String(q.ID_Bank_Soal || q.ID_Kuis) === bankId);
           return `<option value="${escapeHtml(bankId)}" ${selected ? "selected" : ""}>[${escapeHtml(k.Kategori)}] ${escapeHtml(k.Judul_Kuis)}${k.Status === "Draft" ? " • Bank Soal" : ` • ${escapeHtml(k.Kelas)}`}</option>`;
         }).join("");
-      } else { urlBox.classList.remove("hidden"); refBox.classList.add("hidden"); }
+      } else { refSel.required = false; urlBox.classList.remove("hidden"); refBox.classList.add("hidden"); }
     }
     async function submitTahapBelajar(e) {
       e.preventDefault();
@@ -4255,9 +4261,11 @@
       const tipe = tipeMap[jenis] || "PDF";
       if (idMateri) {
         const res = await callApi("updateMateri", { id_materi: idMateri, judul_materi: document.getElementById("tahap-judul").value.trim(), tipe, url_konten: document.getElementById("tahap-url").value.trim(), deskripsi }, "Memperbarui tahap belajar...");
+        if (res.status !== "success") return showToast(res.message || "Tahap belajar tidak dapat diperbarui.", "error");
         showToast(res.message, "success");
       } else {
         const res = await callApi("tambahMateri", { id_mk: document.getElementById("dosen-select-mk").value, kelas: document.getElementById("dosen-select-kelas").value, pertemuan_ke: Number(document.getElementById("tahap-pertemuan").value) || 1, judul_materi: document.getElementById("tahap-judul").value.trim(), tipe, url_konten: document.getElementById("tahap-url").value.trim(), deskripsi }, "Menambahkan tahap belajar...");
+        if (res.status !== "success") return showToast(res.message || "Tahap belajar tidak dapat ditambahkan.", "error");
         showToast(res.message, "success");
       }
       closeModal("modal-tahap-belajar"); await loadDashboardDosen();
