@@ -1420,7 +1420,7 @@
           <label for="set-kelas-status" class="block text-xs font-bold text-slate-700 mb-1">Status Kelas Saat Ini</label>
           <select id="set-kelas-status" class="w-full px-3 py-2 text-xs sm:text-sm font-bold bg-white border border-slate-300 rounded-xl">
             <option value="aktif">Aktif — Kelas Sedang Berlangsung</option>
-            <option value="nonaktif">Nonaktif / Ditutup — Hentikan Akses Pengerjaan</option>
+            <option value="nonaktif" selected>Nonaktif / Ditutup — Hentikan Akses Pengerjaan</option>
           </select>
         </div>
         <div class="p-3.5 bg-teal-50/60 border border-teal-200 rounded-xl space-y-3">
@@ -1450,7 +1450,7 @@
             <span>Jika kelas masih aktif, mahasiswa tetap bisa mengerjakan Tugas, Alur Belajar, serta Kuis CBT.</span>
           </label>
           <label class="flex items-start gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input id="set-kelas-kecuali-tenggat" type="checkbox" checked class="mt-0.5 rounded text-rose-600" />
+            <input id="set-kelas-kecuali-tenggat" type="checkbox" class="mt-0.5 rounded text-rose-600" />
             <span>Kecualikan / kunci aktivitas yang diatur tenggat waktu khusus apabila melewati batas waktunya.</span>
           </label>
           <label class="flex items-start gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
@@ -2380,7 +2380,10 @@
         showToast(`Selamat datang, ${res.user.nama}!`, "success");
         await restoreSession();
       } catch (_) {
-        // Error diagnostic & toast already handled by callApi
+        if (state.session) {
+          sessionStorage.removeItem("akademik_session");
+          state.session = null;
+        }
       }
     }
 
@@ -2389,15 +2392,16 @@
       state.initData = initRes;
       const b = initRes.branding || {};
       applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
-      document.getElementById("view-login").classList.add("hidden");
       if (state.session.role === "dosen") {
-        document.getElementById("view-dosen").classList.remove("hidden");
         populateDropdownsDosen();
         await loadDashboardDosen();
+        document.getElementById("view-login").classList.add("hidden");
+        document.getElementById("view-dosen").classList.remove("hidden");
       } else {
-        document.getElementById("view-mahasiswa").classList.remove("hidden");
         populateDropdownsMahasiswa();
         await loadDashboardMahasiswa();
+        document.getElementById("view-login").classList.add("hidden");
+        document.getElementById("view-mahasiswa").classList.remove("hidden");
       }
       lucide.createIcons();
     }
@@ -3094,11 +3098,11 @@
 
     function getDefaultClassAccessSettingClient() {
       return {
-        status_aktif: true,
+        status_aktif: false,
         waktu_mulai_kelas: "",
         waktu_selesai_kelas: "",
         izinkan_selama_kelas_aktif: true,
-        kecualikan_melewati_tenggat: true,
+        kecualikan_melewati_tenggat: false,
         kunci_jika_tenggat_melebihi_kelas: false
       };
     }
@@ -3600,11 +3604,25 @@
     }
 
     async function loadDashboardMahasiswa() {
-      const nim = state.session.user.nim;
+      const nim = String(state.session?.user?.nim || "").trim();
+      if (!nim) {
+        const message = "NIM sesi tidak ditemukan. Silakan login kembali dan pastikan Code.gs yang aktif sesuai versi terbaru.";
+        showToast(message, "error");
+        throw new Error(message);
+      }
       const id_mk = document.getElementById("mhs-select-mk").value;
       const res = await callApi("getDashboardMahasiswa", { nim, id_mk }, "Memuat portal belajar...");
+      const profile = res && res.profil;
+      const profileNim = String(profile?.nim || "").trim();
+      const profileName = String(profile?.nama || "").trim();
+      const profileClass = String(profile?.kelas || "").trim();
+      if (!profileNim || profileNim === "-" || !profileName || profileName === "Nama Mahasiswa" || !profileClass || profileClass === "-") {
+        const message = "Login berhasil, tetapi profil dashboard tidak lengkap. Periksa data NIM, Nama_Lengkap, dan Kelas mahasiswa di Google Sheet serta deployment Code.gs.";
+        showToast(message, "error");
+        throw new Error(message);
+      }
       state.mhsData = res;
-      const p = res.profil;
+      const p = profile;
       document.getElementById("mhs-header-nim").textContent = `NIM ${p.nim}`;
       document.getElementById("mhs-badge-kelas").textContent = p.kelas;
       document.getElementById("mhs-badge-kelompok").textContent = p.kelompok;
