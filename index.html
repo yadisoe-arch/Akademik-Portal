@@ -1933,9 +1933,13 @@
 
     function getGasUrlValidationError(rawUrl) {
       const url = normalizeGasApiUrl(rawUrl);
-      if (!url) return "URL Web App belum diisi.";
+      if (!url) return "URL Web App / API belum diisi.";
+      const supabaseEdgePattern = /^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/[A-Za-z0-9_-]+$/i;
+      if (supabaseEdgePattern.test(url)) {
+        return "";
+      }
       if (!url.startsWith("https://script.google.com/")) {
-        return "URL tidak valid (harus diawali https://script.google.com/).";
+        return "URL tidak valid (harus URL GAS https://script.google.com/.../exec atau Supabase Edge Function).";
       }
       if (/\/dev$/i.test(url)) {
         return "URL berakhiran /dev hanya untuk uji editor. Gunakan URL Web App berakhiran /exec.";
@@ -2004,7 +2008,9 @@
       if (m && m[1]) {
         const id = m[1];
         const shortId = id.length > 18 ? id.slice(0, 10) + "..." + id.slice(-6) : id;
-        summaryEl.textContent = "Endpoint valid: .../macros/s/" + shortId + "/exec";
+        summaryEl.textContent = "Endpoint GAS valid: .../macros/s/" + shortId + "/exec";
+      } else if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/[A-Za-z0-9_-]+$/i.test(val)) {
+        summaryEl.textContent = "Endpoint Supabase Edge valid: " + val;
       } else {
         summaryEl.textContent = "Format saat ini: " + val;
       }
