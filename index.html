@@ -71,7 +71,7 @@
               <p class="text-xs text-slate-500">Presensi, Alur 7 Aktivitas, CBT &amp; Penilaian v2.7</p>
             </div>
           </div>
-          <button onclick="toggleLoginConfigBox()" title="Pengaturan Server & Kampus" class="p-2 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-xl border border-slate-200 transition shrink-0">
+          <button id="btn-login-config-gear" type="button" onclick="toggleLoginConfigBox()" title="Pengaturan Server Khusus Admin / Dosen" class="p-2 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-xl border border-slate-200 transition shrink-0">
             <i data-lucide="settings" class="w-5 h-5"></i>
           </button>
         </div>
@@ -81,17 +81,65 @@
           <span>Token presensi <b id="qr-url-token-preview" class="font-mono-code"></b> terdeteksi! Silakan masuk untuk mencatat kehadiran otomatis.</span>
         </div>
 
+        <div id="login-connection-alert" class="hidden mb-4 p-3 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-900 space-y-1">
+          <div class="font-bold flex items-center gap-1.5">
+            <i data-lucide="wifi-off" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span>Koneksi ke server belum tersambung</span>
+          </div>
+          <p id="login-connection-alert-text" class="text-[11px] leading-snug text-amber-800"></p>
+        </div>
+
+        <div id="login-admin-gate-box" class="hidden mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
+              <i data-lucide="shield-check" class="w-4 h-4 text-sky-600 shrink-0"></i>
+              <span>Pengaturan Server Khusus Admin / Dosen</span>
+            </div>
+            <button type="button" onclick="closeAdminConfigPanels()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-700">Tutup</button>
+          </div>
+          <p class="text-[11px] text-slate-600 leading-snug">
+            Akses pengaturan URL backend dikunci agar akun mahasiswa tidak dapat mengubah server. Masukkan PIN Admin / Dosen untuk membuka konfigurasi.
+          </p>
+          <form onsubmit="unlockAdminConfigBox(event)" class="space-y-2">
+            <input id="login-admin-gate-pin" type="password" autocomplete="current-password" required placeholder="Masukkan PIN Dosen / Admin"
+              class="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="submit" class="px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg transition">
+                Buka Pengaturan Server
+              </button>
+            </div>
+          </form>
+          <p id="admin-gate-status" class="text-[11px] text-slate-500 leading-snug"></p>
+          <div id="admin-gate-offline-box" class="hidden pt-1 border-t border-slate-200 space-y-1.5">
+            <p class="text-[11px] text-amber-800 leading-snug">
+              Server saat ini tidak dapat dijangkau. Jika URL lama mati/keliru, Admin dapat membuka mode pemulihan lokal dengan PIN di atas.
+            </p>
+            <button type="button" onclick="unlockAdminConfigOffline()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold rounded-lg transition">
+              Buka Mode Pemulihan Lokal
+            </button>
+          </div>
+        </div>
+
         <div id="login-config-box" class="hidden mb-6 p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-1 border-b border-slate-200">
+            <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
+              <i data-lucide="unlock" class="w-3.5 h-3.5"></i>
+              <span>Mode Admin Aktif</span>
+            </span>
+            <button type="button" onclick="lockAdminConfigBox()" class="text-[11px] font-bold text-slate-600 hover:text-slate-900 underline">
+              Kunci Panel
+            </button>
+          </div>
           <div class="space-y-2">
-            <label for="input-api-url" class="block text-[11px] font-bold text-slate-700 uppercase">URL Web App Google Apps Script (/exec)</label>
-            <input id="input-api-url" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            <label for="input-api-url" class="block text-[11px] font-bold text-slate-700 uppercase">URL Server Aktif Global (GAS /exec atau Supabase)</label>
+            <input id="input-api-url" type="url" placeholder="https://.../functions/v1/portal-api atau https://script.google.com/macros/s/.../exec"
               oninput="updateApiUrlSummary()"
               class="w-full text-[11px] font-mono-code px-3 py-2 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500" />
             <p id="api-url-summary" class="text-[10px] font-mono-code text-slate-500 break-all"></p>
             <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
               <div class="flex items-center gap-2">
                 <button type="button" onclick="saveAndTestApiUrl()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg transition">
-                  Simpan &amp; Tes
+                  Simpan &amp; Terapkan Global
                 </button>
                 <button type="button" onclick="resetDefaultApiUrl()" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg transition">
                   Reset Default
@@ -100,6 +148,9 @@
               <span class="text-[10px] font-semibold text-slate-400">v2.7</span>
             </div>
             <p id="api-connection-status" class="text-[11px] text-slate-500 leading-snug">Status: Belum diuji</p>
+            <p class="text-[10px] text-slate-500 leading-snug">
+              Disimpan sebagai <b>ACTIVE_API_URL</b> global agar seluruh akun mahasiswa &amp; dosen otomatis beralih tanpa ubah URL manual.
+            </p>
           </div>
           <div id="file-protocol-warning" class="hidden p-2.5 bg-sky-50 border border-sky-200 rounded-lg text-[11px] text-sky-900 leading-relaxed">
             <b>Mode Uji Lokal (file://):</b> Dapat langsung menguji koneksi ke Google Apps Script sebelum hosting, selama backend <code class="font-mono-code">code.gs v2.7</code> sudah ter-deploy (<code class="font-mono-code">Anyone</code>) dan merespons JSON.
@@ -1089,6 +1140,43 @@
           <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl">Simpan ke Server Global</button>
         </div>
       </form>
+
+      <div class="border-t border-slate-200 pt-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs font-extrabold text-slate-900 uppercase tracking-wide">Endpoint Server Global (Supabase ↔ GAS)</h4>
+          <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">Hanya Admin / Dosen</span>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-snug">
+          Ganti URL server aktif (Supabase Edge Function atau Google Apps Script <code class="font-mono-code">/exec</code>) untuk seluruh perangkat. Semua akun mahasiswa &amp; dosen yang membuka web app akan otomatis diarahkan ke URL ini.
+        </p>
+        <form onsubmit="submitGlobalServerSwitch(event)" class="space-y-2.5">
+          <div>
+            <label for="set-global-api-url" class="block text-xs font-bold text-slate-700 mb-1">URL Server Aktif untuk Semua Akun</label>
+            <input id="set-global-api-url" type="url" required oninput="updateGlobalApiUrlSummary()"
+              placeholder="https://.../functions/v1/portal-api atau https://script.google.com/macros/s/.../exec"
+              class="w-full px-3 py-2 text-[11px] font-mono-code border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
+            <p id="global-api-url-summary" class="text-[10px] font-mono-code text-slate-500 break-all mt-1"></p>
+          </div>
+          <div id="set-global-pin-wrapper">
+            <label for="set-global-admin-pin" class="block text-xs font-bold text-slate-700 mb-1">Konfirmasi PIN Admin / Dosen</label>
+            <input id="set-global-admin-pin" type="password" autocomplete="current-password"
+              placeholder="Masukkan PIN Admin / Dosen (wajib jika halaman dimuat ulang)"
+              class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
+          </div>
+          <p id="global-pin-remembered-hint" class="hidden text-[11px] text-emerald-700 font-semibold">
+            Otorisasi PIN Dosen aktif untuk sesi ini (kosongkan kolom PIN kecuali PIN server tujuan berbeda).
+          </p>
+          <p id="global-server-switch-status" class="text-[11px] text-slate-500 leading-snug"></p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <button type="button" onclick="fillDefaultGasPresetInModal()" class="text-[11px] font-semibold text-slate-600 hover:text-sky-700 underline">
+              Isi URL Bawaan Web App
+            </button>
+            <button type="submit" id="btn-apply-global-server" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition">
+              Terapkan Server untuk Semua Akun
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -1992,28 +2080,44 @@
         dosenSubtab: "matriks"
       },
       selectedKuisIds: new Set(),
-      selectedBankIds: new Set()
+      selectedBankIds: new Set(),
+      adminConfigUnlocked: false,
+      sessionAdminPin: ""
     };
+    let globalRedirectHops = 0;
+
+    function formatApiEndpointLabel(val) {
+      if (!val) return "Endpoint belum diisi.";
+      const m = val.match(/\/macros\/s\/([^/]+)\/exec$/);
+      if (m && m[1]) {
+        const id = m[1];
+        const shortId = id.length > 18 ? id.slice(0, 10) + "..." + id.slice(-6) : id;
+        return "Endpoint GAS valid: .../macros/s/" + shortId + "/exec";
+      }
+      if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/[A-Za-z0-9_-]+$/i.test(val)) {
+        return "Endpoint Supabase Edge valid: " + val;
+      }
+      return "Format saat ini: " + val;
+    }
 
     function updateApiUrlSummary() {
       const inputEl = document.getElementById("input-api-url");
       const summaryEl = document.getElementById("api-url-summary");
       if (!inputEl || !summaryEl) return;
-      const val = normalizeGasApiUrl(inputEl.value);
-      if (!val) {
-        summaryEl.textContent = "Endpoint belum diisi.";
-        return;
-      }
-      const m = val.match(/\/macros\/s\/([^/]+)\/exec$/);
-      if (m && m[1]) {
-        const id = m[1];
-        const shortId = id.length > 18 ? id.slice(0, 10) + "..." + id.slice(-6) : id;
-        summaryEl.textContent = "Endpoint GAS valid: .../macros/s/" + shortId + "/exec";
-      } else if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\/[A-Za-z0-9_-]+$/i.test(val)) {
-        summaryEl.textContent = "Endpoint Supabase Edge valid: " + val;
-      } else {
-        summaryEl.textContent = "Format saat ini: " + val;
-      }
+      summaryEl.textContent = formatApiEndpointLabel(normalizeGasApiUrl(inputEl.value));
+    }
+
+    function showLoginConnectionAlert(message) {
+      const alertBox = document.getElementById("login-connection-alert");
+      const alertText = document.getElementById("login-connection-alert-text");
+      if (!alertBox || !alertText) return;
+      alertText.textContent = message || "Periksa koneksi internet atau hubungi Admin / Dosen.";
+      alertBox.classList.remove("hidden");
+    }
+
+    function hideLoginConnectionAlert() {
+      const alertBox = document.getElementById("login-connection-alert");
+      if (alertBox) alertBox.classList.add("hidden");
     }
 
     let fullscreenTextareaTarget = null;
@@ -2083,8 +2187,8 @@
 
       const initUrlErr = getGasUrlValidationError(state.apiUrl);
       if (initUrlErr) {
-        document.getElementById("login-config-box").classList.remove("hidden");
         setApiConnectionStatus(initUrlErr, false);
+        showLoginConnectionAlert(initUrlErr);
         return;
       }
 
@@ -2092,7 +2196,9 @@
       if (!syncOk) {
         const diagMsg = await diagnoseFetchFailure(state.apiUrl);
         setApiConnectionStatus(diagMsg, false);
-        document.getElementById("login-config-box").classList.remove("hidden");
+        showLoginConnectionAlert(diagMsg);
+      } else {
+        hideLoginConnectionAlert();
       }
       if (state.session) {
         try {
@@ -2195,8 +2301,31 @@
       return "Gagal terhubung ke GAS. Cek: (1) URL /exec benar, (2) Manage deployments > Who has access: Anyone, (3) Izin akses sudah di-Authorize setelah Deploy New Version.";
     }
 
+    function extractActiveApiUrlFromInit(initRes) {
+      if (!initRes || initRes.status !== "success") return "";
+      const raw = initRes.active_api_url || (initRes.branding && initRes.branding.active_api_url) || "";
+      const clean = normalizeGasApiUrl(raw);
+      if (!clean || getGasUrlValidationError(clean)) return "";
+      return clean;
+    }
+
+    function syncActiveApiUrlLocally(nextUrl) {
+      const clean = normalizeGasApiUrl(nextUrl);
+      if (!clean || getGasUrlValidationError(clean)) return false;
+      state.apiUrl = clean;
+      localStorage.setItem("gas_api_url", clean);
+      const inputEl = document.getElementById("input-api-url");
+      if (inputEl) inputEl.value = clean;
+      updateApiUrlSummary();
+      return true;
+    }
+
     function applyInitDataPayload(initRes) {
       if (!initRes || initRes.status !== "success") return false;
+      const redirectedUrl = extractActiveApiUrlFromInit(initRes);
+      if (redirectedUrl && redirectedUrl !== state.apiUrl) {
+        syncActiveApiUrlLocally(redirectedUrl);
+      }
       state.initData = initRes;
       const b = initRes.branding || {};
       if (b.campus_name) localStorage.setItem("lms_campus_name", b.campus_name);
@@ -2209,6 +2338,7 @@
       applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
       populateLoginKampusSelector(initRes.kampus_list || []);
       setApiConnectionStatus("Terhubung & Tersinkronisasi ✓", true);
+      hideLoginConnectionAlert();
       return true;
     }
 
@@ -2222,6 +2352,12 @@
           body: JSON.stringify({ action: "getInitData", data: {} })
         });
         const initRes = await res.json();
+        const redirectedUrl = extractActiveApiUrlFromInit(initRes);
+        if (redirectedUrl && redirectedUrl !== state.apiUrl && globalRedirectHops < 2) {
+          globalRedirectHops += 1;
+          syncActiveApiUrlLocally(redirectedUrl);
+          return await syncBrandingFromServer();
+        }
         return applyInitDataPayload(initRes);
       } catch (e) {
         applyBrandingToUI(
@@ -2295,22 +2431,22 @@
     }
 
     async function callApi(action, data = {}, loadingMessage = "Memproses data...") {
-      const inputVal = normalizeGasApiUrl(document.getElementById("input-api-url").value);
-      if (inputVal && inputVal !== state.apiUrl) {
-        const inputErr = getGasUrlValidationError(inputVal);
-        if (inputErr) {
-          document.getElementById("login-config-box").classList.remove("hidden");
-          setApiConnectionStatus(inputErr, false);
-          showToast(inputErr, "error");
-          throw new Error(inputErr);
+      if (state.adminConfigUnlocked) {
+        const inputVal = normalizeGasApiUrl(document.getElementById("input-api-url").value);
+        if (inputVal && inputVal !== state.apiUrl) {
+          const inputErr = getGasUrlValidationError(inputVal);
+          if (inputErr) {
+            setApiConnectionStatus(inputErr, false);
+            showToast(inputErr, "error");
+            throw new Error(inputErr);
+          }
+          syncActiveApiUrlLocally(inputVal);
         }
-        state.apiUrl = inputVal;
-        localStorage.setItem("gas_api_url", inputVal);
       }
       const activeUrlErr = getGasUrlValidationError(state.apiUrl);
       if (activeUrlErr) {
-        document.getElementById("login-config-box").classList.remove("hidden");
         setApiConnectionStatus(activeUrlErr, false);
+        showLoginConnectionAlert(activeUrlErr);
         showToast(activeUrlErr, "error");
         throw new Error(activeUrlErr);
       }
@@ -2338,8 +2474,8 @@
         let finalMessage = err.message || "Terjadi kesalahan koneksi.";
         if (err.name === "TypeError" || /failed to fetch|networkerror|load failed/i.test(finalMessage)) {
           finalMessage = await diagnoseFetchFailure(state.apiUrl);
-          document.getElementById("login-config-box").classList.remove("hidden");
           setApiConnectionStatus(finalMessage, false);
+          showLoginConnectionAlert(finalMessage);
         }
         showToast(finalMessage, "error");
         throw new Error(finalMessage);
@@ -2348,17 +2484,158 @@
       }
     }
 
-    function toggleLoginConfigBox() { document.getElementById("login-config-box").classList.toggle("hidden"); }
+    async function postRawApi(targetUrl, action, data = {}) {
+      const response = await fetch(targetUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action, data })
+      });
+      const text = await response.text();
+      let result;
+      try {
+        result = JSON.parse(text);
+      } catch (e) {
+        throw new Error("Respons server tujuan bukan JSON.");
+      }
+      if (!result || result.status !== "success") {
+        let rawErrMsg = result && (result.message !== undefined ? result.message : (result.error !== undefined ? result.error : result.msg));
+        if (rawErrMsg && typeof rawErrMsg === "object") {
+          rawErrMsg = rawErrMsg.message || JSON.stringify(rawErrMsg);
+        }
+        throw new Error(String(rawErrMsg || `Permintaan ditolak (HTTP ${response.status}).`));
+      }
+      return result;
+    }
+
+    async function propagateGlobalApiUrl(nextUrl, previousUrl, adminPin) {
+      await postRawApi(nextUrl, "simpanPengaturanServerGlobal", {
+        pin: adminPin,
+        active_api_url: nextUrl
+      });
+      let syncedPrevious = false;
+      if (previousUrl && previousUrl !== nextUrl && !getGasUrlValidationError(previousUrl)) {
+        try {
+          await postRawApi(previousUrl, "simpanPengaturanServerGlobal", {
+            pin: adminPin,
+            active_api_url: nextUrl
+          });
+          syncedPrevious = true;
+        } catch (e) {
+          syncedPrevious = false;
+        }
+      }
+      return { syncedPrevious };
+    }
+
+    function setAdminGateStatus(message, isError = false) {
+      const el = document.getElementById("admin-gate-status");
+      if (!el) return;
+      el.textContent = message;
+      el.className = isError
+        ? "text-[11px] text-rose-600 font-bold leading-snug"
+        : "text-[11px] text-slate-500 leading-snug";
+    }
+
+    function closeAdminConfigPanels() {
+      document.getElementById("login-admin-gate-box").classList.add("hidden");
+      document.getElementById("login-config-box").classList.add("hidden");
+    }
+
+    function lockAdminConfigBox() {
+      state.adminConfigUnlocked = false;
+      state.sessionAdminPin = "";
+      closeAdminConfigPanels();
+      showToast("Panel pengaturan server dikunci kembali.", "info");
+    }
+
+    function toggleLoginConfigBox() {
+      const gateBox = document.getElementById("login-admin-gate-box");
+      const configBox = document.getElementById("login-config-box");
+      if (state.adminConfigUnlocked) {
+        gateBox.classList.add("hidden");
+        configBox.classList.toggle("hidden");
+        return;
+      }
+      configBox.classList.add("hidden");
+      const willOpen = gateBox.classList.contains("hidden");
+      gateBox.classList.toggle("hidden");
+      if (willOpen) {
+        setAdminGateStatus("");
+        document.getElementById("admin-gate-offline-box").classList.add("hidden");
+        const pinInput = document.getElementById("login-admin-gate-pin");
+        pinInput.value = "";
+        pinInput.focus();
+      }
+    }
+
+    async function unlockAdminConfigBox(e) {
+      e.preventDefault();
+      const pinInput = document.getElementById("login-admin-gate-pin");
+      const pin = (pinInput.value || "").trim();
+      const offlineBox = document.getElementById("admin-gate-offline-box");
+      offlineBox.classList.add("hidden");
+      if (!pin) {
+        setAdminGateStatus("Masukkan PIN Admin / Dosen.", true);
+        return;
+      }
+      if (getGasUrlValidationError(state.apiUrl)) {
+        setAdminGateStatus("URL server bawaan belum valid atau tidak aktif.", true);
+        if (pin.length >= 4) offlineBox.classList.remove("hidden");
+        return;
+      }
+      showLoader("Memverifikasi otorisasi Admin...");
+      try {
+        await postRawApi(state.apiUrl, "verifyAdminPin", { pin });
+        state.adminConfigUnlocked = true;
+        state.sessionAdminPin = pin;
+        pinInput.value = "";
+        setAdminGateStatus("");
+        document.getElementById("login-admin-gate-box").classList.add("hidden");
+        document.getElementById("input-api-url").value = state.apiUrl;
+        updateApiUrlSummary();
+        document.getElementById("login-config-box").classList.remove("hidden");
+        showToast("Mode Admin aktif. Pengaturan server dibuka.", "success");
+      } catch (err) {
+        const msg = err.message || "Gagal memverifikasi PIN Admin.";
+        setAdminGateStatus(msg, true);
+        if (!/tidak valid/i.test(msg) && pin.length >= 4) {
+          offlineBox.classList.remove("hidden");
+        }
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function unlockAdminConfigOffline() {
+      const pin = (document.getElementById("login-admin-gate-pin").value || "").trim();
+      if (pin.length < 4) {
+        setAdminGateStatus("Masukkan minimal 4 karakter PIN Dosen sebelum membuka pemulihan lokal.", true);
+        return;
+      }
+      state.adminConfigUnlocked = true;
+      state.sessionAdminPin = pin;
+      document.getElementById("login-admin-gate-pin").value = "";
+      document.getElementById("admin-gate-offline-box").classList.add("hidden");
+      document.getElementById("login-admin-gate-box").classList.add("hidden");
+      document.getElementById("input-api-url").value = state.apiUrl;
+      updateApiUrlSummary();
+      document.getElementById("login-config-box").classList.remove("hidden");
+      showToast("Mode pemulihan lokal aktif. Server tujuan akan memvalidasi PIN saat disimpan.", "info");
+    }
 
     async function resetDefaultApiUrl() {
+      if (!state.adminConfigUnlocked) return;
       document.getElementById("input-api-url").value = DEFAULT_GAS_API_URL;
       updateApiUrlSummary();
-      state.apiUrl = DEFAULT_GAS_API_URL;
-      localStorage.setItem("gas_api_url", DEFAULT_GAS_API_URL);
       await saveAndTestApiUrl();
     }
 
     async function saveAndTestApiUrl() {
+      if (!state.adminConfigUnlocked) {
+        toggleLoginConfigBox();
+        return;
+      }
       const val = normalizeGasApiUrl(document.getElementById("input-api-url").value);
       document.getElementById("input-api-url").value = val;
       updateApiUrlSummary();
@@ -2368,14 +2645,34 @@
         showToast(errMsg, "error");
         return;
       }
-      state.apiUrl = val;
-      localStorage.setItem("gas_api_url", val);
+      const previousUrl = state.apiUrl;
+      showLoader("Menguji & menerapkan server global...");
       try {
-        const initRes = await callApi("getInitData", {}, "Menguji koneksi ke server...");
+        const initRes = await postRawApi(val, "getInitData", {});
+        let globalSaved = false;
+        if (state.sessionAdminPin) {
+          const propRes = await propagateGlobalApiUrl(val, previousUrl, state.sessionAdminPin);
+          globalSaved = true;
+          if (propRes.syncedPrevious && previousUrl !== val) {
+            initRes.active_api_url = val;
+            if (initRes.branding) initRes.branding.active_api_url = val;
+          }
+        }
+        syncActiveApiUrlLocally(val);
+        globalRedirectHops = 0;
         applyInitDataPayload(initRes);
-        showToast("Koneksi server berhasil!", "success");
+        showToast(
+          globalSaved
+            ? "Endpoint server aktif & diterapkan secara global untuk semua akun!"
+            : "Koneksi server berhasil diuji!",
+          "success"
+        );
       } catch (e) {
-        setApiConnectionStatus(e.message || "Gagal terhubung ke server.", false);
+        const msg = e.message || "Gagal menghubungkan atau memverifikasi endpoint tujuan.";
+        setApiConnectionStatus(msg, false);
+        showToast(msg, "error");
+      } finally {
+        hideLoader();
       }
     }
 
@@ -2410,6 +2707,9 @@
           include_dashboard: true,
           need_init: !state.initData
         }, "Memverifikasi kredensial & memuat portal...");
+        if (role === "dosen") {
+          state.sessionAdminPin = pin;
+        }
         if (res.init_data && res.init_data.status === "success") {
           applyInitDataPayload(res.init_data);
         }
@@ -2450,6 +2750,9 @@
     function logout() {
       sessionStorage.removeItem("akademik_session");
       state.session = null;
+      state.sessionAdminPin = "";
+      state.adminConfigUnlocked = false;
+      closeAdminConfigPanels();
       document.getElementById("view-dosen").classList.add("hidden");
       document.getElementById("view-mahasiswa").classList.add("hidden");
       document.getElementById("view-login").classList.remove("hidden");
@@ -4124,7 +4427,78 @@
       }).join("");
     }
 
-    // --- LOGO PROFIL KAMPUS (KOMPRESI ADAPTIF < 42KB) ---
+    // --- LOGO PROFIL KAMPUS (KOMPRESI ADAPTIF < 42KB) & ENDPOINT SERVER GLOBAL ---
+    function updateGlobalApiUrlSummary() {
+      const inputEl = document.getElementById("set-global-api-url");
+      const summaryEl = document.getElementById("global-api-url-summary");
+      if (!inputEl || !summaryEl) return;
+      summaryEl.textContent = formatApiEndpointLabel(normalizeGasApiUrl(inputEl.value));
+    }
+
+    function fillDefaultGasPresetInModal() {
+      const inputEl = document.getElementById("set-global-api-url");
+      if (!inputEl) return;
+      inputEl.value = DEFAULT_GAS_API_URL;
+      updateGlobalApiUrlSummary();
+    }
+
+    async function submitGlobalServerSwitch(e) {
+      e.preventDefault();
+      if (!state.session || state.session.role !== "dosen") {
+        showToast("Hanya Admin / Dosen yang diizinkan mengubah server global.", "error");
+        return;
+      }
+      const urlInput = document.getElementById("set-global-api-url");
+      const pinInput = document.getElementById("set-global-admin-pin");
+      const statusEl = document.getElementById("global-server-switch-status");
+      const nextUrl = normalizeGasApiUrl(urlInput.value);
+      urlInput.value = nextUrl;
+      updateGlobalApiUrlSummary();
+
+      const urlErr = getGasUrlValidationError(nextUrl);
+      if (urlErr) {
+        statusEl.textContent = urlErr;
+        statusEl.className = "text-[11px] text-rose-600 font-bold leading-snug";
+        showToast(urlErr, "error");
+        return;
+      }
+      const pin = (pinInput.value || "").trim() || state.sessionAdminPin;
+      if (!pin) {
+        const msg = "Masukkan PIN Admin / Dosen untuk mengonfirmasi perubahan server global.";
+        statusEl.textContent = msg;
+        statusEl.className = "text-[11px] text-rose-600 font-bold leading-snug";
+        pinInput.focus();
+        showToast(msg, "error");
+        return;
+      }
+
+      const previousUrl = state.apiUrl;
+      showLoader("Menguji & menerapkan server global untuk semua akun...");
+      try {
+        await postRawApi(nextUrl, "getInitData", {});
+        const { syncedPrevious } = await propagateGlobalApiUrl(nextUrl, previousUrl, pin);
+        state.sessionAdminPin = pin;
+        syncActiveApiUrlLocally(nextUrl);
+        globalRedirectHops = 0;
+        pinInput.value = "";
+        statusEl.textContent = previousUrl !== nextUrl && !syncedPrevious
+          ? "Server baru aktif! Catatan: server lama tidak merespons, pastikan semua akun memakai URL baru atau default web app."
+          : "Server global berhasil diperbarui! Seluruh akun yang membuka web app akan otomatis dialihkan.";
+        statusEl.className = "text-[11px] text-emerald-700 font-bold leading-snug";
+        await syncBrandingFromServer();
+        populateDropdownsDosen();
+        await loadDashboardDosen();
+        showToast("Server global berhasil diterapkan untuk semua akun!", "success");
+      } catch (err) {
+        const msg = err.message || "Gagal memperbarui endpoint server global.";
+        statusEl.textContent = msg;
+        statusEl.className = "text-[11px] text-rose-600 font-bold leading-snug";
+        showToast(msg, "error");
+      } finally {
+        hideLoader();
+      }
+    }
+
     function openProfilKampusModal() {
       const b = (state.initData && state.initData.branding) || {};
       const currentLogo = normalizeDriveImageUrl(b.campus_logo || "");
@@ -4135,6 +4509,15 @@
       document.getElementById("set-dosen-pin").value = "";
       document.getElementById("logo-size-hint").textContent = currentLogo ? "Logo aktif terpasang." : "PNG/JPG/WebP, otomatis dikompresi (< 42 KB).";
       renderLogoIntoContainer(document.getElementById("preview-campus-logo-box"), currentLogo, "graduation-cap");
+
+      document.getElementById("set-global-api-url").value = state.apiUrl;
+      updateGlobalApiUrlSummary();
+      document.getElementById("set-global-admin-pin").value = "";
+      document.getElementById("global-pin-remembered-hint").classList.toggle("hidden", !state.sessionAdminPin);
+      const swStatus = document.getElementById("global-server-switch-status");
+      swStatus.textContent = "";
+      swStatus.className = "text-[11px] text-slate-500 leading-snug";
+
       openModal("modal-profil-kampus");
     }
 
