@@ -816,12 +816,29 @@
             <div>
               <span class="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">PERAN DOSEN FASILITATOR &amp; VERIFIKATOR OBE • VCCN KMB DEWASA</span>
               <h3 class="text-base sm:text-lg font-extrabold mt-1.5">Virtual Clinical Case Navigator</h3>
-              <p class="text-xs text-slate-300">Pantau matriks ketuntasan 5 sistem organ (KKM ≥ 75), verifikasi rubrik E-Portofolio, beri probing diskusi lintas unit, dan kelola bank kasus.</p>
+              <p class="text-xs text-slate-300">Pantau ketuntasan semua kasus aktif, verifikasi E-Portofolio, moderasi diskusi, dan kelola Bank Kasus lintas sistem organ.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="exportVccnDosenCsv()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i><span>Export CSV VCCN</span>
               </button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-violet-50 border border-violet-200 space-y-3">
+            <div>
+              <h4 class="text-xs font-extrabold text-violet-950">Jadwal Pembukaan VCCN • Layar 3 &amp; 4</h4>
+              <p id="dvccn-schedule-class" class="text-[11px] text-violet-800 mt-1"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 3 • Mulai</label><input id="dvccn-l3-buka" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 3 • Selesai</label><input id="dvccn-l3-tutup" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 4 • Mulai</label><input id="dvccn-l4-buka" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+              <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 4 • Selesai</label><input id="dvccn-l4-tutup" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p class="text-[11px] text-violet-800">Tanpa jadwal, layar tetap terkunci. Layar 4 juga menunggu respons utama Layar 3.</p>
+              <button type="button" onclick="saveVccnScreenSchedule()" class="px-4 py-2 bg-violet-700 hover:bg-violet-800 text-white text-xs font-bold rounded-xl">Simpan Jadwal VCCN</button>
             </div>
           </div>
 
@@ -957,7 +974,7 @@
         <form onsubmit="submitForumMahasiswa(event)" class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-xs font-extrabold uppercase text-slate-800">Buat Postingan / Respon Pembelajaran</h3>
-            <select id="mhs-forum-pertemuan" class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-300 rounded-lg font-semibold">
+            <select id="mhs-forum-pertemuan" onchange="renderForumMahasiswa()" class="px-2.5 py-1 text-xs bg-slate-50 border border-slate-300 rounded-lg font-semibold">
               <option value="1">Pertemuan 1</option><option value="2">Pertemuan 2</option><option value="3">Pertemuan 3</option><option value="4">Pertemuan 4</option>
               <option value="5">Pertemuan 5</option><option value="6">Pertemuan 6</option><option value="7">Pertemuan 7</option><option value="8">Pertemuan 8</option>
               <option value="9">Pertemuan 9</option><option value="10">Pertemuan 10</option><option value="11">Pertemuan 11</option><option value="12">Pertemuan 12</option>
@@ -967,6 +984,7 @@
           <p class="text-[11px] text-sky-800 bg-sky-50 border border-sky-200 px-3 py-2 rounded-xl">
             <b>Syarat Ketuntasan Forum:</b> Buat minimal <b>1 postingan/respon utama</b> dan balas minimal <b>2 postingan mahasiswa lain</b>.
           </p>
+          <div id="mhs-forum-status" class="text-[11px]"></div>
           <textarea id="mhs-forum-pesan" rows="2" required placeholder="Tuliskan pertanyaan, pendapat, atau respon analisis Anda..." class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500"></textarea>
           <div class="flex justify-end">
             <button type="submit" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition">Kirim ke Forum</button>
@@ -1440,16 +1458,6 @@
             <span>Kunci langsung aktivitas yang tenggat waktunya diatur melebihi Waktu Selesai Kelas berlangsung.</span>
           </label>
         </div>
-        <div class="p-3.5 bg-violet-50 border border-violet-200 rounded-xl space-y-3">
-          <p class="text-xs font-extrabold text-violet-950">Jadwal Pembukaan Virtual Clinical Case Navigator</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 3 • Mulai</label><input id="set-vccn-l3-buka" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 3 • Selesai</label><input id="set-vccn-l3-tutup" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 4 • Mulai</label><input id="set-vccn-l4-buka" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
-            <div><label class="block text-[11px] font-bold text-slate-700 mb-1">Layar 4 • Selesai</label><input id="set-vccn-l4-tutup" type="datetime-local" class="w-full px-2.5 py-2 text-xs bg-white border border-violet-300 rounded-xl" /></div>
-          </div>
-          <p class="text-[11px] text-violet-800">Layar 1–2 tetap mengikuti alur kasus. Layar 3–4 default terkunci sampai dosen mengisi jadwal dan waktu pembukaan tiba.</p>
-        </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeModal('modal-pengaturan-kelas')" class="px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl">Batal</button>
           <button type="submit" id="btn-simpan-pengaturan-kelas" class="px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-xl">Simpan Pengaturan Kelas</button>
@@ -1729,7 +1737,15 @@
       <div id="submit-tugas-info" class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200"></div>
       <form onsubmit="handleMhsSubmitTugas(event)" class="space-y-3">
         <input type="hidden" id="submit-id-tugas" />
-        <label class="block text-xs font-bold text-slate-700">Unggah berkas (gambar, Word, PDF; maksimal 8 MB)<input id="submit-file-karya" type="file" accept="image/*,.doc,.docx,.pdf" class="mt-1 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:font-bold file:text-sky-800" /></label>
+        <div class="space-y-1">
+          <label class="block text-xs font-bold text-slate-700">Unggah berkas (gambar, Word, PDF; maksimal 8 MB)
+            <input id="submit-file-karya" type="file" accept="image/*,.doc,.docx,.pdf" onchange="updateTaskFileSelection()" class="mt-1 block w-full text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-50 file:px-3 file:py-2 file:font-bold file:text-sky-800" />
+          </label>
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span id="submit-file-karya-name" class="truncate text-slate-500">Belum ada berkas dipilih.</span>
+            <button type="button" onclick="clearTaskFileSelection()" class="shrink-0 px-2.5 py-1 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 font-bold">Hapus berkas</button>
+          </div>
+        </div>
         <div class="text-center text-[11px] text-slate-400">atau berikan tautan berkas</div>
         <input id="submit-link-karya" type="url" placeholder="https://drive.google.com/..." class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl" />
         <div class="flex justify-end gap-2"><button type="button" onclick="closeModal('modal-submit-tugas')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Kirim Karya</button></div>
@@ -1753,7 +1769,7 @@
   <div id="modal-ujian-cbt" class="hidden fixed inset-0 bg-slate-950 z-50 flex flex-col overflow-hidden">
     <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
       <div><h3 id="cbt-exam-title" class="text-sm font-extrabold">Evaluasi CBT</h3><p class="text-[11px] text-slate-400">Pilih jawaban terbaik pada setiap butir soal.</p></div>
-      <div class="flex items-center gap-3"><span id="cbt-timer-badge" class="font-mono-code font-extrabold text-sm px-3 py-1.5 rounded-xl bg-rose-600 text-white">00:00</span><button onclick="confirmFinishCbt()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">Selesai & Kirim</button></div>
+      <div class="flex items-center gap-3"><span id="cbt-timer-badge" class="font-mono-code font-extrabold text-sm px-3 py-1.5 rounded-xl bg-rose-600 text-white">00:00</span><button id="cbt-submit-button" onclick="confirmFinishCbt()" disabled class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl">Selesai &amp; Kirim</button></div>
     </div>
     <div id="cbt-questions-container" class="flex-1 overflow-y-auto max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-5 bg-slate-50"></div>
   </div>
@@ -1813,16 +1829,27 @@
   </div>
 
   <div id="modal-vccn-edit-kasus" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
         <div>
           <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-100 text-sky-800">Kelola Bank Kasus VCCN</span>
-          <h3 id="vccn-edit-kasus-heading" class="text-base font-extrabold text-slate-900 mt-1">Edit Kasus &amp; Pemantik Dosen</h3>
+          <h3 id="vccn-edit-kasus-heading" class="text-base font-extrabold text-slate-900 mt-1">Kelola Kasus &amp; Pemantik Dosen</h3>
         </div>
         <button type="button" onclick="closeModal('modal-vccn-edit-kasus')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <form onsubmit="submitVccnSimpanKasus(event)" class="space-y-3 text-xs">
         <input type="hidden" id="vccn-kasus-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Kode Unik Kasus (sistem/penyakit)</label>
+            <input id="vccn-kasus-sistem-id" type="text" required pattern="[a-z0-9_-]+" placeholder="mis. kardio-iskemia" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-mono-code" />
+            <p class="mt-1 text-[10px] text-slate-500">Gunakan kode berbeda untuk tiap kasus/penyakit, termasuk dalam organ yang sama.</p>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Nama Sistem Organ</label>
+            <input id="vccn-kasus-nama-sistem" type="text" required placeholder="mis. Kardiovaskular" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold" />
+          </div>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div class="sm:col-span-2">
             <label class="block font-bold text-slate-700 mb-1">Judul Kasus Klinis</label>
@@ -1842,6 +1869,13 @@
         <div>
           <label class="block font-bold text-slate-700 mb-1">TTV &amp; Lab Kritis (pisahkan dengan | )</label>
           <input id="vccn-kasus-ttv" type="text" required class="w-full px-3 py-2 border border-slate-300 rounded-xl" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div><label class="block font-bold text-slate-700 mb-1">Diagnosis SDKI</label><textarea id="vccn-kasus-diagnosis" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Luaran SLKI</label><textarea id="vccn-kasus-slki" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Intervensi SIKI</label><textarea id="vccn-kasus-siki" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Fokus Farmakologi</label><textarea id="vccn-kasus-farmako" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea></div>
+          <div class="sm:col-span-2"><label class="block font-bold text-slate-700 mb-1">Fokus Terapi Diet</label><textarea id="vccn-kasus-diet" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea></div>
         </div>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Pemantik Refleksi Andragogi (Layar 1)</label>
@@ -1940,7 +1974,7 @@
       campusLogoBase64: undefined,
       openedMateriIds: new Set(),
       selectedMateriIds: new Set(),
-      cbtSession: { id_kuis: null, soal: [], answers: {}, timerInterval: null },
+      cbtSession: { id_kuis: null, soal: [], answers: {}, timerInterval: null, isSubmitting: false },
       charts: { tren: null, distribusi: null },
       vccnState: {
         mhsScreen: 1,
@@ -3140,10 +3174,6 @@
       document.getElementById("set-kelas-izinkan-aktif").checked = cfg.izinkan_selama_kelas_aktif !== false;
       document.getElementById("set-kelas-kecuali-tenggat").checked = cfg.kecualikan_melewati_tenggat !== false;
       document.getElementById("set-kelas-kunci-melebihi").checked = Boolean(cfg.kunci_jika_tenggat_melebihi_kelas);
-      document.getElementById("set-vccn-l3-buka").value = String(cfg.vccn_l3_buka || "").replace(" ", "T").slice(0, 16);
-      document.getElementById("set-vccn-l3-tutup").value = String(cfg.vccn_l3_tutup || "").replace(" ", "T").slice(0, 16);
-      document.getElementById("set-vccn-l4-buka").value = String(cfg.vccn_l4_buka || "").replace(" ", "T").slice(0, 16);
-      document.getElementById("set-vccn-l4-tutup").value = String(cfg.vccn_l4_tutup || "").replace(" ", "T").slice(0, 16);
       openModal("modal-pengaturan-kelas");
     }
 
@@ -3175,11 +3205,7 @@
         waktu_selesai_kelas: document.getElementById("set-kelas-selesai").value.replace("T", " "),
         izinkan_selama_kelas_aktif: document.getElementById("set-kelas-izinkan-aktif").checked,
         kecualikan_melewati_tenggat: document.getElementById("set-kelas-kecuali-tenggat").checked,
-        kunci_jika_tenggat_melebihi_kelas: document.getElementById("set-kelas-kunci-melebihi").checked,
-        vccn_l3_buka: document.getElementById("set-vccn-l3-buka").value.replace("T", " "),
-        vccn_l3_tutup: document.getElementById("set-vccn-l3-tutup").value.replace("T", " "),
-        vccn_l4_buka: document.getElementById("set-vccn-l4-buka").value.replace("T", " "),
-        vccn_l4_tutup: document.getElementById("set-vccn-l4-tutup").value.replace("T", " ")
+        kunci_jika_tenggat_melebihi_kelas: document.getElementById("set-kelas-kunci-melebihi").checked
       }, "Menyimpan pengaturan akses kelas...");
       closeModal("modal-pengaturan-kelas");
       showToast(res.message || "Pengaturan kelas disimpan.", "success");
@@ -3385,6 +3411,20 @@
     }
 
     function renderForumMahasiswa() {
+      const selectedPertemuan = String(document.getElementById("mhs-forum-pertemuan")?.value || "1");
+      const progress = state.mhsData?.forum_progress?.[selectedPertemuan] || { mainPosts: 0, peerReplies: 0, minPosts: 1, minReplies: 2, completed: false };
+      const gate = state.mhsData?.forum_gate?.[selectedPertemuan] || { allowed: true, reason: "" };
+      const status = document.getElementById("mhs-forum-status");
+      if (status) {
+        status.className = `text-[11px] p-2.5 rounded-xl border ${progress.completed ? "bg-emerald-50 border-emerald-200 text-emerald-800" : gate.allowed ? "bg-sky-50 border-sky-200 text-sky-800" : "bg-rose-50 border-rose-200 text-rose-800"}`;
+        status.innerHTML = `${progress.completed ? "✓ Syarat forum tuntas." : gate.allowed ? "Forum dapat dikerjakan." : `🔒 ${escapeHtml(gate.reason)}`} <span class="ml-1">Postingan ${progress.mainPosts}/${progress.minPosts} • Balasan mahasiswa lain ${progress.peerReplies}/${progress.minReplies}</span>`;
+      }
+      const forumForm = document.querySelector("#mpanel-diskusi form");
+      if (forumForm) {
+        forumForm.querySelector("textarea").disabled = !gate.allowed;
+        const submitButton = forumForm.querySelector('button[type="submit"]');
+        if (submitButton) submitButton.disabled = !gate.allowed;
+      }
       const fPert = document.getElementById("mhs-forum-filter-pertemuan")?.value || "ALL";
       const filteredForum = (state.mhsData?.forum_list || []).filter(f => fPert === "ALL" || String(f.Pertemuan_Ke) === String(fPert));
       renderThreadedForum("mhs-forum-threads", filteredForum, false);
@@ -3395,6 +3435,8 @@
       const isAuthorDosen = node.Role === "dosen";
       const replyInputId = `reply-input-${containerId}-${node.ID_Post}`;
       const replyBoxId = `reply-box-${containerId}-${node.ID_Post}`;
+      const meetingGate = state.mhsData?.forum_gate?.[String(node.Pertemuan_Ke)];
+      const studentCanReply = isDosen || !meetingGate || meetingGate.allowed;
       const cardClass = depth === 0
         ? "bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs space-y-2.5"
         : `p-3 rounded-xl ${isAuthorDosen ? 'bg-amber-50/70 border border-amber-200' : 'bg-slate-50 border border-slate-200/70'} space-y-2`;
@@ -3410,7 +3452,7 @@
             <div class="flex items-center gap-2 shrink-0"><span class="text-[10px] text-slate-400">${node.Waktu_Post}</span>${isDosen && isAuthorDosen ? `<button type="button" onclick="openEditForumMessage('${escapeHtml(node.ID_Post)}')" class="text-sky-700 hover:text-sky-900 text-[11px] font-bold">Edit</button>` : ""}${isDosen ? `<button onclick="confirmDeleteForum('${escapeHtml(node.ID_Post)}')" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold">Hapus</button>` : ""}</div>
           </div>
           <p class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(node.Isi_Pesan)}</p>
-          <div class="flex items-center gap-3 pt-0.5">
+          ${studentCanReply ? `<div class="flex items-center gap-3 pt-0.5">
             <button type="button" onclick="document.getElementById('${replyBoxId}').classList.toggle('hidden')" class="text-xs font-bold text-sky-600 hover:text-sky-800 flex items-center gap-1"><i data-lucide="corner-down-right" class="w-3.5 h-3.5"></i><span>Balas (${children.length})</span></button>
           </div>
           <div id="${replyBoxId}" class="hidden pl-3 border-l-2 border-sky-300 space-y-2">
@@ -3418,7 +3460,7 @@
               <input id="${replyInputId}" type="text" placeholder="Tulis balasan untuk ${escapeHtml(node.Nama_Pengirim)}..." class="flex-1 px-3 py-2 text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500" />
               <button type="button" onclick="submitForumReply('${node.ID_Post}', ${node.Pertemuan_Ke}, '${node.Kelas}', '${replyInputId}', ${isDosen})" class="px-3.5 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl shrink-0">Kirim</button>
             </div>
-          </div>
+          </div>` : `<p class="text-[11px] text-rose-700">🔒 Balasan terkunci: ${escapeHtml(meetingGate.reason)}</p>`}
           ${children.length > 0 ? `<div class="${indentClass} pt-1">${children.map(ch => renderForumNode(ch, byParent, containerId, isDosen, depth + 1)).join("")}</div>` : ""}
         </div>
       `;
@@ -3457,7 +3499,8 @@
         pertemuan_ke: pertemuanKe, pengirim_id: state.mhsData.profil.nim, nama_pengirim: state.mhsData.profil.nama, role: "mahasiswa", isi_pesan: isi, parent_id: parentId
       };
       const res = await callApi("kirimPesanForum", payload, "Mengirim balasan...");
-      showToast(res.message, "success");
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status !== "success") return;
       if (isDosen) await loadDashboardDosen();
       else await loadDashboardMahasiswa();
     }
@@ -3870,15 +3913,15 @@
           deadline: m.parsed.meta.deadline || "",
           kunci_deadline: m.parsed.meta.kunci_deadline !== false
         });
-        const stepLocked = Boolean(m.terkunci_akses) || !stepDecision.allowed;
-        const stepLockReason = m.alasan_kunci || stepDecision.reason;
+        const stepLocked = Boolean(m.terkunci_akses) || Boolean(m.terkunci_urutan) || !stepDecision.allowed;
+        const stepLockReason = m.alasan_kunci_urutan || m.alasan_kunci || stepDecision.reason;
         const linkedTaskLocked = linkedT ? (Boolean(linkedT.deadline_terkunci) || !evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
           jenis: "tugas",
           deadline: linkedT.deadline,
           kunci_deadline: linkedT.kunci_deadline !== false,
           tambahan_waktu_menit: linkedT.tambahan_waktu_menit || 0
         }).allowed) : false;
-        const linkedKuisLocked = linkedK ? (Boolean(linkedK.terkunci_akses) || !evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
+        const linkedKuisLocked = linkedK ? (Boolean(linkedK.terkunci_akses) || Boolean(linkedK.terkunci_alur) || !evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
           jenis: "kuis",
           waktu_buka: linkedK.waktu_buka,
           deadline: linkedK.waktu_tutup,
@@ -3997,9 +4040,10 @@
           deadline: k.waktu_tutup || "",
           kunci_deadline: true
         });
-        const locked = !k.sudah_kerja && (Boolean(k.terkunci_akses) || !clientDec.allowed);
-        const lockReason = k.alasan_kunci || clientDec.reason || "Akses kuis ditutup.";
-        return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800">${k.skor}</span></div>` : locked ? `<span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">🔒 ${escapeHtml(lockReason)}</span>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`;
+        const locked = !k.sudah_kerja && (Boolean(k.terkunci_akses) || !clientDec.allowed || Boolean(k.terkunci_alur));
+        const lockReason = k.alasan_kunci_alur || k.alasan_kunci || clientDec.reason || "Akses kuis ditutup.";
+        const scoreLabel = k.skor === null || k.skor === undefined || !Number.isFinite(Number(k.skor)) ? "Belum dihitung" : Number(k.skor);
+        return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800">${scoreLabel}</span></div>` : locked ? `<span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">🔒 ${escapeHtml(lockReason)}</span>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`;
       }).join("");
     }
 
@@ -5105,7 +5149,11 @@
     async function submitForumMahasiswa(e) {
       e.preventDefault();
       const res = await callApi("kirimPesanForum", { id_mk: document.getElementById("mhs-select-mk").value, kelas: state.mhsData.profil.kelas, pertemuan_ke: Number(document.getElementById("mhs-forum-pertemuan").value) || 1, pengirim_id: state.mhsData.profil.nim, nama_pengirim: state.mhsData.profil.nama, role: "mahasiswa", isi_pesan: document.getElementById("mhs-forum-pesan").value.trim(), parent_id: "" }, "Mengirim topik ke forum...");
-      document.getElementById("mhs-forum-pesan").value = ""; showToast(res.message, "success"); await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") {
+        document.getElementById("mhs-forum-pesan").value = "";
+        await loadDashboardMahasiswa();
+      }
     }
 
     async function handleMhsAbsen(e, idSesi) {
@@ -5143,8 +5191,19 @@
       document.getElementById("submit-id-tugas").value = t.id_tugas;
       document.getElementById("submit-link-karya").value = t.link_karya || "";
       document.getElementById("submit-file-karya").value = "";
+      updateTaskFileSelection();
       document.getElementById("submit-tugas-info").innerHTML = `<b>${escapeHtml(t.judul)}</b> (${t.kategori})<br/><span class="text-slate-500">Deadline: ${t.deadline}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span>`;
       openModal("modal-submit-tugas");
+    }
+    function updateTaskFileSelection() {
+      const file = document.getElementById("submit-file-karya")?.files?.[0];
+      const label = document.getElementById("submit-file-karya-name");
+      if (label) label.textContent = file ? `${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)` : "Belum ada berkas dipilih.";
+    }
+    function clearTaskFileSelection() {
+      const input = document.getElementById("submit-file-karya");
+      if (input) input.value = "";
+      updateTaskFileSelection();
     }
     async function handleMhsSubmitTugas(e) {
       e.preventDefault();
@@ -5154,17 +5213,30 @@
       if (file && file.size > 8 * 1024 * 1024) return showToast("Ukuran berkas maksimal 8 MB.", "error");
       let file_upload;
       if (file) {
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(String(reader.result || ""));
-          reader.onerror = () => reject(new Error("Berkas gagal dibaca."));
-          reader.readAsDataURL(file);
-        });
-        const mimeFallback = { doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", pdf: "application/pdf" };
         const extension = file.name.split(".").pop().toLowerCase();
+        const mimeFallback = {
+          jpg: "image/jpeg", jpeg: "image/jpeg", png: "image/png", gif: "image/gif", webp: "image/webp",
+          doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          pdf: "application/pdf"
+        };
+        const mimeType = file.type || mimeFallback[extension] || "";
+        if (!mimeFallback[extension] || mimeType !== mimeFallback[extension]) {
+          return showToast("Format berkas harus berupa gambar, Word, atau PDF.", "error");
+        }
+        let dataUrl;
+        try {
+          dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = () => reject(new Error("Berkas gagal dibaca."));
+            reader.readAsDataURL(file);
+          });
+        } catch (error) {
+          return showToast(error.message || "Berkas gagal dibaca.", "error");
+        }
         file_upload = {
           file_name: file.name,
-          mime_type: file.type || mimeFallback[extension] || "",
+          mime_type: mimeType,
           base64: dataUrl.split(",")[1] || ""
         };
       }
@@ -5182,26 +5254,71 @@
     }
     async function startCbtExam(idKuis) {
       const res = await callApi("mulaiKuis", { id_kuis: idKuis, nim: state.mhsData.profil.nim }, "Menyiapkan lembar ujian CBT...");
-      state.cbtSession = { id_kuis: idKuis, soal: res.soal || [], answers: {}, timerInterval: null };
+      if (res.status !== "success") return showToast(res.message || "Kuis tidak dapat dimulai.", "error");
+      if (state.cbtSession.timerInterval) clearInterval(state.cbtSession.timerInterval);
+      state.cbtSession = { id_kuis: idKuis, soal: res.soal || [], answers: {}, timerInterval: null, isSubmitting: false };
       document.getElementById("cbt-exam-title").textContent = res.kuis.judul;
       document.getElementById("cbt-questions-container").innerHTML = state.cbtSession.soal.map((s, idx) => {
         const opts = [{ key: "A", text: s.opsi_a }, { key: "B", text: s.opsi_b }, { key: "C", text: s.opsi_c }, { key: "D", text: s.opsi_d }, { key: "E", text: s.opsi_e }].filter(o => o.text && String(o.text).trim() !== "");
-        return `<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3"><p class="text-sm font-bold text-slate-900">${idx + 1}. ${escapeHtml(s.pertanyaan)}</p><div class="space-y-2">${opts.map(o => `<label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-sky-50 cursor-pointer text-xs sm:text-sm"><input type="radio" name="q_${s.id_soal}" value="${o.key}" onchange="state.cbtSession.answers['${s.id_soal}']='${o.key}'" class="text-sky-600" /><span><b>${o.key}.</b> ${escapeHtml(o.text)}</span></label>`).join("")}</div></div>`;
+        return `<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3"><p class="text-sm font-bold text-slate-900">${idx + 1}. ${escapeHtml(s.pertanyaan)}</p><div class="space-y-2">${opts.map(o => `<label class="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-sky-50 cursor-pointer text-xs sm:text-sm"><input type="radio" name="q_${s.id_soal}" value="${o.key}" onchange="setCbtAnswer('${s.id_soal}','${o.key}')" class="text-sky-600" /><span><b>${o.key}.</b> ${escapeHtml(o.text)}</span></label>`).join("")}</div></div>`;
       }).join("");
-      let remainingSec = (Number(res.kuis.durasi_menit) || 20) * 60;
+      let remainingSec = Number(res.kuis.sisa_detik);
+      if (!Number.isFinite(remainingSec)) remainingSec = (Number(res.kuis.durasi_menit) || 20) * 60;
       const timerBadge = document.getElementById("cbt-timer-badge");
+      const updateTimer = () => {
+        timerBadge.textContent = `${String(Math.floor(Math.max(0, remainingSec) / 60)).padStart(2, "0")}:${String(Math.max(0, remainingSec) % 60).padStart(2, "0")}`;
+      };
+      updateTimer();
+      updateCbtSubmitState();
+      openModal("modal-ujian-cbt");
+      if (remainingSec <= 0) return submitCbtAnswers(true);
       state.cbtSession.timerInterval = setInterval(() => {
         remainingSec--;
-        timerBadge.textContent = `${String(Math.floor(Math.max(0, remainingSec) / 60)).padStart(2, "0")}:${String(Math.max(0, remainingSec) % 60).padStart(2, "0")}`;
-        if (remainingSec <= 0) { clearInterval(state.cbtSession.timerInterval); submitCbtAnswers(); }
+        updateTimer();
+        if (remainingSec <= 0) {
+          clearInterval(state.cbtSession.timerInterval);
+          submitCbtAnswers(true);
+        }
       }, 1000);
-      openModal("modal-ujian-cbt");
     }
-    function confirmFinishCbt() { showConfirmModal("Kumpulkan Jawaban Ujian?", "Pastikan seluruh butir soal telah terjawab.", () => submitCbtAnswers()); }
-    async function submitCbtAnswers() {
+    function setCbtAnswer(idSoal, option) {
+      state.cbtSession.answers[idSoal] = option;
+      updateCbtSubmitState();
+    }
+    function cbtAllQuestionsAnswered() {
+      return state.cbtSession.soal.length > 0 &&
+        state.cbtSession.soal.every(question => Boolean(state.cbtSession.answers[question.id_soal]));
+    }
+    function updateCbtSubmitState() {
+      const button = document.getElementById("cbt-submit-button");
+      if (!button) return;
+      button.disabled = state.cbtSession.isSubmitting || !cbtAllQuestionsAnswered();
+      button.title = button.disabled && !state.cbtSession.isSubmitting ? "Jawab semua soal sebelum mengirim." : "";
+    }
+    function confirmFinishCbt() {
+      if (!cbtAllQuestionsAnswered()) return showToast("Jawab semua soal sebelum mengirim.", "error");
+      showConfirmModal("Kumpulkan Jawaban Ujian?", "Semua soal telah dijawab. Setelah dikirim, jawaban tidak dapat diubah.", () => submitCbtAnswers(false));
+    }
+    async function submitCbtAnswers(timeExpired = false) {
+      if (state.cbtSession.isSubmitting) return;
+      if (!timeExpired && !cbtAllQuestionsAnswered()) return showToast("Jawab semua soal sebelum mengirim.", "error");
+      state.cbtSession.isSubmitting = true;
+      updateCbtSubmitState();
       if (state.cbtSession.timerInterval) clearInterval(state.cbtSession.timerInterval);
-      const res = await callApi("submitKuis", { id_kuis: state.cbtSession.id_kuis, nim: state.mhsData.profil.nim, jawaban: state.cbtSession.answers }, "Menghitung skor ujian...");
-      closeModal("modal-ujian-cbt"); showToast(res.message, "success"); await loadDashboardMahasiswa();
+      const res = await callApi("submitKuis", {
+        id_kuis: state.cbtSession.id_kuis,
+        nim: state.mhsData.profil.nim,
+        jawaban: state.cbtSession.answers,
+        waktu_habis: Boolean(timeExpired)
+      }, timeExpired ? "Waktu habis, mengirim jawaban yang telah dipilih..." : "Menghitung skor ujian...");
+      if (res.status !== "success") {
+        state.cbtSession.isSubmitting = false;
+        updateCbtSubmitState();
+        return showToast(res.message || "Jawaban belum berhasil dikirim.", "error");
+      }
+      closeModal("modal-ujian-cbt");
+      showToast(res.message, "success");
+      await loadDashboardMahasiswa();
     }
 
     function exportRekapCSV() {
@@ -5574,37 +5691,83 @@
     function getMergedVccnSystems(includeInactive = false) {
       const serverData = (state.session?.role === "dosen" ? state.dosenData?.vccn_data : state.mhsData?.vccn_data) || {};
       const serverCases = Array.isArray(serverData.kasus_list) ? serverData.kasus_list : [];
-      const merged = VCCN_CLINICAL_SYSTEMS.map((base, idx) => {
-        const srv = serverCases.find(k => String(k.ID_Sistem) === base.id) || {};
-        const statusAktif = String(srv.Status_Aktif || "AKTIF").toUpperCase();
+      const baseSystemIds = new Set(VCCN_CLINICAL_SYSTEMS.map(system => system.id));
+      const merged = VCCN_CLINICAL_SYSTEMS.flatMap((base, idx) => {
+        const srv = serverCases.find(k => String(k.ID_Sistem) === base.id);
+        if (!srv && serverCases.length > 0) return [];
+        const caseData = srv || {};
+        const statusAktif = String(caseData.Status_Aktif || "AKTIF").toUpperCase();
+        const systemName = String(caseData.Nama_Sistem || base.shortName);
         let serverQuestions = null;
         try {
-          const parsed = JSON.parse(String(srv.Pertanyaan_JSON || ""));
+          const parsed = JSON.parse(String(caseData.Pertanyaan_JSON || ""));
           if (Array.isArray(parsed) && parsed.length) serverQuestions = parsed;
         } catch (e) {}
-        const vitalsFromSrv = String(srv.TTV_Lab_Kritis || "").trim()
-          ? String(srv.TTV_Lab_Kritis).split("|").map(s => s.trim()).filter(Boolean).map((val, i) => ({
+        const vitalsFromSrv = String(caseData.TTV_Lab_Kritis || "").trim()
+          ? String(caseData.TTV_Lab_Kritis).split("|").map(s => s.trim()).filter(Boolean).map((val, i) => ({
               label: `Parameter ${i + 1}`,
               value: val,
               alert: true
             }))
           : base.vitals;
-        return {
+        return [{
           ...base,
-          idKasus: srv.ID_Kasus || `VCCN-0${idx + 1}`,
-          caseTitle: String(srv.Judul_Kasus || "").trim() || base.caseTitle,
-          vignette: String(srv.Profil_Pasien || "").trim() || base.vignette,
+          shortName: systemName,
+          fullName: systemName === base.shortName ? base.fullName : `${systemName} — ${base.caseTitle}`,
+          idKasus: caseData.ID_Kasus || `VCCN-0${idx + 1}`,
+          caseTitle: String(caseData.Judul_Kasus || "").trim() || base.caseTitle,
+          vignette: String(caseData.Profil_Pasien || "").trim() || base.vignette,
           vitals: vitalsFromSrv,
-          sdkiPrimary: String(srv.Diagnosis_Utama_SDKI || "").trim() || base.sdkiPrimary,
-          andragogyPrompt: String(srv.Pemantik_Andragogi || "").trim() || base.andragogyPrompt,
-          probingQuestion: String(srv.Probing_Dosen || "").trim() || base.probingQuestion,
+          namaSistem: systemName,
+          diagnosisSdki: String(caseData.Diagnosis_Utama_SDKI || base.sdkiPrimary),
+          luaranSlki: String(caseData.Luaran_SLKI || ""),
+          intervensiSiki: String(caseData.Intervensi_SIKI || ""),
+          fokusFarmakologi: String(caseData.Fokus_Farmakologi || ""),
+          fokusDiet: String(caseData.Fokus_Terapi_Diet || ""),
+          sdkiPrimary: String(caseData.Diagnosis_Utama_SDKI || "").trim() || base.sdkiPrimary,
+          andragogyPrompt: String(caseData.Pemantik_Andragogi || "").trim() || base.andragogyPrompt,
+          probingQuestion: String(caseData.Probing_Dosen || "").trim() || base.probingQuestion,
           branchingNodes: serverQuestions || base.branchingNodes,
           statusAktif
+        }];
+      });
+      const customCases = serverCases.filter(k => !baseSystemIds.has(String(k.ID_Sistem))).map((srv, idx) => {
+        let questions = [];
+        try {
+          const parsed = JSON.parse(String(srv.Pertanyaan_JSON || "[]"));
+          if (Array.isArray(parsed)) questions = parsed;
+        } catch (e) {}
+        const vitals = String(srv.TTV_Lab_Kritis || "").split("|").map(value => value.trim()).filter(Boolean)
+          .map((value, i) => ({ label: `Parameter ${i + 1}`, value, alert: true }));
+        return {
+          id: String(srv.ID_Sistem),
+          idKasus: String(srv.ID_Kasus),
+          shortName: String(srv.Nama_Sistem || "Sistem Organ"),
+          fullName: String(srv.Nama_Sistem || "Sistem Organ"),
+          caseTitle: String(srv.Judul_Kasus || "Kasus Klinis"),
+          vignette: String(srv.Profil_Pasien || ""),
+          vitals,
+          namaSistem: String(srv.Nama_Sistem || "Sistem Organ"),
+          diagnosisSdki: String(srv.Diagnosis_Utama_SDKI || ""),
+          luaranSlki: String(srv.Luaran_SLKI || ""),
+          intervensiSiki: String(srv.Intervensi_SIKI || ""),
+          fokusFarmakologi: String(srv.Fokus_Farmakologi || ""),
+          fokusDiet: String(srv.Fokus_Terapi_Diet || ""),
+          sdkiPrimary: String(srv.Diagnosis_Utama_SDKI || ""),
+          andragogyPrompt: String(srv.Pemantik_Andragogi || ""),
+          probingQuestion: String(srv.Probing_Dosen || ""),
+          conceptMap: {
+            pato: [{ step: "Patofisiologi", detail: String(srv.Diagnosis_Utama_SDKI || srv.Profil_Pasien || "") }],
+            farmako: [{ step: "Farmakologi", detail: String(srv.Fokus_Farmakologi || "") }],
+            diet: [{ step: "Terapi Diet", detail: String(srv.Fokus_Terapi_Diet || "") }]
+          },
+          branchingNodes: questions,
+          statusAktif: String(srv.Status_Aktif || "AKTIF").toUpperCase(),
+          customCase: true
         };
       });
-      if (includeInactive) return merged;
-      const activeOnly = merged.filter(s => s.statusAktif !== "NONAKTIF");
-      return activeOnly.length > 0 ? activeOnly : merged;
+      const allCases = merged.concat(customCases);
+      return includeInactive ? allCases : allCases.filter(system => system.statusAktif !== "NONAKTIF");
     }
 
     // ==================== MAHASISWA VCCN VIEW (ROLE-LOCKED KE AKUN LOGIN) ====================
@@ -5633,6 +5796,10 @@
         String(curLog.Refleksi_Andragogi || "").trim() &&
         String(curLog.Refleksi_Andragogi) !== "-" &&
         ["pato", "farmako", "diet"].every(t => (curDetail.concept_reads || []).includes(t))
+      );
+      const simulationComplete = Boolean(curDetail.submitted);
+      const hasMainDiscussionPost = (vccn.diskusi_list || []).some(d =>
+        String(d.NIM).trim() === String(profil.nim).trim() && (!d.Parent_ID || String(d.Parent_ID).trim() === "")
       );
       const sys = systems.find(s => s.id === state.vccnState.activeSystemId) || systems[0];
       const logs = Array.isArray(vccn.my_logs) ? vccn.my_logs : [];
@@ -5688,8 +5855,8 @@
             { id: 4, label: "Layar 4 • E-Portofolio & Angket" }
           ].map(item => {
             const secondLocked = item.id === 2 && !firstScreenComplete;
-            const thirdLocked = item.id === 3 && (!vccn.akses_layar_3?.allowed);
-            const fourthLocked = item.id === 4 && (!vccn.akses_layar_4?.allowed);
+            const thirdLocked = item.id === 3 && (!vccn.akses_layar_3?.allowed || !simulationComplete);
+            const fourthLocked = item.id === 4 && (!vccn.akses_layar_4?.allowed || !hasMainDiscussionPost);
             const locked = secondLocked || thirdLocked || fourthLocked;
             return `<button type="button" ${locked ? "disabled" : ""} onclick="setVccnMhsScreen(${item.id})" class="px-3 py-2.5 rounded-xl text-xs font-extrabold border text-left transition ${locked ? "opacity-50 cursor-not-allowed bg-slate-100 text-slate-500 border-slate-200" : scr === item.id ? "bg-sky-700 text-white border-sky-700 shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}">
               ${item.label}
@@ -5725,7 +5892,14 @@
           ["pato", "farmako", "diet"].every(t => (detail.concept_reads || []).includes(t));
         if (!complete) return showToast("Selesaikan peta konsep terintegrasi dan simpan refleksi Layar 1 terlebih dahulu.", "error");
       }
-      if (screenNum === 3 && !vccn.akses_layar_3?.allowed) return showToast(vccn.akses_layar_3?.reason || "Layar 3 terkunci.", "error");
+      if (screenNum === 3) {
+        if (!vccn.akses_layar_3?.allowed) return showToast(vccn.akses_layar_3?.reason || "Layar 3 terkunci.", "error");
+        const sys = getMergedVccnSystems(false).find(s => s.id === state.vccnState.activeSystemId);
+        const log = (vccn.my_logs || []).find(l => String(l.ID_Sistem) === sys?.id);
+        let detail = {};
+        try { detail = JSON.parse(String(log?.Detail_Jawaban_JSON || "{}")); } catch (e) {}
+        if (!detail.submitted) return showToast("Selesaikan dan kirim seluruh tahap simulasi Layar 2 terlebih dahulu.", "error");
+      }
       if (screenNum === 4) {
         if (!vccn.akses_layar_4?.allowed) return showToast(vccn.akses_layar_4?.reason || "Layar 4 terkunci.", "error");
         const diskusi = vccn.diskusi_list || [];
@@ -5779,7 +5953,7 @@
         <div class="space-y-4">
           <div class="bg-white rounded-2xl border border-slate-200/80 p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-extrabold uppercase text-sky-800">Pilih 1 dari 5 Sistem Organ KMB Dewasa</span>
+              <span class="text-xs font-extrabold uppercase text-sky-800">Pilih Kasus Sistem Organ / Penyakit</span>
               <span class="text-[11px] font-semibold text-slate-500">KKM Ketuntasan OBE: ≥ 75</span>
             </div>
             <div class="flex flex-wrap gap-2">
@@ -5789,7 +5963,7 @@
                 const sc = hasScore ? Number(slog.Skor_Simulasi) : null;
                 const active = s.id === sys.id;
                 return `<button type="button" onclick="selectVccnMhsSystem('${s.id}')" class="px-3 py-2 rounded-xl text-xs font-bold border transition flex items-center gap-1.5 ${active ? "bg-slate-900 text-white border-slate-900" : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"}">
-                  <span>${escapeHtml(s.shortName)}</span>
+                  <span title="${escapeHtml(s.caseTitle)}">${escapeHtml(s.shortName)}${s.customCase ? `<small class="block max-w-48 truncate font-normal">${escapeHtml(s.caseTitle)}</small>` : ""}</span>
                   ${hasScore ? `<span class="px-1.5 py-0.5 rounded text-[10px] ${sc >= 75 ? "bg-emerald-500 text-white" : "bg-amber-400 text-slate-900"}">${sc}</span>` : ""}
                 </button>`;
               }).join("")}
@@ -5814,6 +5988,10 @@
               <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs">
                 <b class="text-indigo-950">Fokus Diagnosis Utama (SDKI):</b> <span class="text-indigo-900">${escapeHtml(sys.sdkiPrimary)}</span>
               </div>
+              ${sys.luaranSlki || sys.intervensiSiki ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                ${sys.luaranSlki ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><b class="text-emerald-950 block">Luaran (SLKI)</b><span class="text-emerald-900">${escapeHtml(sys.luaranSlki)}</span></div>` : ""}
+                ${sys.intervensiSiki ? `<div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><b class="text-amber-950 block">Intervensi (SIKI)</b><span class="text-amber-900">${escapeHtml(sys.intervensiSiki)}</span></div>` : ""}
+              </div>` : ""}
               <form onsubmit="submitVccnRefleksi(event)" class="bg-sky-50/80 border border-sky-200 rounded-2xl p-4 space-y-2.5">
                 <span class="text-[10px] font-extrabold uppercase text-sky-800 block">Pemantik Refleksi Andragogi (Pra-Kelas)</span>
                 <p class="text-xs font-bold text-slate-800">${escapeHtml(sys.andragogyPrompt)}</p>
@@ -5963,7 +6141,7 @@
             <div>
               <label class="block font-bold text-slate-700 mb-1">Sistem Organ Dikaji</label>
               <select id="vccn-l3-sistem" onchange="updateVccnL3Probing()" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-white">
-                ${systems.map(s => `<option value="${escapeHtml(s.shortName)}" ${s.id === sys.id ? "selected" : ""}>${escapeHtml(s.fullName)}</option>`).join("")}
+                ${systems.map(s => `<option value="${escapeHtml(s.id)}" ${s.id === sys.id ? "selected" : ""}>${escapeHtml(s.fullName)} • ${escapeHtml(s.caseTitle)}</option>`).join("")}
               </select>
             </div>
             <div>
@@ -6023,11 +6201,12 @@
           <form onsubmit="submitVccnPortofolioMhs(event)" class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 p-5 space-y-3.5 text-xs">
             <span class="text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded bg-purple-100 text-purple-900">Layar 4 • E-Portofolio OBE &amp; Exit Ticket</span>
             <h4 class="text-sm font-extrabold text-slate-900">Unggah Artefak Studi Kasus Autentik</h4>
+            <p class="p-2.5 rounded-xl ${myEval ? "bg-emerald-50 text-emerald-800" : "bg-amber-50 text-amber-900"}">${myEval ? "✓ Instrumen evaluasi media telah dikirim." : "Kirim instrumen evaluasi media di bagian kanan sebelum mengirim e-portofolio."}</p>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Sistem Organ</label>
                 <select id="vccn-l4-sistem" class="w-full px-3 py-2 border border-slate-300 rounded-xl font-semibold bg-white">
-                  ${systems.map(s => `<option value="${escapeHtml(s.shortName)}">${escapeHtml(s.fullName)}</option>`).join("")}
+                  ${systems.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.fullName)} • ${escapeHtml(s.caseTitle)}</option>`).join("")}
                 </select>
               </div>
               <div>
@@ -6059,7 +6238,7 @@
               <label class="block font-bold text-slate-700 mb-1">Exit Ticket: Rencana Perubahan Praktik Klinis Berbasis EBP</label>
               <textarea id="vccn-l4-exit" rows="2" required ${isLocked ? "disabled" : ""} placeholder="Perubahan berbasis bukti apa yang akan Anda terapkan di unit RS?" class="w-full px-3 py-2 border border-slate-300 rounded-xl"></textarea>
             </div>
-            <button type="submit" ${isLocked ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 disabled:opacity-50 text-white font-extrabold transition">Kirim E-Portofolio &amp; Exit Ticket ke LMS</button>
+            <button type="submit" ${isLocked || !myEval ? "disabled" : ""} class="w-full py-2.5 rounded-xl bg-purple-700 hover:bg-purple-800 disabled:opacity-50 text-white font-extrabold transition">Kirim E-Portofolio &amp; Exit Ticket ke LMS</button>
 
             ${myPorts.length > 0 ? `
               <div class="pt-3 border-t border-slate-100 space-y-2">
@@ -6088,7 +6267,7 @@
                 const myReplies = diskusi.filter(d => String(d.NIM).trim() === String(nim).trim() && d.Parent_ID);
                 const repliedIds = new Set(myReplies.map(d => String(d.Parent_ID)));
                 return `
-                  <div class="text-[11px] text-slate-600">Ketuntasan: <b>${repliedIds.size}/2 postingan mahasiswa lain</b></div>
+                  <div class="text-[11px] ${repliedIds.size >= 2 ? "text-emerald-700" : "text-slate-600"}">${repliedIds.size >= 2 ? "✓ Syarat diskusi tuntas." : "Ketuntasan:"} <b>${repliedIds.size}/2 postingan mahasiswa lain</b></div>
                   ${mains.filter(d => String(d.NIM).trim() !== String(nim).trim()).map(d => `
                     <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                       <div class="font-bold text-slate-900">${escapeHtml(d.Nama_Mahasiswa)} • ${escapeHtml(d.Sistem_Organ)}</div>
@@ -6155,7 +6334,7 @@
       const preview = document.getElementById("vccn-l3-probing-preview");
       if (!sel || !preview) return;
       const systems = getMergedVccnSystems(false);
-      const found = systems.find(s => s.shortName === sel.value) || systems[0];
+      const found = systems.find(s => s.id === sel.value) || systems[0];
       if (found) preview.textContent = found.probingQuestion;
     }
 
@@ -6177,8 +6356,8 @@
         shift_dinas: state.vccnState.shiftDinas,
         refleksi: document.getElementById("vccn-l1-refleksi").value.trim()
       }, "Menyimpan refleksi andragogi...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     async function saveVccnSimulasiScore(sysId) {
@@ -6208,26 +6387,29 @@
         answers,
         summary: `${sys.shortName} (${normalizedScore}/100)`
       }, "Menyimpan skor simulasi ke LMS...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     async function submitVccnDiskusiMhs(e) {
       e.preventDefault();
+      const systems = getMergedVccnSystems(false);
+      const selectedSystem = systems.find(s => s.id === document.getElementById("vccn-l3-sistem").value) || systems[0];
       const res = await callApi("vccnKirimDiskusi", {
         id_mk: document.getElementById("mhs-select-mk").value,
         nim: state.mhsData.profil.nim,
         screen: 3,
+        id_sistem: selectedSystem ? selectedSystem.id : "",
         unit_kerja: state.vccnState.unitKerja,
         shift_dinas: state.vccnState.shiftDinas,
-        sistem_organ: document.getElementById("vccn-l3-sistem").value,
+        sistem_organ: selectedSystem ? selectedSystem.shortName : "-",
         komparasi_kasus: document.getElementById("vccn-l3-komparasi").value.trim(),
         sinkronisasi_standar: document.getElementById("vccn-l3-sinkron").value.trim(),
         telaah_jurnal: document.getElementById("vccn-l3-jurnal").value.trim(),
         respon_probing: document.getElementById("vccn-l3-probing-ans").value.trim()
       }, "Mengirim diskusi lintas unit...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     async function submitVccnDiskusiBalasan(parentId) {
@@ -6247,8 +6429,8 @@
         telaah_jurnal: "-",
         respon_probing: "-"
       }, "Mengirim balasan diskusi...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     function recalcVccnL4Score() {
@@ -6266,6 +6448,9 @@
 
     async function submitVccnPortofolioMhs(e) {
       e.preventDefault();
+      if (!state.mhsData?.vccn_data?.my_evaluasi) {
+        return showToast("Isi dan kirim instrumen evaluasi media VCCN sebelum mengirim e-portofolio.", "error");
+      }
       const link = document.getElementById("vccn-l4-link").value.trim();
       if (!/^https?:\/\/(drive\.google\.com|docs\.google\.com)\//i.test(link)) {
         return showToast("Tautan harus berupa Google Drive atau Google Docs yang valid.", "error");
@@ -6273,12 +6458,14 @@
       if (!document.getElementById("vccn-l4-editor-confirm").checked) {
         return showToast("Aktifkan konfirmasi bahwa tautan sudah dibagikan sebagai editor.", "error");
       }
+      const systems = getMergedVccnSystems(false);
+      const selectedSystem = systems.find(s => s.id === document.getElementById("vccn-l4-sistem").value) || systems[0];
       const res = await callApi("vccnSimpanPortofolio", {
         id_mk: document.getElementById("mhs-select-mk").value,
         nim: state.mhsData.profil.nim,
         screen: 4,
         unit_kerja: state.vccnState.unitKerja,
-        sistem_pilihan: document.getElementById("vccn-l4-sistem").value,
+        sistem_pilihan: selectedSystem ? `${selectedSystem.fullName} • ${selectedSystem.caseTitle}` : "",
         tautan_dokumen: document.getElementById("vccn-l4-link").value.trim(),
         judul_artefak: document.getElementById("vccn-l4-judul").value.trim(),
         skor_pato: Number(document.getElementById("vccn-l4-pato").value),
@@ -6288,8 +6475,8 @@
         exit_ticket: document.getElementById("vccn-l4-exit").value.trim(),
         editor_confirmation: document.getElementById("vccn-l4-editor-confirm").checked
       }, "Mengunggah E-Portofolio OBE...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     async function submitVccnPeerReview(idPort) {
@@ -6304,8 +6491,8 @@
         unit_kerja: state.vccnState.unitKerja,
         komentar
       }, "Menyimpan peer-review sejawat...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     async function submitVccnEvaluasiMedia(e) {
@@ -6320,8 +6507,8 @@
         beban_kognitif: Number(document.getElementById("vccn-eval-kognitif").value),
         saran: document.getElementById("vccn-eval-saran").value.trim()
       }, "Mengirim angket evaluasi media...");
-      showToast(res.message, "success");
-      await loadDashboardMahasiswa();
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardMahasiswa();
     }
 
     // ==================== DOSEN VCCN VIEW (ANALITIK, VERIFIKASI, MODERASI, BANK KASUS) ====================
@@ -6356,6 +6543,15 @@
       const evalSummary = vccn.ringkasan_evaluasi || { total_responden: 0, rata_akses_shift: 0, rata_relevansi_klinis: 0, rata_beban_kognitif: 0, skor_keseluruhan: 0 };
       const evalList = vccn.evaluasi_media_list || [];
       const systems = getMergedVccnSystems(true);
+      const activeSystems = getMergedVccnSystems(false);
+      const classSettings = state.dosenData.pengaturan_kelas || getDefaultClassAccessSettingClient();
+      const selectedMk = document.getElementById("dosen-select-mk").selectedOptions[0]?.textContent || "Mata Kuliah";
+      const selectedClass = document.getElementById("dosen-select-kelas").value || "-";
+      document.getElementById("dvccn-schedule-class").textContent = `${selectedMk} • Kelas ${selectedClass}`;
+      document.getElementById("dvccn-l3-buka").value = String(classSettings.vccn_l3_buka || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("dvccn-l3-tutup").value = String(classSettings.vccn_l3_tutup || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("dvccn-l4-buka").value = String(classSettings.vccn_l4_buka || "").replace(" ", "T").slice(0, 16);
+      document.getElementById("dvccn-l4-tutup").value = String(classSettings.vccn_l4_tutup || "").replace(" ", "T").slice(0, 16);
 
       const pendingVerifCount = ports.filter(p => String(p.Nilai_Verifikasi_Dosen || "").trim() === "").length;
       const avgNilaiVccn = matriks.length > 0 ? Math.round((matriks.reduce((a, b) => a + (Number(b.nilai_akhir_vccn) || 0), 0) / matriks.length) * 10) / 10 : 0;
@@ -6389,18 +6585,14 @@
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold">
               <tr>
                 <th class="p-3">Mahasiswa &amp; Unit RS</th>
-                <th class="p-3 text-center">Endokrin</th>
-                <th class="p-3 text-center">Imunologi</th>
-                <th class="p-3 text-center">Pencernaan</th>
-                <th class="p-3 text-center">Perkemihan</th>
-                <th class="p-3 text-center">Reprod. Pria</th>
+                ${activeSystems.map(s => `<th class="p-3 text-center"><span class="block">${escapeHtml(s.shortName)}</span><span class="font-normal normal-case text-[10px]">${escapeHtml(s.caseTitle)}</span></th>`).join("")}
                 <th class="p-3 text-center">Simulasi</th>
                 <th class="p-3 text-center">Portofolio</th>
                 <th class="p-3 text-center">Nilai VCCN</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${matriks.length === 0 ? `<tr><td colspan="9" class="p-5 text-center text-slate-400">Belum ada mahasiswa di kelas ini.</td></tr>` : matriks.map(m => {
+              ${matriks.length === 0 ? `<tr><td colspan="${activeSystems.length + 4}" class="p-5 text-center text-slate-400">Belum ada mahasiswa di kelas ini.</td></tr>` : matriks.map(m => {
                 const cell = sid => {
                   const sc = m.skor_sistem?.[sid];
                   if (sc === undefined) return `<span class="text-slate-300">-</span>`;
@@ -6408,11 +6600,7 @@
                 };
                 return `<tr class="hover:bg-slate-50">
                   <td class="p-3"><b>${escapeHtml(m.nama)}</b> <span class="font-mono-code text-slate-500">(${m.nim})</span><div class="text-[11px] text-slate-500">${escapeHtml(m.unit_kerja)} • ${escapeHtml(m.shift_dinas)}</div></td>
-                  <td class="p-3 text-center">${cell("endokrin")}</td>
-                  <td class="p-3 text-center">${cell("imunologi")}</td>
-                  <td class="p-3 text-center">${cell("pencernaan")}</td>
-                  <td class="p-3 text-center">${cell("perkemihan")}</td>
-                  <td class="p-3 text-center">${cell("reproduksi")}</td>
+                  ${activeSystems.map(s => `<td class="p-3 text-center">${cell(s.id)}</td>`).join("")}
                   <td class="p-3 text-center font-bold">${m.rata_simulasi}</td>
                   <td class="p-3 text-center font-bold">${m.nilai_portofolio ?? "-"}</td>
                   <td class="p-3 text-center font-extrabold text-sky-900 bg-sky-50/50">${m.nilai_akhir_vccn}</td>
@@ -6484,6 +6672,10 @@
             <button type="button" onclick="toggleVccnPublication(${!vccn.media_published})" class="px-4 py-2 rounded-xl text-xs font-extrabold text-white ${vccn.media_published ? "bg-rose-600 hover:bg-rose-700" : "bg-emerald-600 hover:bg-emerald-700"}">${vccn.media_published ? "Tarik Publikasi / Kunci" : "Terbitkan VCCN untuk Kelas Ini"}</button>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="md:col-span-2 flex flex-wrap items-center justify-between gap-2">
+              <div><h4 class="text-sm font-extrabold text-slate-900">Bank Kasus Klinis VCCN</h4><p class="text-[11px] text-slate-500">Tambah kasus untuk sistem organ dan penyakit lain; setiap kasus memiliki kode unik.</p></div>
+              <button type="button" onclick="openVccnCreateKasusModal()" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">+ Tambah Kasus / Penyakit</button>
+            </div>
             ${systems.map(s => `
               <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 text-xs">
                 <div class="flex items-center justify-between gap-2">
@@ -6493,7 +6685,8 @@
                 <p class="font-bold text-slate-800">${escapeHtml(s.caseTitle)}</p>
                 <p class="text-slate-600 line-clamp-2">${escapeHtml(s.vignette)}</p>
                 <div class="flex justify-end gap-2 pt-1">
-                  <button type="button" onclick="openVccnEditKasusModal('${s.id}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg">Edit Kasus / Probing</button>
+                  <button type="button" onclick="confirmArchiveVccnCase('${escapeHtml(s.idKasus)}')" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold rounded-lg">Hapus dari Bank</button>
+                  <button type="button" onclick="openVccnEditKasusModal('${escapeHtml(s.id)}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-lg">Edit Kasus / Soal</button>
                 </div>
               </div>
             `).join("")}
@@ -6528,6 +6721,26 @@
         kelas: document.getElementById("dosen-select-kelas").value,
         published
       }, published ? "Menerbitkan media VCCN untuk kelas..." : "Mengunci kembali media VCCN...");
+      showToast(res.message, res.status === "success" ? "success" : "error");
+      if (res.status === "success") await loadDashboardDosen();
+    }
+
+    async function saveVccnScreenSchedule() {
+      const current = state.dosenData?.pengaturan_kelas || getDefaultClassAccessSettingClient();
+      const res = await callApi("simpanPengaturanKelas", {
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value,
+        status_aktif: current.status_aktif !== false,
+        waktu_mulai_kelas: current.waktu_mulai_kelas || "",
+        waktu_selesai_kelas: current.waktu_selesai_kelas || "",
+        izinkan_selama_kelas_aktif: current.izinkan_selama_kelas_aktif !== false,
+        kecualikan_melewati_tenggat: current.kecualikan_melewati_tenggat !== false,
+        kunci_jika_tenggat_melebihi_kelas: Boolean(current.kunci_jika_tenggat_melebihi_kelas),
+        vccn_l3_buka: document.getElementById("dvccn-l3-buka").value.replace("T", " "),
+        vccn_l3_tutup: document.getElementById("dvccn-l3-tutup").value.replace("T", " "),
+        vccn_l4_buka: document.getElementById("dvccn-l4-buka").value.replace("T", " "),
+        vccn_l4_tutup: document.getElementById("dvccn-l4-tutup").value.replace("T", " ")
+      }, "Menyimpan jadwal layar VCCN...");
       showToast(res.message, res.status === "success" ? "success" : "error");
       if (res.status === "success") await loadDashboardDosen();
     }
@@ -6592,13 +6805,44 @@
       if (!s) return;
       document.getElementById("vccn-kasus-id").value = s.idKasus;
       document.getElementById("vccn-edit-kasus-heading").textContent = `Edit Kasus: ${s.shortName}`;
+      document.getElementById("vccn-kasus-sistem-id").value = s.id;
+      document.getElementById("vccn-kasus-sistem-id").disabled = true;
+      document.getElementById("vccn-kasus-nama-sistem").value = s.namaSistem || s.shortName;
       document.getElementById("vccn-kasus-judul").value = s.caseTitle;
       document.getElementById("vccn-kasus-status").value = s.statusAktif || "AKTIF";
       document.getElementById("vccn-kasus-profil").value = s.vignette;
       document.getElementById("vccn-kasus-ttv").value = (s.vitals || []).map(v => v.value).join(" | ");
+      document.getElementById("vccn-kasus-diagnosis").value = s.diagnosisSdki || "";
+      document.getElementById("vccn-kasus-slki").value = s.luaranSlki || "";
+      document.getElementById("vccn-kasus-siki").value = s.intervensiSiki || "";
+      document.getElementById("vccn-kasus-farmako").value = s.fokusFarmakologi || "";
+      document.getElementById("vccn-kasus-diet").value = s.fokusDiet || "";
       document.getElementById("vccn-kasus-andragogi").value = s.andragogyPrompt;
       document.getElementById("vccn-kasus-probing").value = s.probingQuestion;
       state.vccnState.editingQuestions = JSON.parse(JSON.stringify(s.branchingNodes || []));
+      renderVccnQuestionEditor();
+      openModal("modal-vccn-edit-kasus");
+    }
+
+    function openVccnCreateKasusModal() {
+      document.getElementById("vccn-kasus-id").value = "";
+      document.getElementById("vccn-edit-kasus-heading").textContent = "Tambah Kasus / Penyakit Baru";
+      document.getElementById("vccn-kasus-sistem-id").disabled = false;
+      ["vccn-kasus-sistem-id", "vccn-kasus-nama-sistem", "vccn-kasus-judul", "vccn-kasus-profil",
+        "vccn-kasus-ttv", "vccn-kasus-diagnosis", "vccn-kasus-slki", "vccn-kasus-siki",
+        "vccn-kasus-farmako", "vccn-kasus-diet", "vccn-kasus-andragogi", "vccn-kasus-probing"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("vccn-kasus-status").value = "AKTIF";
+      state.vccnState.editingQuestions = [{
+        category: "Tahap 1",
+        question: "",
+        context: "",
+        options: [
+          { code: "A", label: "Pilihan A", isOptimal: true, points: 100, feedbackTitle: "Jawaban terbaik", rationale: "", standard: "" },
+          { code: "B", label: "Pilihan B", isOptimal: false, points: 0, feedbackTitle: "Perlu ditinjau", rationale: "", standard: "" }
+        ]
+      }];
       renderVccnQuestionEditor();
       openModal("modal-vccn-edit-kasus");
     }
@@ -6700,10 +6944,17 @@
       e.preventDefault();
       const res = await callApi("vccnSimpanKasus", {
         id_kasus: document.getElementById("vccn-kasus-id").value,
+        id_sistem: document.getElementById("vccn-kasus-sistem-id").value.trim().toLowerCase(),
+        nama_sistem: document.getElementById("vccn-kasus-nama-sistem").value.trim(),
         judul_kasus: document.getElementById("vccn-kasus-judul").value.trim(),
         status_aktif: document.getElementById("vccn-kasus-status").value,
         profil_pasien: document.getElementById("vccn-kasus-profil").value.trim(),
         ttv_lab_kritis: document.getElementById("vccn-kasus-ttv").value.trim(),
+        diagnosis_sdki: document.getElementById("vccn-kasus-diagnosis").value.trim(),
+        luaran_slki: document.getElementById("vccn-kasus-slki").value.trim(),
+        intervensi_siki: document.getElementById("vccn-kasus-siki").value.trim(),
+        fokus_farmakologi: document.getElementById("vccn-kasus-farmako").value.trim(),
+        fokus_terapi_diet: document.getElementById("vccn-kasus-diet").value.trim(),
         pemantik_andragogi: document.getElementById("vccn-kasus-andragogi").value.trim(),
         probing_dosen: document.getElementById("vccn-kasus-probing").value.trim(),
         soal_json: JSON.stringify(state.vccnState.editingQuestions)
@@ -6712,6 +6963,17 @@
       closeModal("modal-vccn-edit-kasus");
       showToast(res.message, "success");
       await loadDashboardDosen();
+    }
+
+    function confirmArchiveVccnCase(idKasus) {
+      if (!idKasus) return showToast("ID kasus belum tersedia.", "error");
+      const selectedCase = (state.dosenData?.vccn_data?.kasus_list || []).find(item => String(item.ID_Kasus) === String(idKasus));
+      const judul = selectedCase?.Judul_Kasus || "Kasus VCCN";
+      showConfirmModal("Hapus Kasus dari Bank?", `${judul} tidak lagi ditampilkan ke mahasiswa. Riwayat simulasi lama tetap dipertahankan.`, async () => {
+        const res = await callApi("vccnHapusKasus", { id_kasus: idKasus }, "Menghapus kasus VCCN...");
+        showToast(res.message, res.status === "success" ? "success" : "error");
+        if (res.status === "success") await loadDashboardDosen();
+      });
     }
 
     function exportVccnDosenCsv() {
