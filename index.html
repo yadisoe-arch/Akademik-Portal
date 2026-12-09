@@ -24,7 +24,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
@@ -2174,6 +2174,23 @@
       return "Gagal terhubung ke GAS. Cek: (1) URL /exec benar, (2) Manage deployments > Who has access: Anyone, (3) Izin akses sudah di-Authorize setelah Deploy New Version.";
     }
 
+    function applyInitDataPayload(initRes) {
+      if (!initRes || initRes.status !== "success") return false;
+      state.initData = initRes;
+      const b = initRes.branding || {};
+      if (b.campus_name) localStorage.setItem("lms_campus_name", b.campus_name);
+      localStorage.setItem("lms_campus_logo", normalizeDriveImageUrl(b.campus_logo || ""));
+      if (b.dosen_nama) localStorage.setItem("lms_dosen_nama", b.dosen_nama);
+      if (!state.activeKampusId && b.active_kampus_id) {
+        state.activeKampusId = b.active_kampus_id;
+        localStorage.setItem("lms_active_kampus_id", b.active_kampus_id);
+      }
+      applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
+      populateLoginKampusSelector(initRes.kampus_list || []);
+      setApiConnectionStatus("Terhubung & Tersinkronisasi ✓", true);
+      return true;
+    }
+
     async function syncBrandingFromServer() {
       if (!state.apiUrl || getGasUrlValidationError(state.apiUrl)) return false;
       try {
@@ -2184,22 +2201,7 @@
           body: JSON.stringify({ action: "getInitData", data: {} })
         });
         const initRes = await res.json();
-        if (initRes && initRes.status === "success") {
-          state.initData = initRes;
-          const b = initRes.branding || {};
-          if (b.campus_name) localStorage.setItem("lms_campus_name", b.campus_name);
-          localStorage.setItem("lms_campus_logo", normalizeDriveImageUrl(b.campus_logo || ""));
-          if (b.dosen_nama) localStorage.setItem("lms_dosen_nama", b.dosen_nama);
-          if (!state.activeKampusId && b.active_kampus_id) {
-            state.activeKampusId = b.active_kampus_id;
-            localStorage.setItem("lms_active_kampus_id", b.active_kampus_id);
-          }
-          applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
-          populateLoginKampusSelector(initRes.kampus_list || []);
-          setApiConnectionStatus("Terhubung & Tersinkronisasi ✓", true);
-          return true;
-        }
-        return false;
+        return applyInitDataPayload(initRes);
       } catch (e) {
         applyBrandingToUI(
           localStorage.getItem("lms_campus_name") || "Portal Akademik & LMS",
@@ -2303,7 +2305,9 @@
         const text = await response.text();
         let result;
         try { result = JSON.parse(text); } catch (e) { throw new Error("Respons server bukan JSON. Pastikan akses Web App GAS diset ke 'Anyone'."); }
-        if (result.status === "error") throw new Error(result.message || "Terjadi kesalahan pada server.");
+        if (!result || result.status !== "success") {
+          throw new Error((result && result.message) || "Respons server tidak valid atau kosong.");
+        }
         return result;
       } catch (err) {
         let finalMessage = err.message || "Terjadi kesalahan koneksi.";
@@ -2342,9 +2346,8 @@
       state.apiUrl = val;
       localStorage.setItem("gas_api_url", val);
       try {
-        await callApi("getInitData", {}, "Menguji koneksi ke server...");
-        await syncBrandingFromServer();
-        setApiConnectionStatus("Terhubung & Tersinkronisasi ✓", true);
+        const initRes = await callApi("getInitData", {}, "Menguji koneksi ke server...");
+        applyInitDataPayload(initRes);
         showToast("Koneksi server berhasil!", "success");
       } catch (e) {
         setApiConnectionStatus(e.message || "Gagal terhubung ke server.", false);
@@ -2374,11 +2377,21 @@
       const kampusSel = document.getElementById("login-select-kampus");
       const id_kampus = kampusSel && !document.getElementById("login-kampus-selector-box").classList.contains("hidden") ? kampusSel.value : "";
       try {
-        const res = await callApi("login", { role, identifier, pin, id_kampus }, "Memverifikasi kredensial...");
+        const res = await callApi("login", {
+          role,
+          identifier,
+          pin,
+          id_kampus,
+          include_dashboard: true,
+          need_init: !state.initData
+        }, "Memverifikasi kredensial & memuat portal...");
+        if (res.init_data && res.init_data.status === "success") {
+          applyInitDataPayload(res.init_data);
+        }
         state.session = { role: res.role, user: res.user };
         sessionStorage.setItem("akademik_session", JSON.stringify(state.session));
         showToast(`Selamat datang, ${res.user.nama}!`, "success");
-        await restoreSession();
+        await restoreSession(res.dashboard || null);
       } catch (_) {
         if (state.session) {
           sessionStorage.removeItem("akademik_session");
@@ -2387,19 +2400,22 @@
       }
     }
 
-    async function restoreSession() {
-      const initRes = await callApi("getInitData", {}, "Memuat konfigurasi sistem...");
-      state.initData = initRes;
-      const b = initRes.branding || {};
-      applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
+    async function restoreSession(preloadedDashboard = null) {
+      if (!state.initData || state.initData.status !== "success") {
+        const initRes = await callApi("getInitData", {}, "Memuat konfigurasi sistem...");
+        applyInitDataPayload(initRes);
+      } else {
+        const b = state.initData.branding || {};
+        applyBrandingToUI(b.campus_name, b.campus_logo, b.dosen_nama);
+      }
       if (state.session.role === "dosen") {
         populateDropdownsDosen();
-        await loadDashboardDosen();
+        await loadDashboardDosen(preloadedDashboard);
         document.getElementById("view-login").classList.add("hidden");
         document.getElementById("view-dosen").classList.remove("hidden");
       } else {
         populateDropdownsMahasiswa();
-        await loadDashboardMahasiswa();
+        await loadDashboardMahasiswa(preloadedDashboard);
         document.getElementById("view-login").classList.add("hidden");
         document.getElementById("view-mahasiswa").classList.remove("hidden");
       }
@@ -2446,11 +2462,18 @@
 
     async function onDosenMkChange() { await loadDashboardDosen(); }
 
-    async function loadDashboardDosen() {
+    async function loadDashboardDosen(preloadedRes = null) {
       const id_kampus = document.getElementById("dosen-select-kampus").value;
       const id_mk = document.getElementById("dosen-select-mk").value;
       const kelas = document.getElementById("dosen-select-kelas").value;
-      const res = await callApi("getDashboardDosen", { id_mk, kelas, id_kampus }, "Memuat data kelas...");
+      const canUsePreloaded = preloadedRes &&
+        preloadedRes.status === "success" &&
+        preloadedRes.mata_kuliah &&
+        (!id_mk || String(preloadedRes.mata_kuliah.ID_MK) === String(id_mk)) &&
+        String(preloadedRes.kelas_aktif || "") === String(kelas || "");
+      const res = canUsePreloaded
+        ? preloadedRes
+        : await callApi("getDashboardDosen", { id_mk, kelas, id_kampus }, "Memuat data kelas...");
       state.dosenData = res;
 
       document.getElementById("dosen-semester-label").textContent = `${res.mata_kuliah.Nama_MK} • ${res.mata_kuliah.Semester}`;
@@ -3603,7 +3626,7 @@
       mkSel.innerHTML = display.map(mk => `<option value="${mk.ID_MK}">${mk.Nama_MK}</option>`).join("");
     }
 
-    async function loadDashboardMahasiswa() {
+    async function loadDashboardMahasiswa(preloadedRes = null) {
       const nim = String(state.session?.user?.nim || "").trim();
       if (!nim) {
         const message = "NIM sesi tidak ditemukan. Silakan login kembali dan pastikan Code.gs yang aktif sesuai versi terbaru.";
@@ -3611,7 +3634,14 @@
         throw new Error(message);
       }
       const id_mk = document.getElementById("mhs-select-mk").value;
-      const res = await callApi("getDashboardMahasiswa", { nim, id_mk }, "Memuat portal belajar...");
+      const canUsePreloaded = preloadedRes &&
+        preloadedRes.status === "success" &&
+        preloadedRes.profil &&
+        String(preloadedRes.profil.nim || "").trim() === nim &&
+        (!id_mk || (preloadedRes.mata_kuliah && String(preloadedRes.mata_kuliah.ID_MK) === String(id_mk)));
+      const res = canUsePreloaded
+        ? preloadedRes
+        : await callApi("getDashboardMahasiswa", { nim, id_mk }, "Memuat portal belajar...");
       const profile = res && res.profil;
       const profileNim = String(profile?.nim || "").trim();
       const profileName = String(profile?.nama || "").trim();
