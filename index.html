@@ -24,7 +24,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=659ba4cc"></script></head>
+<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
@@ -2167,6 +2167,21 @@
     async function diagnoseFetchFailure(apiUrl) {
       const urlErr = getGasUrlValidationError(apiUrl);
       if (urlErr) return urlErr;
+      if (/^https:\/\/[a-z0-9-]+\.supabase\.co\/functions\/v1\//i.test(apiUrl)) {
+        try {
+          const pingRes = await fetch(apiUrl, { method: "GET" });
+          const txt = await pingRes.text();
+          if (pingRes.status === 401) {
+            return "Supabase Edge Function menolak akses (HTTP 401). Matikan opsi 'Verify JWT' / 'Enforce JWT' pada pengaturan fungsi portal-api di Supabase.";
+          }
+          if (pingRes.status === 404) {
+            return "Supabase Edge Function tidak ditemukan (HTTP 404). Pastikan nama fungsi 'portal-api' sudah di-deploy di Supabase.";
+          }
+          return `Gagal memanggil Supabase Edge Function (HTTP ${pingRes.status}): ${txt.slice(0, 140)}`;
+        } catch (e) {
+          return "Gagal terhubung ke Supabase Edge Function (CORS/Jaringan). Pastikan fungsi portal-api sudah di-deploy dan Verify JWT dimatikan.";
+        }
+      }
       const probe = await probeGasServerWithJsonp(apiUrl, "ping");
       if (probe.ok && window.location.protocol === "file:") {
         return "Server GAS aktif, namun browser/jaringan lokal memblokir POST dari file://. Pastikan ekstensi pemblokir nonaktif atau gunakan hosting HTTPS.";
@@ -2175,7 +2190,7 @@
         return "Server GAS merespons ping GET, tetapi POST terblokir CORS/jaringan. Coba refresh atau cek ekstensi pemblokir browser.";
       }
       if (probe.htmlError) {
-        return "Server GAS mengembalikan halaman Error/Login HTML (bukan JSON). Pastikan isi code.gs v2.6 sudah di-paste bersih (Ctrl+A lalu hapus sebelum paste), Who has access: Anyone, dan New Version sudah di-Deploy.";
+        return "Server GAS mengembalikan halaman Error/Login HTML (bukan JSON). Pastikan isi code.gs terbaru sudah di-paste bersih, Who has access: Anyone, dan New Version sudah di-Deploy.";
       }
       return "Gagal terhubung ke GAS. Cek: (1) URL /exec benar, (2) Manage deployments > Who has access: Anyone, (3) Izin akses sudah di-Authorize setelah Deploy New Version.";
     }
@@ -2310,9 +2325,13 @@
         });
         const text = await response.text();
         let result;
-        try { result = JSON.parse(text); } catch (e) { throw new Error("Respons server bukan JSON. Pastikan akses Web App GAS diset ke 'Anyone'."); }
+        try { result = JSON.parse(text); } catch (e) { throw new Error("Respons server bukan JSON. Pastikan endpoint backend aktif dan dapat diakses."); }
         if (!result || result.status !== "success") {
-          throw new Error((result && result.message) || "Respons server tidak valid atau kosong.");
+          let rawErrMsg = result && (result.message !== undefined ? result.message : (result.error !== undefined ? result.error : result.msg));
+          if (rawErrMsg && typeof rawErrMsg === "object") {
+            rawErrMsg = rawErrMsg.message || JSON.stringify(rawErrMsg);
+          }
+          throw new Error(String(rawErrMsg || `Respons server tidak valid (HTTP ${response.status}).`));
         }
         return result;
       } catch (err) {
