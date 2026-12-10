@@ -24,7 +24,7 @@
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
-<script src="/_aistudio-iframe.js?v=659ba4cc"></script><script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
+</head>
 <body class="min-h-screen flex flex-col">
 
   <!-- TOAST NOTIFICATION -->
@@ -485,6 +485,8 @@
             </div>
           </div>
 
+          <div id="kuis-duplikat-banner" class="hidden p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3"></div>
+
           <div class="space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-800 flex items-center gap-1.5">
@@ -503,11 +505,18 @@
             <div id="dosen-bank-soal-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
 
-          <div class="space-y-2.5 pt-3 border-t border-slate-200">
-            <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
-              <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
-              <span>Jadwal Kuis Terbit pada Kelas Aktif</span>
-            </h4>
+          <div class="space-y-3 pt-3 border-t border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 flex items-center gap-1.5">
+                <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+                <span>Jadwal Kuis Terbit pada Kelas Aktif</span>
+              </h4>
+              <div id="kuis-source-filter-bar" class="inline-flex items-center p-1 bg-slate-100 border border-slate-200 rounded-xl gap-1">
+                <button type="button" data-kuis-filter="ALL" onclick="setKuisSourceFilter('ALL')" class="px-3 py-1 text-[11px] font-bold rounded-lg bg-white text-slate-900 shadow-xs whitespace-nowrap transition">Semua</button>
+                <button type="button" data-kuis-filter="ALUR" onclick="setKuisSourceFilter('ALUR')" class="px-3 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition">Khusus Alur Belajar</button>
+                <button type="button" data-kuis-filter="MANDIRI" onclick="setKuisSourceFilter('MANDIRI')" class="px-3 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition">Kuis Mandiri</button>
+              </div>
+            </div>
             <div id="dosen-kuis-terbit-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
           </div>
         </div>
@@ -515,6 +524,11 @@
         <div id="dpanel-tugas" class="hidden p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-2">
+              <div id="tugas-source-filter-bar" class="inline-flex items-center p-1 bg-slate-100 border border-slate-200 rounded-xl gap-1 mr-1">
+                <button type="button" data-tugas-filter="ALL" onclick="setTugasSourceFilter('ALL')" class="px-3 py-1 text-[11px] font-bold rounded-lg bg-white text-slate-900 shadow-xs whitespace-nowrap transition">Semua Sumber</button>
+                <button type="button" data-tugas-filter="ALUR" onclick="setTugasSourceFilter('ALUR')" class="px-3 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition">Khusus Alur Belajar</button>
+                <button type="button" data-tugas-filter="MANDIRI" onclick="setTugasSourceFilter('MANDIRI')" class="px-3 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition">Tugas Mandiri</button>
+              </div>
               <label class="text-xs font-bold text-slate-700">Kategori:</label>
               <select id="filter-kategori-tugas-dosen" onchange="populateTugasFilterDosen(); renderPenilaianTugas();" class="text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white font-semibold">
                 <option value="ALL">Semua (Ind &amp; Kel)</option>
@@ -527,7 +541,7 @@
               <select id="filter-tugas-dosen" onchange="renderPenilaianTugas()" class="text-xs sm:text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white font-medium"></select>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" onclick="openKelompokDinamisModal()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-lg">Atur Kelompok</button>
+              <button type="button" onclick="openKelompokDinamisModal()" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold rounded-lg whitespace-nowrap">Atur Kelompok</button>
               <div id="info-tugas-terpilih" class="text-xs text-slate-500"></div>
             </div>
           </div>
@@ -652,6 +666,7 @@
               <option value="13">Pertemuan 13</option><option value="14">Pertemuan 14</option>
             </select>
           </div>
+          <div id="progres-duplikat-banner" class="hidden p-4 bg-amber-50 border border-amber-300 rounded-2xl flex flex-wrap items-center justify-between gap-3"></div>
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <div class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200">
               <span class="text-[11px] font-bold uppercase text-purple-800 block">Rata Akhir Kuis CBT</span>
@@ -671,7 +686,7 @@
             <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
               <span class="text-[11px] font-bold uppercase text-emerald-800 block">Item Evaluasi Dinilai</span>
               <span id="cbt-kpi-items" class="text-xl font-extrabold text-emerald-900 tabular-nums">0</span>
-              <span class="text-[11px] text-emerald-700 block">Rata item per mahasiswa</span>
+              <span id="cbt-kpi-items-sub" class="text-[11px] text-emerald-700 block">Total item terjawab/dinilai</span>
             </div>
           </div>
           <div id="cbt-pertemuan-table-container" class="overflow-x-auto border border-slate-200 rounded-xl"></div>
@@ -1807,6 +1822,26 @@
     </div>
   </div>
 
+  <div id="modal-gabung-duplikat-kuis" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-extrabold text-slate-900">Gabung &amp; Bersihkan Duplikat Kuis</h3>
+          <p class="text-xs text-slate-500">Skor tertinggi mahasiswa, sesi pengerjaan, dan tautan Alur Pembelajaran dipindahkan ke kuis utama sebelum entri ganda dihapus.</p>
+        </div>
+        <button type="button" onclick="closeModal('modal-gabung-duplikat-kuis')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="gabung-duplikat-list" class="space-y-3 max-h-[60vh] overflow-y-auto pr-1"></div>
+      <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-200">
+        <span id="gabung-duplikat-summary" class="text-xs text-slate-600 font-semibold"></span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeModal('modal-gabung-duplikat-kuis')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button>
+          <button type="button" id="btn-submit-gabung-duplikat" onclick="submitGabungDuplikatKuis()" class="px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl whitespace-nowrap">Gabung &amp; Bersihkan Terpilih</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="modal-atur-bobot" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between"><h3 class="text-base font-extrabold text-slate-900">Atur Komponen & Bobot Nilai RPS</h3><button onclick="closeModal('modal-atur-bobot')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button></div>
@@ -2081,6 +2116,8 @@
       },
       selectedKuisIds: new Set(),
       selectedBankIds: new Set(),
+      kuisSourceFilter: "ALL",
+      tugasSourceFilter: "ALL",
       adminConfigUnlocked: false,
       sessionAdminPin: ""
     };
@@ -3168,13 +3205,172 @@
       await loadDashboardDosen();
     }
 
+    function getLinkedAlurReferencesMapDosen() {
+      const evalByQuizId = new Map();
+      const taskByTaskId = new Map();
+      const evalBanksCount = new Map();
+      const evalByBankPert = new Map();
+      const evalBankTitles = new Map();
+      const allMat = (state.dosenData && state.dosenData.all_materi_mk) || (state.dosenData && state.dosenData.materi_list) || [];
+      const activeClass = document.getElementById("dosen-select-kelas")?.value || "";
+      const kuisAll = (state.dosenData && state.dosenData.kuis_list) || [];
+
+      (state.dosenData?.materi_list || []).forEach(m => {
+        const parsed = parseStepMeta(m);
+        const jenis = String(parsed.meta.jenis || "").toLowerCase();
+        const refId = String(parsed.meta.ref_id || "").trim();
+        if (!refId) return;
+        const pert = Number(m.Pertemuan_Ke) || 1;
+        const stepJudul = m.Judul_Materi || `${jenis === "tugas" ? "Tugas" : "Evaluasi"} P${pert}`;
+        if (jenis === "evaluasi") {
+          evalByQuizId.set(refId, { pertemuan: pert, judul: stepJudul });
+          const kMatch = kuisAll.find(k => String(k.ID_Kuis) === refId);
+          if (kMatch) {
+            const bId = String(kMatch.ID_Bank_Soal || kMatch.ID_Kuis || "").trim();
+            if (bId) {
+              evalByBankPert.set(`${bId}::${pert}`, { id_kuis: refId, pertemuan: pert, judul: stepJudul });
+              const normTitle = String(kMatch.Judul_Kuis || "").trim().toLowerCase().replace(/\s+/g, " ");
+              if (normTitle) evalBankTitles.set(`${bId}::${normTitle}`, { id_kuis: refId, pertemuan: pert, judul: stepJudul });
+            }
+          }
+        } else if (jenis === "tugas") {
+          taskByTaskId.set(refId, { pertemuan: pert, judul: stepJudul });
+        }
+      });
+
+      allMat.forEach(m => {
+        const parsed = parseStepMeta(m);
+        if (String(parsed.meta.jenis || "").toLowerCase() === "evaluasi" && parsed.meta.ref_id) {
+          const kMatch = kuisAll.find(k => String(k.ID_Kuis) === String(parsed.meta.ref_id));
+          const bId = String(kMatch ? (kMatch.ID_Bank_Soal || kMatch.ID_Kuis) : parsed.meta.ref_id);
+          const list = evalBanksCount.get(bId) || [];
+          list.push(`${m.Kelas || activeClass} P${m.Pertemuan_Ke || 1}`);
+          evalBanksCount.set(bId, list);
+        }
+      });
+
+      return { evalByQuizId, taskByTaskId, evalBanksCount, evalByBankPert, evalBankTitles };
+    }
+
+    function renderDuplicateKuisBanners() {
+      const dupList = state.dosenData?.duplikat_kuis || [];
+      const bannerIds = ["kuis-duplikat-banner", "progres-duplikat-banner"];
+      const totalDupRows = dupList.reduce((acc, g) => acc + (g.duplicate_ids?.length || 0), 0);
+      const totalAffectedScores = dupList.reduce((acc, g) => acc + (Number(g.total_affected_hasil) || 0), 0);
+      bannerIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (dupList.length === 0) {
+          el.classList.add("hidden");
+          el.innerHTML = "";
+          return;
+        }
+        el.classList.remove("hidden");
+        el.innerHTML = `
+          <div class="space-y-1 flex-1 min-w-[240px]">
+            <p class="text-xs font-extrabold text-amber-950">Terdeteksi ${dupList.length} kelompok kuis ganda (${totalDupRows} entri duplikat) pada kelas aktif</p>
+            <p class="text-[11px] text-amber-900">Paket soal yang sama terbit ganda sebagai Evaluasi Alur dan Kuis Terpisah (${totalAffectedScores} riwayat skor mahasiswa ikut terdampak). Gabungkan agar hanya tampil satu sumber resmi tanpa menghapus nilai.</p>
+          </div>
+          <button type="button" onclick="openModalGabungDuplikatKuis()" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shrink-0 whitespace-nowrap transition">Tinjau &amp; Gabung Duplikat</button>
+        `;
+      });
+    }
+
+    function openModalGabungDuplikatKuis() {
+      const dupList = state.dosenData?.duplikat_kuis || [];
+      const container = document.getElementById("gabung-duplikat-list");
+      const summary = document.getElementById("gabung-duplikat-summary");
+      const submitBtn = document.getElementById("btn-submit-gabung-duplikat");
+      if (!container) return;
+      if (dupList.length === 0) {
+        container.innerHTML = `<div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-semibold">Tidak ada kuis duplikat pada kelas ini.</div>`;
+        if (summary) summary.textContent = "0 kelompok dipilih";
+        if (submitBtn) submitBtn.disabled = true;
+      } else {
+        container.innerHTML = dupList.map(g => `
+          <label class="block p-4 rounded-2xl border border-amber-200 bg-amber-50/40 space-y-2 cursor-pointer">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-2.5">
+                <input type="checkbox" class="gabung-dup-chk mt-0.5 rounded text-amber-600" value="${escapeHtml(g.group_key)}" checked onchange="updateGabungDuplikatSummary()" />
+                <div>
+                  <p class="text-xs font-extrabold text-slate-900">Pertemuan ${Number(g.pertemuan_ke) || 1}: ${escapeHtml(g.judul_kuis)}</p>
+                  <p class="text-[11px] text-slate-600 mt-0.5">Kuis Utama: <span class="font-mono-code font-bold text-sky-800">${escapeHtml(g.primary_id)}</span> (${escapeHtml(g.target_kategori)} • ${Number(g.primary_hasil_count) || 0} skor tersimpan)</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-bold shrink-0 whitespace-nowrap">${(g.duplicate_items || []).length} Entri Ganda</span>
+            </div>
+            <div class="pl-6 space-y-1 text-[11px] text-slate-700">
+              ${(g.duplicate_items || []).map(d => `<div class="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-white border border-amber-100"><span>Digabung &amp; dihapus: <b class="font-mono-code">${escapeHtml(d.id_kuis)}</b> (${escapeHtml(d.kategori)} • P${Number(d.pertemuan_ke) || 1})</span><span class="font-semibold text-slate-500">${Number(d.hasil_count) || 0} skor • ${Number(d.sesi_count) || 0} sesi</span></div>`).join("")}
+            </div>
+          </label>
+        `).join("");
+        if (submitBtn) submitBtn.disabled = false;
+      }
+      updateGabungDuplikatSummary();
+      openModal("modal-gabung-duplikat-kuis");
+    }
+
+    function updateGabungDuplikatSummary() {
+      const checked = [...document.querySelectorAll(".gabung-dup-chk:checked")].length;
+      const summary = document.getElementById("gabung-duplikat-summary");
+      const btn = document.getElementById("btn-submit-gabung-duplikat");
+      if (summary) summary.textContent = `${checked} kelompok duplikat dipilih untuk digabungkan`;
+      if (btn) btn.disabled = checked === 0;
+    }
+
+    async function submitGabungDuplikatKuis() {
+      const groupKeys = [...document.querySelectorAll(".gabung-dup-chk:checked")].map(el => el.value);
+      if (groupKeys.length === 0) return showToast("Pilih minimal satu kelompok duplikat.", "info");
+      const res = await callApi("gabungDuplikatKuis", {
+        id_mk: document.getElementById("dosen-select-mk").value,
+        kelas: document.getElementById("dosen-select-kelas").value,
+        group_keys: groupKeys
+      }, "Menggabungkan data kuis dan memigrasikan skor...");
+      showToast(res.message || "Proses penggabungan selesai.", res.status === "success" ? "success" : "error");
+      if (res.status === "success") {
+        closeModal("modal-gabung-duplikat-kuis");
+        await loadDashboardDosen();
+      }
+    }
+
+    function setKuisSourceFilter(mode) {
+      state.kuisSourceFilter = mode || "ALL";
+      document.querySelectorAll("#kuis-source-filter-bar [data-kuis-filter]").forEach(btn => {
+        const active = btn.getAttribute("data-kuis-filter") === state.kuisSourceFilter;
+        btn.className = active
+          ? "px-3 py-1 text-[11px] font-bold rounded-lg bg-white text-slate-900 shadow-xs whitespace-nowrap transition"
+          : "px-3 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition";
+      });
+      renderKuisAndBankSoalDosen();
+    }
+
     function renderKuisAndBankSoalDosen() {
+      renderDuplicateKuisBanners();
       const bankContainer = document.getElementById("dosen-bank-soal-list");
       const terbitContainer = document.getElementById("dosen-kuis-terbit-list");
       const btnHapusSemua = document.getElementById("btn-hapus-semua-bank-soal");
       const allSoal = state.dosenData.soal_list || [];
       const bankList = state.dosenData.bank_kuis_list || [];
       const terbitList = (state.dosenData.kuis_list || []).filter(k => (k.Status || "Terbit") === "Terbit");
+      const { evalByQuizId, evalBanksCount, evalByBankPert, evalBankTitles } = getLinkedAlurReferencesMapDosen();
+
+      const resolveQuizAlurRef = k => {
+        const direct = evalByQuizId.get(String(k.ID_Kuis));
+        if (direct) return direct;
+        const bId = String(k.ID_Bank_Soal || k.ID_Kuis || "").trim();
+        const pert = Number(k.Pertemuan_Ke) || 1;
+        const byBankP = evalByBankPert.get(`${bId}::${pert}`);
+        if (byBankP) return byBankP;
+        const normTitle = String(k.Judul_Kuis || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (normTitle) {
+          const byBankT = evalBankTitles.get(`${bId}::${normTitle}`);
+          if (byBankT) return byBankT;
+        }
+        if (k.Kategori === "Evaluasi") {
+          return { pertemuan: pert, judul: k.Judul_Kuis || `Evaluasi P${pert}`, fromCategory: true };
+        }
+        return null;
+      };
 
       const seenBanks = new Set();
       const uniqueBanks = [];
@@ -3190,55 +3386,108 @@
         bankContainer.innerHTML = `<div class="col-span-full p-5 bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500 text-center">Belum ada paket soal di Bank Soal. Klik <b>+ Buat Paket Soal Baru</b>.</div>`;
       } else {
         bankContainer.innerHTML = uniqueBanks.map(k => {
-          const bId = k.ID_Bank_Soal || k.ID_Kuis;
+          const bId = String(k.ID_Bank_Soal || k.ID_Kuis);
           const countSoal = allSoal.filter(s => s.ID_Kuis === bId).length;
+          const usedInAlur = evalBanksCount.get(bId) || [];
+          const hasPublishedOnClass = terbitList.some(t => String(t.ID_Bank_Soal || t.ID_Kuis) === bId && evalByQuizId.has(String(t.ID_Kuis)));
+          const isAlurProtected = usedInAlur.length > 0 || hasPublishedOnClass;
           return `
             <div class="p-4 bg-purple-50/40 border border-purple-200 rounded-2xl space-y-3">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.Kategori} • ${countSoal} Butir Soal</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.Kategori} • ${countSoal} Butir Soal</span>
+                    ${isAlurProtected ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Dipakai Alur Belajar</span>` : ""}
+                  </div>
                   <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.Judul_Kuis)}</h4>
                   <p class="text-[11px] text-slate-500">Durasi Default: ${k.Durasi_Menit} Menit • Acak: ${k.Acak_Soal}</p>
                 </div>
-                <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" class="rounded" data-bank-id="${escapeHtml(bId)}" ${state.selectedBankIds.has(String(bId)) ? "checked" : ""} onchange="toggleKuisSelection('bank', '${escapeHtml(bId)}', this.checked)" /> Pilih</label>
+                ${isAlurProtected
+                  ? `<span class="text-[10px] font-semibold text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded-lg shrink-0">Tertaut Alur</span>`
+                  : `<label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" class="rounded" data-bank-id="${escapeHtml(bId)}" ${state.selectedBankIds.has(bId) ? "checked" : ""} onchange="toggleKuisSelection('bank', '${escapeHtml(bId)}', this.checked)" /> Pilih</label>`}
               </div>
               <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-purple-200/60">
                 <button onclick='openKelolaSoalModal(${JSON.stringify(k)})' class="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-lg">Kelola Soal (${countSoal})</button>
                 <button onclick='openEditBankSoalModal(${JSON.stringify(k)})' class="px-2.5 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg">Edit Judul</button>
                 <button onclick="openTerbitkanKuisMultiModal('${k.ID_Kuis}')" class="px-2.5 py-1.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-lg">Terbitkan</button>
                 <button onclick="exportPaketKuisJson('${k.ID_Kuis}')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-bold rounded-lg">Ekspor JSON</button>
-                <button onclick="confirmDeleteBankSoal('${k.ID_Kuis}', '${escapeHtml(k.Judul_Kuis)}', ${countSoal})" class="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold rounded-lg ml-auto">Hapus Paket</button>
+                ${isAlurProtected
+                  ? `<button type="button" onclick="switchDosenTab('materi')" class="px-2.5 py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold rounded-lg ml-auto">Lihat di Alur</button>`
+                  : `<button onclick="confirmDeleteBankSoal('${k.ID_Kuis}', '${escapeHtml(k.Judul_Kuis)}', ${countSoal})" class="px-2.5 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold rounded-lg ml-auto">Hapus Paket</button>`}
               </div>
             </div>
           `;
         }).join("");
       }
 
-      if (terbitList.length === 0) {
-        terbitContainer.innerHTML = `<div class="col-span-full p-5 bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500 text-center">Belum ada kuis CBT yang diterbitkan khusus pada kelas aktif ini.</div>`;
+      const alurCount = terbitList.filter(k => Boolean(resolveQuizAlurRef(k))).length;
+      const mandiriCount = terbitList.length - alurCount;
+      const filterBar = document.getElementById("kuis-source-filter-bar");
+      if (filterBar) {
+        const labels = {
+          ALL: `Semua (${terbitList.length})`,
+          ALUR: `Khusus Alur Belajar (${alurCount})`,
+          MANDIRI: `Kuis Mandiri (${mandiriCount})`
+        };
+        filterBar.querySelectorAll("[data-kuis-filter]").forEach(btn => {
+          const mode = btn.getAttribute("data-kuis-filter");
+          if (labels[mode]) btn.textContent = labels[mode];
+        });
+      }
+
+      const activeFilter = state.kuisSourceFilter || "ALL";
+      const filteredTerbitList = terbitList.filter(k => {
+        const isAlur = Boolean(resolveQuizAlurRef(k));
+        if (activeFilter === "ALUR") return isAlur;
+        if (activeFilter === "MANDIRI") return !isAlur;
+        return true;
+      });
+
+      if (filteredTerbitList.length === 0) {
+        const emptyMsg = terbitList.length === 0
+          ? "Belum ada kuis CBT yang diterbitkan khusus pada kelas aktif ini."
+          : `Tidak ada jadwal kuis pada filter "${activeFilter === "ALUR" ? "Khusus Alur Belajar" : "Kuis Mandiri"}".`;
+        terbitContainer.innerHTML = `<div class="col-span-full p-5 bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-xs text-slate-500 text-center">${emptyMsg}</div>`;
       } else {
         const hasilList = state.dosenData.hasil_kuis_list || [];
-        terbitContainer.innerHTML = terbitList.map(k => {
+        terbitContainer.innerHTML = filteredTerbitList.map(k => {
           const bId = k.ID_Bank_Soal || k.ID_Kuis;
           const countSoal = allSoal.filter(s => s.ID_Kuis === bId).length;
           const pesertaCount = hasilList.filter(h => h.ID_Kuis === k.ID_Kuis).length;
+          const directAlurRef = evalByQuizId.get(String(k.ID_Kuis));
+          const resolvedAlurRef = resolveQuizAlurRef(k);
+          const isAlurProtected = Boolean(directAlurRef);
           return `
-            <div class="p-4 bg-white border border-slate-200 rounded-2xl shadow-xs space-y-2.5">
+            <div class="p-4 bg-white border ${resolvedAlurRef ? "border-sky-200" : "border-slate-200"} rounded-2xl shadow-xs space-y-2.5">
               <div class="flex items-start justify-between gap-2">
                 <div>
-                  <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Terbit • ${k.Kelas}</span>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold uppercase">Terbit • ${k.Kelas}</span>
+                    ${resolvedAlurRef
+                      ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 text-[10px] font-bold">Evaluasi Alur P${resolvedAlurRef.pertemuan}</span>`
+                      : `<span class="px-2 py-0.5 rounded bg-purple-100 text-purple-900 text-[10px] font-bold">${escapeHtml(k.Kategori || "Kuis")} Mandiri</span>`}
+                  </div>
                   <h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.Judul_Kuis)}</h4>
+                  ${directAlurRef
+                    ? `<p class="text-[11px] text-sky-700 mt-0.5">Tahap Alur: ${escapeHtml(directAlurRef.judul)} (dikelola dari Alur Belajar).</p>`
+                    : resolvedAlurRef
+                      ? `<p class="text-[11px] text-amber-700 mt-0.5">Memakai bank soal yang sama dengan Alur P${resolvedAlurRef.pertemuan}.</p>`
+                      : ""}
                 </div>
                 <div class="text-right space-y-1">
-                  <label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" class="rounded" data-quiz-id="${escapeHtml(k.ID_Kuis)}" ${state.selectedKuisIds.has(String(k.ID_Kuis)) ? "checked" : ""} onchange="toggleKuisSelection('kuis', '${escapeHtml(k.ID_Kuis)}', this.checked)" /> Pilih kuis</label>
-                  <span class="block text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg">${pesertaCount} Mhs Selesai</span>
+                  ${isAlurProtected
+                    ? ""
+                    : `<label class="inline-flex items-center gap-1 text-[10px] font-bold text-rose-700"><input type="checkbox" class="rounded" data-quiz-id="${escapeHtml(k.ID_Kuis)}" ${state.selectedKuisIds.has(String(k.ID_Kuis)) ? "checked" : ""} onchange="toggleKuisSelection('kuis', '${escapeHtml(k.ID_Kuis)}', this.checked)" /> Pilih kuis</label>`}
+                  <span class="block text-xs font-bold text-sky-700 bg-sky-50 px-2.5 py-1 rounded-lg tabular-nums">${pesertaCount} Mhs Selesai</span>
                 </div>
               </div>
               <p class="text-[11px] text-slate-500">Jadwal: <b>${k.Waktu_Buka || "-"}</b> s.d. <b>${k.Waktu_Tutup || "-"}</b> (${k.Durasi_Menit} mnt • ${countSoal} soal)</p>
               <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
                 <button onclick='openEditKuisModal(${JSON.stringify(k)})' class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-lg">Durasi & Jadwal</button>
                 <button onclick='openKelolaSoalModal(${JSON.stringify(k)})' class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-800 text-xs font-bold rounded-lg">Edit Soal</button>
-                <button onclick="confirmDeleteKuis('${k.ID_Kuis}', '${escapeHtml(k.Judul_Kuis)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-lg ml-auto">Hapus</button>
+                ${isAlurProtected
+                  ? `<button type="button" onclick="switchDosenTab('materi')" class="px-2.5 py-1.5 bg-sky-100 hover:bg-sky-200 text-sky-900 text-xs font-bold rounded-lg ml-auto">Kelola di Alur Belajar</button>`
+                  : `<button onclick="confirmDeleteKuis('${k.ID_Kuis}', '${escapeHtml(k.Judul_Kuis)}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold rounded-lg ml-auto">Hapus</button>`}
               </div>
             </div>
           `;
@@ -3248,8 +3497,13 @@
     }
 
     function syncKuisSelectionBar(uniqueBanks, terbitList) {
-      const validBanks = new Set(uniqueBanks.map(k => String(k.ID_Bank_Soal || k.ID_Kuis)));
-      const validKuis = new Set(terbitList.map(k => String(k.ID_Kuis)));
+      const { evalByQuizId, evalBanksCount } = getLinkedAlurReferencesMapDosen();
+      const validBanks = new Set(uniqueBanks.map(k => String(k.ID_Bank_Soal || k.ID_Kuis)).filter(bId => {
+        const usedInAlur = evalBanksCount.get(bId) || [];
+        const hasPublishedOnClass = terbitList.some(t => String(t.ID_Bank_Soal || t.ID_Kuis) === bId && evalByQuizId.has(String(t.ID_Kuis)));
+        return usedInAlur.length === 0 && !hasPublishedOnClass;
+      }));
+      const validKuis = new Set(terbitList.map(k => String(k.ID_Kuis)).filter(id => !evalByQuizId.has(id)));
       state.selectedBankIds.forEach(id => { if (!validBanks.has(id)) state.selectedBankIds.delete(id); });
       state.selectedKuisIds.forEach(id => { if (!validKuis.has(id)) state.selectedKuisIds.delete(id); });
       const total = state.selectedBankIds.size + state.selectedKuisIds.size;
@@ -3580,12 +3834,51 @@
       return !decision.allowed;
     }
 
+    function setTugasSourceFilter(mode) {
+      state.tugasSourceFilter = mode || "ALL";
+      document.querySelectorAll("#tugas-source-filter-bar [data-tugas-filter]").forEach(btn => {
+        const active = btn.getAttribute("data-tugas-filter") === state.tugasSourceFilter;
+        btn.className = active
+          ? "px-3 py-1 text-[11px] font-bold rounded-lg bg-white text-slate-900 shadow-xs whitespace-nowrap transition"
+          : "px-3 py-1 text-[11px] font-semibold rounded-lg text-slate-600 hover:text-slate-900 whitespace-nowrap transition";
+      });
+      populateTugasFilterDosen();
+      renderPenilaianTugas();
+    }
+
     function populateTugasFilterDosen() {
       const sel = document.getElementById("filter-tugas-dosen");
       const cat = document.getElementById("filter-kategori-tugas-dosen")?.value || "ALL";
       const prev = sel.value;
-      const list = (state.dosenData.tugas_list || []).filter(t => cat === "ALL" || t.Kategori === cat);
-      sel.innerHTML = list.length === 0 ? `<option value="">Belum ada tugas</option>` : list.map(t => `<option value="${t.ID_Tugas}">[${t.Kategori}${t.Pertemuan_Ke ? ` P${t.Pertemuan_Ke}` : ""}] ${escapeHtml(t.Judul_Tugas)}</option>`).join("");
+      const { taskByTaskId } = getLinkedAlurReferencesMapDosen();
+      const allTugas = state.dosenData.tugas_list || [];
+      const catList = allTugas.filter(t => cat === "ALL" || t.Kategori === cat);
+      const alurCount = catList.filter(t => taskByTaskId.has(String(t.ID_Tugas))).length;
+      const mandiriCount = catList.length - alurCount;
+      const srcBar = document.getElementById("tugas-source-filter-bar");
+      if (srcBar) {
+        const labels = {
+          ALL: `Semua Sumber (${catList.length})`,
+          ALUR: `Khusus Alur Belajar (${alurCount})`,
+          MANDIRI: `Tugas Mandiri (${mandiriCount})`
+        };
+        srcBar.querySelectorAll("[data-tugas-filter]").forEach(btn => {
+          const m = btn.getAttribute("data-tugas-filter");
+          if (labels[m]) btn.textContent = labels[m];
+        });
+      }
+      const srcFilter = state.tugasSourceFilter || "ALL";
+      const list = catList.filter(t => {
+        const isAlur = taskByTaskId.has(String(t.ID_Tugas));
+        if (srcFilter === "ALUR") return isAlur;
+        if (srcFilter === "MANDIRI") return !isAlur;
+        return true;
+      });
+      sel.innerHTML = list.length === 0 ? `<option value="">Belum ada tugas pada filter ini</option>` : list.map(t => {
+        const alurInfo = taskByTaskId.get(String(t.ID_Tugas));
+        const prefix = alurInfo ? `Alur P${alurInfo.pertemuan} • ` : "Mandiri • ";
+        return `<option value="${t.ID_Tugas}">[${prefix}${t.Kategori}${t.Pertemuan_Ke && !alurInfo ? ` P${t.Pertemuan_Ke}` : ""}] ${escapeHtml(t.Judul_Tugas)}</option>`;
+      }).join("");
       if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
       const bankSelect = document.getElementById("input-tugas-bank");
       if (bankSelect) {
@@ -3599,10 +3892,20 @@
     function renderTugasBatchSelector() {
       const root = document.getElementById("tugas-batch-list");
       if (!root) return;
-      const tasks = state.dosenData?.tugas_list || [];
-      root.innerHTML = tasks.length ? tasks.map(t => `
-        <label class="inline-flex items-center gap-1.5"><input type="checkbox" class="tugas-batch-chk rounded text-indigo-600" value="${escapeHtml(t.ID_Tugas)}" onchange="updateTugasBatchCount()" /><span>${escapeHtml(t.Judul_Tugas)} <span class="text-slate-400">(${escapeHtml(t.Kelas)} • P${escapeHtml(t.Pertemuan_Ke || "-")})</span></span></label>
-      `).join("") : `<span class="text-slate-500">Belum ada tugas aktif.</span>`;
+      const cat = document.getElementById("filter-kategori-tugas-dosen")?.value || "ALL";
+      const srcFilter = state.tugasSourceFilter || "ALL";
+      const { taskByTaskId } = getLinkedAlurReferencesMapDosen();
+      const tasks = (state.dosenData?.tugas_list || []).filter(t => {
+        if (cat !== "ALL" && t.Kategori !== cat) return false;
+        const isAlur = taskByTaskId.has(String(t.ID_Tugas));
+        if (srcFilter === "ALUR") return isAlur;
+        if (srcFilter === "MANDIRI") return !isAlur;
+        return true;
+      });
+      root.innerHTML = tasks.length ? tasks.map(t => {
+        const alurInfo = taskByTaskId.get(String(t.ID_Tugas));
+        return `<label class="inline-flex items-center gap-1.5"><input type="checkbox" class="tugas-batch-chk rounded text-indigo-600" value="${escapeHtml(t.ID_Tugas)}" onchange="updateTugasBatchCount()" /><span>${escapeHtml(t.Judul_Tugas)} <span class="text-slate-400">(${escapeHtml(t.Kelas)} • P${escapeHtml(t.Pertemuan_Ke || "-")})</span>${alurInfo ? ` <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Tertaut Alur P${alurInfo.pertemuan}</span>` : ""}</span></label>`;
+      }).join("") : `<span class="text-slate-500">Belum ada tugas aktif pada filter ini.</span>`;
       updateTugasBatchCount();
     }
 
@@ -3692,13 +3995,15 @@
       const extraMin = Number(tugas.Tambahan_Waktu_Menit) || 0;
       const strictOn = String(tugas.Kunci_Deadline || "Ya") !== "Tidak";
       infoEl.innerHTML = `Kategori: <b>${tugas.Kategori}</b> • Deadline: <b>${tugas.Deadline}</b> ${extraMin > 0 ? `<span class="text-sky-700 font-bold">(+${extraMin} mnt)</span>` : ""}`;
+      const { taskByTaskId } = getLinkedAlurReferencesMapDosen();
+      const tugasAlurInfo = taskByTaskId.get(String(tugas.ID_Tugas));
       detailBox.classList.remove("hidden");
       detailBox.innerHTML = `
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="space-y-1 flex-1 min-w-[220px]">
             <div class="flex flex-wrap items-center gap-1.5">
               <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase">${escapeHtml(tugas.Kategori)}${tugas.Pertemuan_Ke ? ` • P${tugas.Pertemuan_Ke}` : ""}</span>
-              <span class="text-[11px] font-bold text-slate-500">ID: ${escapeHtml(tugas.ID_Tugas)}</span>
+              <span class="text-[11px] font-bold ${tugasAlurInfo ? "text-sky-700" : "text-slate-500"}">${tugasAlurInfo ? `Tertaut Alur P${tugasAlurInfo.pertemuan}` : "Tugas Mandiri"} • ID: ${escapeHtml(tugas.ID_Tugas)}</span>
             </div>
             <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(tugas.Judul_Tugas)}</h4>
           </div>
@@ -4351,7 +4656,7 @@
         }
 
         return `
-          <div class="p-4 rounded-2xl border ${m.selesai ? 'bg-emerald-50/40 border-emerald-200' : stepLocked ? 'bg-rose-50/30 border-rose-200' : unlocked ? 'bg-white border-sky-300 shadow-xs' : 'bg-slate-100/80 border-slate-200 opacity-75'} space-y-2.5">
+          <div data-pertemuan="${m.Pertemuan_Ke}" data-step-id="${escapeHtml(m.ID_Materi)}" data-selesai="${m.selesai ? "1" : "0"}" class="p-4 rounded-2xl border ${m.selesai ? 'bg-emerald-50/40 border-emerald-200' : stepLocked ? 'bg-rose-50/30 border-rose-200' : unlocked ? 'bg-white border-sky-300 shadow-xs' : 'bg-slate-100/80 border-slate-200 opacity-75'} space-y-2.5">
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="flex flex-wrap items-center gap-1.5 mb-1">
@@ -4377,6 +4682,22 @@
       }).join("");
     }
 
+    function openAlurForPertemuan(pertemuanKe) {
+      switchMhsTab("alur");
+      const cont = document.getElementById("mhs-alur-container");
+      if (!cont) return;
+      const cards = [...cont.querySelectorAll("[data-pertemuan]")];
+      const target =
+        cards.find(el => el.getAttribute("data-selesai") === "0") ||
+        cards.find(el => String(el.getAttribute("data-pertemuan")) === String(pertemuanKe)) ||
+        cards[0];
+      if (target) {
+        target.scrollIntoView({ behavior: "smooth", block: "center" });
+        target.classList.add("ring-2", "ring-sky-500", "ring-offset-2");
+        setTimeout(() => target.classList.remove("ring-2", "ring-sky-500", "ring-offset-2"), 2000);
+      }
+    }
+
     function goToMhsForum(pertemuanKe) {
       document.getElementById("mhs-forum-pertemuan").value = String(pertemuanKe);
       const filt = document.getElementById("mhs-forum-filter-pertemuan");
@@ -4396,10 +4717,23 @@
               kunci_deadline: t.kunci_deadline !== false,
               tambahan_waktu_menit: t.tambahan_waktu_menit || 0
             });
-            const locked = Boolean(t.deadline_terkunci) || !clientDecision.allowed;
-            const lockMsg = t.alasan_kunci || clientDecision.reason || "Melewati Batas Waktu";
-            const tObj = { ...t, deadline_terkunci: locked, alasan_kunci: lockMsg };
-            return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs space-y-2.5"><div class="flex items-start justify-between gap-2"><div><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${t.kategori}${t.target_kelompok ? ` (${escapeHtml(t.target_kelompok)})` : ""}</span><span class="text-[11px] text-slate-400 ml-1.5">Deadline: ${escapeHtml(t.deadline)}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(t.judul)}</h4></div>${t.nilai !== null ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm">${t.nilai}</span>` : ""}</div><p class="text-xs text-slate-600">${escapeHtml(t.instruksi || "-")}</p>${t.feedback ? `<div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-950"><b>Evaluasi Dosen:</b> ${escapeHtml(t.feedback)}</div>` : ""}<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"><span class="text-xs font-bold ${t.sudah_kumpul ? 'text-emerald-600' : locked ? 'text-rose-600' : 'text-amber-600'}">${t.sudah_kumpul ? "✓ Sudah Dikumpulkan" : locked ? "🔒 Terkunci" : "Belum Dikumpulkan"}</span>${locked ? `<span class="px-3 py-1 bg-rose-100 text-rose-800 text-[11px] font-bold rounded-lg">${escapeHtml(lockMsg)}</span>` : `<button onclick='openSubmitTugasModal(${JSON.stringify(tObj)})' class="px-3.5 py-1.5 bg-sky-600 text-white text-xs font-bold rounded-xl">${t.sudah_kumpul ? "Perbarui Link" : "Kumpulkan"}</button>`}</div></div>`;
+            const flowLocked = Boolean(t.terkunci_alur);
+            const deadlineLocked = Boolean(t.deadline_terkunci) || !clientDecision.allowed;
+            const locked = flowLocked || deadlineLocked;
+            const lockMsg = flowLocked
+              ? (t.alasan_kunci_alur || "Selesaikan tahap alur belajar sebelumnya terlebih dahulu.")
+              : (t.alasan_kunci || clientDecision.reason || "Melewati Batas Waktu");
+            const tObj = { ...t, deadline_terkunci: deadlineLocked, alasan_kunci: lockMsg };
+            const originBadge = t.terkait_alur
+              ? `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Alur Belajar${t.pertemuan_ke ? ` P${t.pertemuan_ke}` : ""}</span>`
+              : `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">Tugas Mandiri</span>`;
+            const actionArea = locked
+              ? `<div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1 bg-rose-100 text-rose-800 text-[11px] font-bold rounded-lg">🔒 ${escapeHtml(lockMsg)}</span>${flowLocked ? `<button type="button" onclick="openAlurForPertemuan(${Number(t.pertemuan_ke) || 1})" class="px-3 py-1 bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold rounded-lg whitespace-nowrap">Buka Alur Belajar</button>` : ""}</div>`
+              : `<button onclick='openSubmitTugasModal(${JSON.stringify(tObj)})' class="px-3.5 py-1.5 bg-sky-600 text-white text-xs font-bold rounded-xl">${t.sudah_kumpul ? "Perbarui Link" : "Kumpulkan"}</button>`;
+            const statusText = t.sudah_kumpul
+              ? (flowLocked ? "✓ Terkumpul · Edit terkunci hingga tahap Alur tuntas" : "✓ Sudah Dikumpulkan")
+              : locked ? "🔒 Terkunci" : "Belum Dikumpulkan";
+            return `<div class="bg-white p-4 rounded-2xl border ${flowLocked ? "border-amber-200 bg-amber-50/20" : "border-slate-200/80"} shadow-xs space-y-2.5"><div class="flex items-start justify-between gap-2"><div><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${t.kategori}${t.target_kelompok ? ` (${escapeHtml(t.target_kelompok)})` : ""}</span>${originBadge}<span class="text-[11px] text-slate-400">Deadline: ${escapeHtml(t.deadline)}${t.tambahan_waktu_menit > 0 ? ` (+${t.tambahan_waktu_menit} mnt)` : ""}</span></div><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(t.judul)}</h4></div>${t.nilai !== null ? `<span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 font-extrabold text-sm tabular-nums">${t.nilai}</span>` : ""}</div><p class="text-xs text-slate-600">${escapeHtml(t.instruksi || "-")}</p>${t.feedback ? `<div class="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-xs text-sky-950"><b>Evaluasi Dosen:</b> ${escapeHtml(t.feedback)}</div>` : ""}<div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100"><span class="text-xs font-bold ${t.sudah_kumpul ? (flowLocked ? 'text-amber-700' : 'text-emerald-600') : locked ? 'text-rose-600' : 'text-amber-600'}">${statusText}</span>${actionArea}</div></div>`;
           }).join("");
       const rList = state.mhsData.riwayat_absen || [];
       document.getElementById("mhs-riwayat-absen-list").innerHTML = rList.length === 0
@@ -4418,12 +4752,18 @@
           deadline: k.waktu_tutup || "",
           kunci_deadline: true
         });
-        const locked = !k.sudah_kerja && (Boolean(k.terkunci_akses) || !clientDec.allowed || Boolean(k.terkunci_alur));
-        const lockReason = k.alasan_kunci_alur || k.alasan_kunci || clientDec.reason || "Akses kuis ditutup.";
+        const flowLocked = !k.sudah_kerja && Boolean(k.terkunci_alur);
+        const locked = !k.sudah_kerja && (Boolean(k.terkunci_akses) || !clientDec.allowed || flowLocked);
+        const lockReason = flowLocked
+          ? (k.alasan_kunci_alur || "Selesaikan tahap alur belajar sebelumnya terlebih dahulu.")
+          : (k.alasan_kunci || clientDec.reason || "Akses kuis ditutup.");
+        const originBadge = k.terkait_alur
+          ? `<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 text-[10px] font-bold">Evaluasi Alur${k.pertemuan_ke ? ` P${k.pertemuan_ke}` : ""}</span>`
+          : `<span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 text-[10px] font-bold">Kuis CBT Mandiri</span>`;
         const scoreRaw = String(k.skor === null || k.skor === undefined ? "" : k.skor).trim();
         const scoreNumber = scoreRaw === "" || scoreRaw.toLowerCase() === "null" ? null : Number(scoreRaw);
         const scoreLabel = scoreNumber === null || !Number.isFinite(scoreNumber) ? "Belum dihitung" : scoreNumber;
-        return `<div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-xs flex flex-wrap items-center justify-between gap-3"><div><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800">${scoreLabel}</span></div>` : locked ? `<span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">🔒 ${escapeHtml(lockReason)}</span>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`;
+        return `<div class="bg-white p-4 rounded-2xl border ${flowLocked ? "border-amber-200 bg-amber-50/20" : "border-slate-200/80"} shadow-xs flex flex-wrap items-center justify-between gap-3"><div><div class="flex flex-wrap items-center gap-1.5"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 text-[10px] font-bold uppercase">${k.kategori} • ${k.jumlah_soal} Soal • ${k.durasi_menit} Menit</span>${originBadge}</div><h4 class="text-sm font-extrabold text-slate-900 mt-1">${escapeHtml(k.judul)}</h4><p class="text-[11px] text-slate-500">Jadwal: ${k.waktu_buka || "-"} s.d. ${k.waktu_tutup || "-"}</p></div>${k.sudah_kerja ? `<div class="px-3.5 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-right"><span class="text-[10px] text-emerald-700 block font-bold">Skor Akhir</span><span class="text-lg font-extrabold text-emerald-800 tabular-nums">${scoreLabel}</span></div>` : locked ? `<div class="flex flex-wrap items-center gap-2"><span class="px-3 py-1.5 rounded-xl bg-rose-100 text-rose-800 text-xs font-bold">🔒 ${escapeHtml(lockReason)}</span>${flowLocked ? `<button type="button" onclick="openAlurForPertemuan(${Number(k.pertemuan_ke) || 1})" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl whitespace-nowrap">Buka Alur Belajar</button>` : ""}</div>` : `<button onclick="startCbtExam('${k.id_kuis}')" class="px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold rounded-xl">Mulai Kerjakan</button>`}</div>`;
       }).join("");
     }
 
@@ -4987,12 +5327,18 @@
       const linkedQuizIds = new Set(evalSteps.map(x => x.parsed.meta.ref_id).filter(Boolean));
       const evalInputItems = [];
       const seenEvalKeys = new Set();
+      const seenEvalBankKeys = new Set();
 
       activeQuizzes.filter(k => k.Kategori === "Evaluasi" || (linkedQuizIds.has(k.ID_Kuis) && k.Kategori !== "UTS" && k.Kategori !== "UAS")).forEach(k => {
         seenEvalKeys.add(k.ID_Kuis);
+        const bankRaw = String(k.ID_Bank_Soal || k.ID_Kuis || "").trim();
+        const pert = Number(k.Pertemuan_Ke) || 1;
+        seenEvalBankKeys.add(`${bankRaw}::${pert}`);
+        const normTitle = String(k.Judul_Kuis || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (normTitle) seenEvalBankKeys.add(`${bankRaw}::${normTitle}`);
         const cbt = hasilList.find(h => h.ID_Kuis === k.ID_Kuis && String(h.NIM) === String(m.nim));
         const curVal = manualMap[k.ID_Kuis] !== undefined ? manualMap[k.ID_Kuis] : (cbt ? cbt.Skor : "");
-        evalInputItems.push({ key: k.ID_Kuis, label: `P${k.Pertemuan_Ke || 1} • Evaluasi CBT: ${k.Judul_Kuis}`, curVal });
+        evalInputItems.push({ key: k.ID_Kuis, label: `P${pert} • Evaluasi CBT: ${k.Judul_Kuis}`, curVal });
       });
       evalSteps.forEach(({ mat, parsed }) => {
         const refId = parsed.meta.ref_id;
@@ -5010,7 +5356,18 @@
         ? `<p class="text-[11px] text-slate-400 col-span-2">Belum ada tahap Evaluasi pada Alur Pembelajaran atau slot Evaluasi terbit.</p>`
         : evalInputItems.map(item => `<div><label class="block text-[11px] font-bold text-slate-700 mb-1">${escapeHtml(item.label)}</label><input type="number" min="0" max="100" step="0.01" placeholder="Kosong / CBT" data-manual-kuis-id="${escapeHtml(item.key)}" value="${item.curVal}" class="w-full px-2.5 py-1.5 text-xs border border-sky-300 rounded-lg" /></div>`).join("");
 
-      const dailyKuis = activeQuizzes.filter(k => !seenEvalKeys.has(k.ID_Kuis) && (k.Kategori === "Pretest" || k.Kategori === "Posttest" || k.Kategori === "Kuis"));
+      const dailyKuis = activeQuizzes.filter(k => {
+        if (seenEvalKeys.has(k.ID_Kuis)) return false;
+        if (k.Kategori !== "Pretest" && k.Kategori !== "Posttest" && k.Kategori !== "Kuis") return false;
+        if (k.Kategori === "Kuis") {
+          const bankRaw = String(k.ID_Bank_Soal || k.ID_Kuis || "").trim();
+          const pert = Number(k.Pertemuan_Ke) || 1;
+          if (seenEvalBankKeys.has(`${bankRaw}::${pert}`)) return false;
+          const normTitle = String(k.Judul_Kuis || "").trim().toLowerCase().replace(/\s+/g, " ");
+          if (normTitle && seenEvalBankKeys.has(`${bankRaw}::${normTitle}`)) return false;
+        }
+        return true;
+      });
       document.getElementById("ujian-kuis-manual-list").innerHTML = dailyKuis.length === 0
         ? `<p class="text-[11px] text-slate-400 col-span-2">Belum ada slot Pretest/Posttest/Kuis Terpisah terbit.</p>`
         : dailyKuis.map(k => {
@@ -5049,22 +5406,63 @@
       showToast(res.message, "success"); await loadDashboardDosen();
     }
     function renderProgresCbtDashboard() {
+      renderDuplicateKuisBanners();
       const cbtCont = document.getElementById("cbt-pertemuan-table-container");
       const progCont = document.getElementById("progres-alur-mhs-container");
       if (!cbtCont || !progCont || !state.dosenData) return;
       const rekap = state.dosenData.rekap_nilai || [];
       const kpi = state.dosenData.kpi || {};
       const pFilter = document.getElementById("cbt-filter-pertemuan").value;
+      const r2 = v => Math.round(Number(v) * 100) / 100;
 
-      const avgItems = rekap.length > 0 ? Math.round((rekap.reduce((a, m) => a + (Number(m.cbt_total_item) || 0), 0) / rekap.length) * 10) / 10 : 0;
       const kpiAkhirEl = document.getElementById("cbt-kpi-akhir");
       const kpiEvalEl = document.getElementById("cbt-kpi-eval");
       const kpiSepEl = document.getElementById("cbt-kpi-terpisah");
       const kpiItemEl = document.getElementById("cbt-kpi-items");
-      if (kpiAkhirEl) kpiAkhirEl.textContent = kpi.rata_kuis ?? 0;
-      if (kpiEvalEl) kpiEvalEl.textContent = kpi.rata_evaluasi_alur !== null && kpi.rata_evaluasi_alur !== undefined && kpi.rata_evaluasi_alur !== 0 ? kpi.rata_evaluasi_alur : (rekap.some(m => m.rata_evaluasi_alur !== null && m.rata_evaluasi_alur !== undefined) ? (kpi.rata_evaluasi_alur ?? 0) : "-");
-      if (kpiSepEl) kpiSepEl.textContent = kpi.rata_kuis_terpisah !== null && kpi.rata_kuis_terpisah !== undefined && kpi.rata_kuis_terpisah !== 0 ? kpi.rata_kuis_terpisah : (rekap.some(m => m.rata_kuis_terpisah !== null && m.rata_kuis_terpisah !== undefined) ? (kpi.rata_kuis_terpisah ?? 0) : "-");
-      if (kpiItemEl) kpiItemEl.textContent = avgItems;
+      const kpiItemSubEl = document.getElementById("cbt-kpi-items-sub");
+
+      if (pFilter === "ALL") {
+        const totalItems = rekap.reduce((a, m) => a + (Number(m.cbt_total_item) || 0), 0);
+        const assessedMhsCount = rekap.filter(m => (Number(m.cbt_total_item) || 0) > 0).length;
+        if (kpiAkhirEl) kpiAkhirEl.textContent = kpi.rata_kuis ?? 0;
+        if (kpiEvalEl) kpiEvalEl.textContent = kpi.rata_evaluasi_alur !== null && kpi.rata_evaluasi_alur !== undefined && kpi.rata_evaluasi_alur !== 0 ? kpi.rata_evaluasi_alur : (rekap.some(m => m.rata_evaluasi_alur !== null && m.rata_evaluasi_alur !== undefined) ? (kpi.rata_evaluasi_alur ?? 0) : "-");
+        if (kpiSepEl) kpiSepEl.textContent = kpi.rata_kuis_terpisah !== null && kpi.rata_kuis_terpisah !== undefined && kpi.rata_kuis_terpisah !== 0 ? kpi.rata_kuis_terpisah : (rekap.some(m => m.rata_kuis_terpisah !== null && m.rata_kuis_terpisah !== undefined) ? (kpi.rata_kuis_terpisah ?? 0) : "-");
+        if (kpiItemEl) kpiItemEl.textContent = totalItems;
+        if (kpiItemSubEl) kpiItemSubEl.textContent = `${assessedMhsCount} dari ${rekap.length} mahasiswa dinilai`;
+      } else {
+        const akhirPerMhs = [];
+        const evalPerMhs = [];
+        const sepPerMhs = [];
+        let filteredItemsTotal = 0;
+        let filteredAssessedCount = 0;
+        rekap.forEach(m => {
+          const dList = (m.cbt_pertemuan_details || []).filter(d => String(d.pertemuan) === pFilter);
+          const mPool = [];
+          const mEval = [];
+          const mSep = [];
+          dList.forEach(d => {
+            if (d.pre_post_avg !== null && d.pre_post_avg !== undefined) mPool.push(Number(d.pre_post_avg));
+            (d.evaluasi_alur || []).forEach(ev => {
+              if (ev.skor !== null && ev.skor !== undefined) { mPool.push(Number(ev.skor)); mEval.push(Number(ev.skor)); }
+            });
+            (d.kuis_harian || []).forEach(kh => {
+              if (kh.skor !== null && kh.skor !== undefined) { mPool.push(Number(kh.skor)); mSep.push(Number(kh.skor)); }
+            });
+          });
+          if (mPool.length > 0) {
+            filteredItemsTotal += mPool.length;
+            filteredAssessedCount++;
+            akhirPerMhs.push(mPool.reduce((a, b) => a + b, 0) / mPool.length);
+          }
+          if (mEval.length > 0) evalPerMhs.push(mEval.reduce((a, b) => a + b, 0) / mEval.length);
+          if (mSep.length > 0) sepPerMhs.push(mSep.reduce((a, b) => a + b, 0) / mSep.length);
+        });
+        if (kpiAkhirEl) kpiAkhirEl.textContent = akhirPerMhs.length > 0 ? r2(akhirPerMhs.reduce((a, b) => a + b, 0) / akhirPerMhs.length) : 0;
+        if (kpiEvalEl) kpiEvalEl.textContent = evalPerMhs.length > 0 ? r2(evalPerMhs.reduce((a, b) => a + b, 0) / evalPerMhs.length) : "-";
+        if (kpiSepEl) kpiSepEl.textContent = sepPerMhs.length > 0 ? r2(sepPerMhs.reduce((a, b) => a + b, 0) / sepPerMhs.length) : "-";
+        if (kpiItemEl) kpiItemEl.textContent = filteredItemsTotal;
+        if (kpiItemSubEl) kpiItemSubEl.textContent = `P${pFilter}: ${filteredAssessedCount} dari ${rekap.length} mahasiswa dinilai`;
+      }
 
       cbtCont.innerHTML = `<table class="w-full text-left text-xs tabular-nums"><thead class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold"><tr><th class="p-3">NIM &amp; Nama</th><th class="p-3">Pretest / Posttest</th><th class="p-3">Evaluasi Alur Pembelajaran</th><th class="p-3">Kuis Terpisah</th><th class="p-3 text-center">Akhir Kuis CBT</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-slate-100">${rekap.map(m => {
         const details = (m.cbt_pertemuan_details || []).filter(d => pFilter === "ALL" || String(d.pertemuan) === pFilter);
@@ -5079,7 +5477,14 @@
         const kuisHtml = kuisEntries.length === 0
           ? '<span class="text-slate-400">-</span>'
           : kuisEntries.map(kh => `<span class="inline-block mr-1 mb-1 px-2 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-900 text-[11px]"><b>P${kh.p}</b> ${escapeHtml(kh.judul)}: <b>${kh.skor ?? '-'}</b>${kh.source ? ` <span class="text-[10px] text-purple-700">(${kh.source})</span>` : ""}</span>`).join("");
-        return `<tr class="hover:bg-slate-50"><td class="p-3"><b>${escapeHtml(m.nama)}</b><div class="text-[11px] font-mono-code text-slate-500">${m.nim}</div></td><td class="p-3">${prePostHtml}</td><td class="p-3">${evalHtml}</td><td class="p-3">${kuisHtml}</td><td class="p-3 text-center"><span class="font-extrabold text-purple-800 text-sm">${m.rata_kuis}</span><div class="text-[10px] text-slate-500">${m.cbt_total_item ?? 0} item</div></td><td class="p-3 text-right"><button type="button" onclick="openUjianModalByNim('${escapeHtml(m.nim)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg">Input / Edit</button></td></tr>`;
+        const rowVals = details.flatMap(d => [
+          ...(d.pre_post_avg !== null && d.pre_post_avg !== undefined ? [Number(d.pre_post_avg)] : []),
+          ...(d.evaluasi_alur || []).filter(e => e.skor !== null && e.skor !== undefined).map(e => Number(e.skor)),
+          ...(d.kuis_harian || []).filter(k => k.skor !== null && k.skor !== undefined).map(k => Number(k.skor))
+        ]);
+        const rowScore = pFilter === "ALL" ? m.rata_kuis : (rowVals.length > 0 ? r2(rowVals.reduce((a, b) => a + b, 0) / rowVals.length) : 0);
+        const rowItems = pFilter === "ALL" ? (m.cbt_total_item ?? 0) : rowVals.length;
+        return `<tr class="hover:bg-slate-50"><td class="p-3"><b>${escapeHtml(m.nama)}</b><div class="text-[11px] font-mono-code text-slate-500">${m.nim}</div></td><td class="p-3">${prePostHtml}</td><td class="p-3">${evalHtml}</td><td class="p-3">${kuisHtml}</td><td class="p-3 text-center"><span class="font-extrabold text-purple-800 text-sm">${rowScore}</span><div class="text-[10px] text-slate-500">${rowItems} item</div></td><td class="p-3 text-right"><button type="button" onclick="openUjianModalByNim('${escapeHtml(m.nim)}')" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg">Input / Edit</button></td></tr>`;
       }).join("")}</tbody></table>`;
 
       const materiList = state.dosenData.materi_list || [];
@@ -5651,6 +6056,7 @@
       showToast(res.message, "success"); await loadDashboardMahasiswa();
     }
     function openSubmitTugasModal(t) {
+      if (t.terkunci_alur) return showToast(t.alasan_kunci_alur || "Selesaikan tahap alur belajar sebelumnya terlebih dahulu.", "error");
       if (t.deadline_terkunci) return showToast(t.alasan_kunci || "Tenggat waktu tugas telah berakhir & terkunci.", "error");
       document.getElementById("submit-id-tugas").value = t.id_tugas;
       document.getElementById("submit-link-karya").value = t.link_karya || "";
