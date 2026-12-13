@@ -1784,6 +1784,10 @@
           <textarea id="md-mhs-batch" rows="3" placeholder="2024101, Siti Aminah, Kelas 1F, 1234&#10;2024102, Budi Santoso, Kelas 1F, 1234" class="w-full px-3 py-2 text-xs bg-white border border-indigo-300 rounded-lg font-mono-code"></textarea>
           <div class="flex justify-end"><button type="button" onclick="submitImportMahasiswaBatch()" class="px-3.5 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-lg">Impor Daftar Mahasiswa</button></div>
         </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="retryBerkasMahasiswa()" class="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-lg">Coba Ulang Berkas Tertunda</button>
+          <p id="md-mhs-berkas-status" role="status" class="text-xs text-amber-800"></p>
+        </div>
         <div id="md-mhs-list" class="max-h-60 overflow-y-auto divide-y divide-slate-200 border border-slate-200 rounded-xl"></div>
       </div>
     </div>
@@ -5717,7 +5721,22 @@
       const res = await callApi("importMahasiswaBatch", { mahasiswa_list }, "Mengimpor batch mahasiswa...");
       document.getElementById("md-mhs-batch").value = ""; showToast(res.message, "success"); await loadDashboardDosen(); renderMasterDataLists();
     }
-    function hapusMasterMahasiswa(nim) { showConfirmModal("Hapus Mahasiswa?", `Hapus data NIM ${nim}?`, async () => { const res = await callApi("hapusMahasiswa", { nim }, "Menghapus..."); showToast(res.message, "success"); await loadDashboardDosen(); renderMasterDataLists(); }); }
+    function tampilkanStatusBerkasMahasiswa(res) {
+      document.getElementById("md-mhs-berkas-status").textContent = [res.detail, res.warning].filter(Boolean).join(" ");
+      showToast(res.warning || res.message, res.warning ? "error" : "success");
+    }
+    async function retryBerkasMahasiswa() {
+      const res = await callApi("retryHapusBerkasMahasiswa", {}, "Memeriksa berkas tertunda...");
+      tampilkanStatusBerkasMahasiswa(res);
+    }
+    function hapusMasterMahasiswa(nim) {
+      showConfirmModal("Hapus Mahasiswa dan Aktivitas?", `Hapus NIM ${nim} beserta aktivitas pribadi di seluruh kelas? Lakukan saat mahasiswa tidak sedang menggunakan aplikasi. Tugas kelompok dan balasan orang lain dipertahankan. Agregat EDOM anonim tetap ada. Berkas individu yang tidak dirujuk data lain akan dihapus.`, async () => {
+        const res = await callApi("hapusMahasiswa", { nim }, "Menghapus mahasiswa dan aktivitas...");
+        tampilkanStatusBerkasMahasiswa(res);
+        await loadDashboardDosen();
+        renderMasterDataLists();
+      });
+    }
 
     function openKelompokDinamisModal() { renderKelompokDinamisRows(); openModal("modal-kelompok-dinamis"); }
     function renderKelompokDinamisRows() {
@@ -7236,7 +7255,7 @@
       );
       const simulationComplete = Boolean(curDetail.submitted);
       const hasMainDiscussionPost = (vccn.diskusi_list || []).some(d =>
-        String(d.NIM).trim() === String(profil.nim).trim() && (!d.Parent_ID || String(d.Parent_ID).trim() === "")
+        String(d.NIM).trim() === String(profil.nim).trim() && String(d.Layar_Diskusi || "") !== "4" && (!d.Parent_ID || String(d.Parent_ID).trim() === "")
       );
       const sys = systems.find(s => s.id === state.vccnState.activeSystemId) || systems[0];
       const logs = Array.isArray(vccn.my_logs) ? vccn.my_logs : [];
@@ -7341,7 +7360,7 @@
         if (!vccn.akses_layar_4?.allowed) return showToast(vccn.akses_layar_4?.reason || "Layar 4 terkunci.", "error");
         const diskusi = vccn.diskusi_list || [];
         const nim = state.mhsData?.profil?.nim;
-        const hasMain = diskusi.some(d => String(d.NIM).trim() === String(nim).trim() && (!d.Parent_ID || String(d.Parent_ID).trim() === ""));
+        const hasMain = diskusi.some(d => String(d.NIM).trim() === String(nim).trim() && String(d.Layar_Diskusi || "") !== "4" && (!d.Parent_ID || String(d.Parent_ID).trim() === ""));
         if (!hasMain) return showToast("Selesaikan dulu respons utama pada Layar 3 sebelum membuka Layar 4.", "error");
       }
       state.vccnState.mhsScreen = screenNum;
@@ -7564,6 +7583,7 @@
       const nim = state.mhsData?.profil?.nim;
       const hasMainPost = diskusiList.some(d =>
         String(d.NIM).trim() === String(nim).trim() &&
+        String(d.Layar_Diskusi || "") !== "4" &&
         (!d.Parent_ID || String(d.Parent_ID).trim() === "")
       );
       return `
