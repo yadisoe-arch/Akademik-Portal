@@ -2409,6 +2409,9 @@
           if (pingRes.status === 404) {
             return "Supabase Edge Function tidak ditemukan (HTTP 404). Pastikan nama fungsi 'portal-api' sudah di-deploy di Supabase.";
           }
+          if (pingRes.ok) {
+            return `Server merespons GET (HTTP ${pingRes.status}), tetapi permintaan POST gagal. Periksa pesan kesalahan dan log Edge Function, serta koneksi/CORS browser.`;
+          }
           return `Gagal memanggil Supabase Edge Function (HTTP ${pingRes.status}): ${txt.slice(0, 140)}`;
         } catch (e) {
           return "Gagal terhubung ke Supabase Edge Function (CORS/Jaringan). Pastikan fungsi portal-api sudah di-deploy dan Verify JWT dimatikan.";
