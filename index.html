@@ -68,7 +68,7 @@
             </div>
             <div class="min-w-0">
               <h1 id="login-campus-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight truncate">Portal Akademik & LMS</h1>
-              <p class="text-xs text-slate-500">Presensi, Alur 7 Aktivitas Pembelajaran, CBT &amp; Penilaian v2.8</p>
+              <p class="text-xs text-slate-500">Presensi, Alur 7 Aktivitas Pembelajaran, CBT &amp; Penilaian, VCCN</p>
             </div>
           </div>
           <button id="btn-login-config-gear" type="button" onclick="toggleLoginConfigBox()" title="Pengaturan Server Khusus Admin / Dosen" class="p-2 text-slate-500 hover:text-sky-600 hover:bg-sky-50 rounded-xl border border-slate-200 transition shrink-0">
@@ -145,7 +145,7 @@
                   Reset Default
                 </button>
               </div>
-              <span class="text-[10px] font-semibold text-slate-400">v2.7</span>
+              <span class="text-[10px] font-semibold text-slate-400">v2.8</span>
             </div>
             <p id="api-connection-status" class="text-[11px] text-slate-500 leading-snug">Status: Belum diuji</p>
             <p class="text-[10px] text-slate-500 leading-snug">
@@ -153,7 +153,7 @@
             </p>
           </div>
           <div id="file-protocol-warning" class="hidden p-2.5 bg-sky-50 border border-sky-200 rounded-lg text-[11px] text-sky-900 leading-relaxed">
-            <b>Mode Uji Lokal (file://):</b> Dapat langsung menguji koneksi ke Google Apps Script sebelum hosting, selama backend <code class="font-mono-code">code.gs v2.7</code> sudah ter-deploy (<code class="font-mono-code">Anyone</code>) dan merespons JSON.
+            <b>Mode Uji Lokal (file://):</b> Dapat langsung menguji koneksi ke Google Apps Script sebelum hosting, selama backend <code class="font-mono-code">code.gs v2.8</code> sudah ter-deploy (<code class="font-mono-code">Anyone</code>) dan merespons JSON.
           </div>
         </div>
 
@@ -3663,6 +3663,7 @@
       "Penilaian dan umpan balik diberikan secara jelas dan adil.",
       "Pembelajaran mendukung pencapaian kemampuan mata kuliah."
     ];
+    let edomDosenView = { scope: null, namaMk: "", surveys: [] };
 
     function edomScope(isDosen) {
       return isDosen
@@ -3671,14 +3672,108 @@
     }
 
     async function openEdomDosen() {
-      const result = await callApi("edomDaftar", edomScope(true), "Memuat EDOM...");
+      const scope = edomScope(true);
+      const namaMk = document.getElementById("dosen-select-mk").selectedOptions[0]?.textContent || scope.id_mk;
+      const result = await callApi("edomDaftar", scope, "Memuat EDOM...");
+      edomDosenView = { scope, namaMk, surveys: result.surveys };
       const content = document.getElementById("edom-content");
-      content.innerHTML = `<p class="text-xs text-slate-600">Buka pada akhir semester. Hasil hanya berupa rata-rata dan hanya tersedia setelah ditutup dengan minimal 5 responden. Periode yang ditutup tidak dapat dibuka kembali.</p>
+      content.innerHTML = `<p class="text-xs text-slate-600">Mata kuliah: <b>${escapeHtml(namaMk)}</b> • Kelas: <b>${escapeHtml(scope.kelas)}</b>. Hasil hanya berupa rata-rata dan hanya tersedia setelah ditutup dengan minimal 5 responden.</p>
+        <p class="text-xs text-slate-600 mt-1">Pilih periode yang sudah ditutup untuk mengunduh atau menghapusnya. Periode yang dihapus dapat dibuat kembali, tetapi hasil dan partisipasi lama tidak dapat dipulihkan.</p>
         <form onsubmit="bukaEdom(event)" class="flex gap-2 my-3"><input id="edom-periode" maxlength="100" required placeholder="Contoh: Ganjil 2026/2027" class="flex-1 border rounded-lg px-2 py-2 text-xs"><button class="px-3 py-2 bg-indigo-700 text-white rounded-lg text-xs font-bold">Buka EDOM</button></form>
-        <div class="space-y-3">${result.surveys.map(s => `<div class="border rounded-xl p-3 text-xs"><b>${escapeHtml(s.periode)}</b> • ${escapeHtml(s.status)}
+        <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+          <label class="flex items-center gap-1 font-bold"><input id="edom-pilih-semua" type="checkbox" onchange="pilihSemuaEdom(this.checked)"> Pilih semua yang ditutup</label>
+          <button type="button" onclick="unduhEdomCsv()" class="px-2.5 py-1.5 bg-emerald-700 text-white rounded-lg font-bold">Unduh CSV</button>
+          <button type="button" onclick="cetakEdomPdf()" class="px-2.5 py-1.5 bg-slate-700 text-white rounded-lg font-bold">Cetak / Simpan PDF</button>
+          <button type="button" onclick="hapusEdomTerpilih()" class="px-2.5 py-1.5 bg-rose-700 text-white rounded-lg font-bold">Hapus terpilih</button>
+        </div>
+        <p id="edom-export-info" role="status" class="text-xs text-amber-800 mb-2"></p>
+        <div class="space-y-3">${result.surveys.map(s => `<div class="border rounded-xl p-3 text-xs">${s.status === "Tutup" ? `<label class="inline-flex items-center gap-2"><input type="checkbox" data-edom-id="${escapeHtml(s.id)}" onchange="sinkronkanPilihSemuaEdom()"><b>${escapeHtml(s.periode)}</b></label>` : `<b>${escapeHtml(s.periode)}</b>`} • ${escapeHtml(s.status)}
           ${s.status === "Buka" ? `<button type="button" data-id="${escapeHtml(s.id)}" onclick="tutupEdom(this.dataset.id)" class="ml-2 px-2 py-1 bg-rose-100 text-rose-800 rounded font-bold">Tutup permanen</button>` : s.rata ? `<p class="mt-2">${s.jumlah} responden</p><ol class="list-decimal pl-5 mt-1">${s.rata.map((value, i) => `<li>${escapeHtml(EDOM_PERTANYAAN[i])} <b>${value} / 5</b></li>`).join("")}</ol>` : `<p class="mt-2">Hasil tidak tersedia: kurang dari 5 responden.</p>`}
         </div>`).join("") || '<p class="text-xs text-slate-500">Belum ada EDOM.</p>'}</div>`;
       openModal("modal-edom");
+    }
+
+    function pilihSemuaEdom(checked) {
+      document.querySelectorAll("#edom-content input[data-edom-id]").forEach(input => { input.checked = checked; });
+      sinkronkanPilihSemuaEdom();
+    }
+
+    function sinkronkanPilihSemuaEdom() {
+      const inputs = Array.from(document.querySelectorAll("#edom-content input[data-edom-id]"));
+      const jumlah = inputs.filter(input => input.checked).length;
+      const all = document.getElementById("edom-pilih-semua");
+      all.checked = inputs.length > 0 && jumlah === inputs.length;
+      all.indeterminate = jumlah > 0 && jumlah < inputs.length;
+    }
+
+    function edomTerpilih(harusAdaHasil = false) {
+      const ids = new Set(Array.from(document.querySelectorAll("#edom-content input[data-edom-id]:checked"), input => input.dataset.edomId));
+      const selected = edomDosenView.surveys.filter(s => s.status === "Tutup" && ids.has(s.id));
+      if (!selected.length) {
+        showToast("Pilih sedikitnya satu periode EDOM yang sudah ditutup.", "error");
+        return null;
+      }
+      if (harusAdaHasil) {
+        const tersedia = selected.filter(s => Array.isArray(s.rata));
+        const dilewati = selected.length - tersedia.length;
+        const info = document.getElementById("edom-export-info");
+        info.textContent = dilewati ? `${dilewati} periode tidak disertakan karena hasilnya belum memenuhi minimal 5 responden.` : "";
+        if (!tersedia.length) {
+          showToast("Tidak ada hasil yang dapat diunduh: minimal 5 responden diperlukan.", "error");
+          return null;
+        }
+        if (dilewati) showToast(info.textContent, "info");
+        return tersedia;
+      }
+      return selected;
+    }
+
+    function unduhEdomCsv() {
+      const selected = edomTerpilih(true);
+      if (!selected) return;
+      const { scope, namaMk } = edomDosenView;
+      const rows = [["Kode MK", "Mata Kuliah", "Kelas", "Periode", "Jumlah Responden", "No", "Pertanyaan", "Rata-rata (1-5)"]];
+      selected.forEach(s => EDOM_PERTANYAAN.forEach((question, i) =>
+        rows.push([scope.id_mk, namaMk, scope.kelas, s.periode, s.jumlah, i + 1, question, s.rata[i]])
+      ));
+      const cell = value => {
+        let text = String(value ?? "");
+        if (/^[\s]*[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+      const blob = new Blob(["\uFEFF" + rows.map(row => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = "Hasil_EDOM.csv"; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function cetakEdomPdf() {
+      const selected = edomTerpilih(true);
+      if (!selected) return;
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) return showToast("Izinkan pop-up untuk menyimpan PDF EDOM.", "error");
+      const { scope, namaMk } = edomDosenView;
+      const e = escapeHtml;
+      const pages = selected.map(s => `<section><h1>Hasil Evaluasi Pembelajaran (EDOM)</h1>
+        <p><b>Mata kuliah:</b> ${e(namaMk)} (${e(scope.id_mk)})<br><b>Kelas:</b> ${e(scope.kelas)}<br><b>Periode:</b> ${e(s.periode)}<br><b>Jumlah responden:</b> ${e(s.jumlah)}</p>
+        <table><thead><tr><th>No.</th><th>Pertanyaan</th><th>Rata-rata / 5</th></tr></thead><tbody>${EDOM_PERTANYAAN.map((question, i) => `<tr><td>${i + 1}</td><td>${e(question)}</td><td>${e(s.rata[i])}</td></tr>`).join("")}</tbody></table>
+        <p>Hasil berupa agregat anonim, bukan jawaban individu.</p></section>`).join("");
+      printWindow.document.open();
+      printWindow.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Hasil EDOM</title><style>body{font:12px Arial,sans-serif;margin:24px;color:#111}h1{text-align:center;font-size:18px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #444;padding:6px;text-align:left}section{break-after:page}section:last-child{break-after:auto}@media print{button{display:none}body{margin:0}}</style></head><body><button onclick="window.print()">Cetak / Simpan sebagai PDF</button>${pages}</body></html>`);
+      printWindow.document.close();
+    }
+
+    function hapusEdomTerpilih() {
+      const selected = edomTerpilih();
+      if (!selected) return;
+      const scope = { ...edomDosenView.scope };
+      const ids = selected.map(s => s.id);
+      showConfirmModal("Hapus EDOM secara permanen?", `Hapus ${ids.length} periode EDOM yang dipilih pada ${edomDosenView.namaMk}, kelas ${scope.kelas}? Hasil dan catatan partisipasi akan dihapus permanen dan tidak dapat dipulihkan.`, async () => {
+        const res = await callApi("edomHapus", { ...scope, id_edom_list: ids }, "Menghapus EDOM...");
+        showToast(res.message, "success");
+        await openEdomDosen();
+      });
     }
 
     async function bukaEdom(event) {
