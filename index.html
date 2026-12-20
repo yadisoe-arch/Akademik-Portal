@@ -409,6 +409,15 @@
         </div>
 
         <div id="dpanel-absensi" class="hidden p-4 sm:p-6 space-y-4">
+          <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-2">
+            <p class="text-xs font-bold text-rose-900">Hapus sesi pertemuan yang batal</p>
+            <p class="text-xs text-rose-800">Pilih sesi pada mata kuliah dan kelas aktif. Seluruh presensi sesi tersebut (termasuk Hadir, Izin, Sakit, dan Alpa) akan terhapus.</p>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <label class="font-bold"><input id="absen-pilih-semua" type="checkbox" onchange="pilihSemuaSesiAbsen(this.checked)"> Pilih semua sesi</label>
+              <button type="button" onclick="hapusSesiAbsenTerpilih()" class="px-3 py-1 bg-rose-700 text-white rounded-lg font-bold">Hapus sesi terpilih</button>
+            </div>
+            <div id="daftar-sesi-hapus" class="max-h-40 overflow-y-auto grid sm:grid-cols-2 gap-1"></div>
+          </div>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <p class="text-xs text-slate-500">Klik sel pertemuan (<b class="text-emerald-700">H</b>/<b class="text-sky-700">I</b>/<b class="text-amber-700">S</b>/<b class="text-rose-700">A</b>) untuk mengubah status manual.</p>
             <div class="flex items-center gap-2 text-[11px] font-bold">
@@ -1799,27 +1808,34 @@
       <div class="flex items-center justify-between">
         <div>
           <h3 class="text-base font-extrabold text-slate-900">Pembagian Kelompok Dinamis (Per MK / Per Pertemuan)</h3>
-          <p class="text-xs text-slate-500">Atur kelompok yang sama untuk seluruh MK atau berbeda khusus pada pertemuan tertentu.</p>
+          <p class="text-xs text-slate-500">Atur kelompok default untuk MK dan kelas aktif atau khusus pertemuan tertentu.</p>
         </div>
         <button onclick="closeModal('modal-kelompok-dinamis')" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-amber-50 border border-amber-200 rounded-xl">
         <div class="flex items-center gap-2">
           <label class="text-xs font-bold text-amber-950">Lingkup:</label>
-          <select id="kel-lingkup-pertemuan" onchange="renderKelompokDinamisRows()" class="px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg font-bold">
+          <select id="kel-lingkup-pertemuan" onchange="ubahLingkupKelompok()" class="px-2.5 py-1.5 text-xs bg-white border border-amber-300 rounded-lg font-bold">
             <option value="SEMUA">Default MK (Semua Pertemuan)</option>
             <option value="1">Khusus Pertemuan 1</option><option value="2">Khusus Pertemuan 2</option><option value="3">Khusus Pertemuan 3</option>
             <option value="4">Khusus Pertemuan 4</option><option value="5">Khusus Pertemuan 5</option><option value="6">Khusus Pertemuan 6</option>
             <option value="7">Khusus Pertemuan 7</option><option value="8">Khusus Pertemuan 8</option>
+            <option value="MANUAL">Nomor pertemuan lain...</option>
           </select>
+          <input id="kel-pertemuan-manual" type="number" min="1" max="999999" step="1" placeholder="Nomor pertemuan" aria-label="Nomor pertemuan" oninput="renderKelompokDinamisRows()" class="hidden w-28 px-2 py-1.5 text-xs bg-white border border-amber-300 rounded-lg" />
         </div>
         <div class="flex items-center gap-2">
           <input id="kel-auto-jumlah" type="number" min="2" max="15" value="4" class="w-14 px-2 py-1.5 text-xs bg-white border border-amber-300 rounded-lg text-center font-bold" />
           <button type="button" onclick="submitAcakKelompokOtomatis()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg">Acak &amp; Bagi Otomatis</button>
         </div>
       </div>
+      <p class="text-xs text-amber-900">Perubahan atau reset dapat mengubah kelompok penerima tugas dan nilai yang sudah ada. Simpan perubahan sebelum mengekspor atau menampilkan hasil.</p>
       <div id="kel-mapping-rows" class="space-y-2 max-h-72 overflow-y-auto"></div>
-      <div class="flex justify-end gap-2 pt-2 border-t border-slate-200">
+      <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+        <button type="button" onclick="unduhKelompokCsv()" class="px-3 py-2 bg-emerald-700 text-white text-xs font-bold rounded-xl">Unduh CSV</button>
+        <button type="button" onclick="tampilkanKelompok(true)" class="px-3 py-2 bg-slate-700 text-white text-xs font-bold rounded-xl">Cetak / Simpan PDF</button>
+        <button type="button" onclick="tampilkanKelompok(false)" class="px-3 py-2 bg-indigo-700 text-white text-xs font-bold rounded-xl">Tampilkan di Proyektor</button>
+        <button type="button" onclick="resetKelompokDinamis()" class="px-3 py-2 bg-rose-100 text-rose-800 text-xs font-bold rounded-xl">Reset lingkup</button>
         <button type="button" onclick="closeModal('modal-kelompok-dinamis')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Tutup</button>
         <button type="button" onclick="submitKelompokMappingManual()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl">Simpan Pembagian Kelompok</button>
       </div>
@@ -3082,6 +3098,11 @@
 
     function renderMatriksAbsensi() {
       const { sesi_list, absensi_logs, rekap_nilai } = state.dosenData;
+      document.getElementById("absen-pilih-semua").checked = false;
+      document.getElementById("absen-pilih-semua").indeterminate = false;
+      document.getElementById("daftar-sesi-hapus").innerHTML = sesi_list.map(s =>
+        `<label class="flex items-center gap-2 text-xs text-slate-800"><input type="checkbox" data-hapus-sesi="${escapeHtml(s.ID_Sesi)}" onchange="sinkronPilihSesiAbsen()"><span>P${escapeHtml(s.Pertemuan_Ke)} • ${escapeHtml(s.Tanggal)} • ${escapeHtml(s.Status_Sesi)} • ${absensi_logs.filter(a => a.ID_Sesi === s.ID_Sesi).length} presensi</span></label>`
+      ).join("") || '<p class="text-xs text-slate-500">Belum ada sesi pada kelas ini.</p>';
       const thead = document.getElementById("thead-matriks-absen");
       const tbody = document.getElementById("tbody-matriks-absen");
       let headHtml = `<tr><th class="p-3 sticky left-0 bg-slate-100 z-10">Mahasiswa</th>`;
@@ -3099,6 +3120,33 @@
         rowHtml += `<td class="p-3 text-center font-bold ${m.layak_uas ? 'text-emerald-600' : 'text-rose-600'}">${m.persen_absen}%</td><td class="p-3 text-center"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${m.layak_uas ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">${m.layak_uas ? 'Layak' : 'Tidak Layak'}</span></td>`;
         return `<tr>${rowHtml}</tr>`;
       }).join("");
+    }
+
+    function pilihSemuaSesiAbsen(checked) {
+      document.querySelectorAll("#daftar-sesi-hapus input[data-hapus-sesi]").forEach(input => { input.checked = checked; });
+      sinkronPilihSesiAbsen();
+    }
+
+    function sinkronPilihSesiAbsen() {
+      const inputs = Array.from(document.querySelectorAll("#daftar-sesi-hapus input[data-hapus-sesi]"));
+      const count = inputs.filter(input => input.checked).length;
+      const all = document.getElementById("absen-pilih-semua");
+      all.checked = inputs.length > 0 && count === inputs.length;
+      all.indeterminate = count > 0 && count < inputs.length;
+    }
+
+    function hapusSesiAbsenTerpilih() {
+      const ids = Array.from(document.querySelectorAll("#daftar-sesi-hapus input[data-hapus-sesi]:checked"), input => input.dataset.hapusSesi);
+      if (!ids.length) return showToast("Pilih sedikitnya satu sesi yang batal.", "error");
+      const sesi = state.dosenData.sesi_list.filter(s => ids.includes(String(s.ID_Sesi)));
+      const logs = state.dosenData.absensi_logs.filter(a => ids.includes(String(a.ID_Sesi))).length;
+      const scope = { id_mk: document.getElementById("dosen-select-mk").value, kelas: document.getElementById("dosen-select-kelas").value };
+      const label = sesi.map(s => `P${s.Pertemuan_Ke} (${s.Tanggal})`).join(", ");
+      showConfirmModal("Hapus sesi presensi permanen?", `Hapus ${ids.length} sesi kelas ${scope.kelas}: ${label}? Seluruh ${logs} catatan presensi ikut dihapus, termasuk Hadir/Izin/Sakit/Alpa. Nilai kehadiran dan akses kuis wajib hadir dapat berubah.`, async () => {
+        const res = await callApi("hapusSesiAbsensiBatch", { ...scope, id_sesi_list: ids }, "Menghapus sesi presensi...");
+        showToast(res.message, "success");
+        await loadDashboardDosen();
+      });
     }
 
     function parseStepMeta(materi) {
@@ -5468,7 +5516,7 @@
     function copyStudentShareUrl() { navigator.clipboard.writeText(document.getElementById("share-student-url").value); showToast("Tautan portal mahasiswa disalin!", "success"); }
 
     function openBukaSesiModal() {
-      document.getElementById("input-sesi-pertemuan").value = (state.dosenData.sesi_list || []).length + 1;
+      document.getElementById("input-sesi-pertemuan").value = Math.max(0, ...(state.dosenData.sesi_list || []).map(s => Number(s.Pertemuan_Ke) || 0)) + 1;
       document.getElementById("input-sesi-tanggal").value = new Date().toISOString().slice(0, 10);
       document.getElementById("input-sesi-durasi").value = "";
       openModal("modal-buka-sesi");
@@ -5833,42 +5881,112 @@
       });
     }
 
-    function openKelompokDinamisModal() { renderKelompokDinamisRows(); openModal("modal-kelompok-dinamis"); }
+    function openKelompokDinamisModal() { ubahLingkupKelompok(); openModal("modal-kelompok-dinamis"); }
+    function lingkupKelompok() {
+      const selected = document.getElementById("kel-lingkup-pertemuan").value;
+      if (selected !== "MANUAL") return selected;
+      const value = document.getElementById("kel-pertemuan-manual").value.trim();
+      return /^[1-9]\d{0,5}$/.test(value) ? value : null;
+    }
+    function ubahLingkupKelompok() {
+      document.getElementById("kel-pertemuan-manual").classList.toggle("hidden", document.getElementById("kel-lingkup-pertemuan").value !== "MANUAL");
+      renderKelompokDinamisRows();
+    }
+    function dataLingkupKelompok() {
+      const lingkup = lingkupKelompok();
+      if (!lingkup) { showToast("Isi nomor pertemuan berupa bilangan bulat 1–999999.", "error"); return null; }
+      const id_mk = document.getElementById("dosen-select-mk").value;
+      const kelas = document.getElementById("dosen-select-kelas").value;
+      if (!id_mk || !kelas) { showToast("Pilih mata kuliah dan kelas.", "error"); return null; }
+      return { id_mk, kelas, pertemuan_ke: lingkup };
+    }
     function renderKelompokDinamisRows() {
       const mkId = document.getElementById("dosen-select-mk").value;
       const kelas = document.getElementById("dosen-select-kelas").value;
-      const lingkup = document.getElementById("kel-lingkup-pertemuan").value;
+      const lingkup = lingkupKelompok();
       const pertArg = lingkup === "SEMUA" ? undefined : Number(lingkup);
       const list = state.dosenData?.rekap_nilai || [];
       const container = document.getElementById("kel-mapping-rows");
+      if (!lingkup) { container.innerHTML = '<p class="text-xs text-amber-800">Masukkan nomor pertemuan 1–999999.</p>'; return; }
       if (list.length === 0) { container.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">Belum ada mahasiswa di kelas ini.</p>`; return; }
-      const options = Array.from({ length: 12 }, (_, i) => `Kelompok ${i + 1}`);
+      const options = Array.from({ length: 15 }, (_, i) => `Kelompok ${i + 1}`);
       container.innerHTML = list.map(m => {
         const curr = resolveStudentGroupClient(mkId, kelas, pertArg, m.nim, m.kelompok);
-        return `<div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"><div><b>${escapeHtml(m.nama)}</b> <span class="font-mono-code text-slate-500">(${m.nim})</span></div><select data-kel-nim="${m.nim}" class="kel-assign-sel px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-bold">${options.map(g => `<option value="${g}" ${curr === g ? "selected" : ""}>${g}</option>`).join("")}</select></div>`;
+        const choices = options.includes(curr) ? options : [curr, ...options];
+        return `<div class="flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs"><div><b>${escapeHtml(m.nama)}</b> <span class="font-mono-code text-slate-500">(${escapeHtml(m.nim)})</span></div><select data-kel-nim="${escapeHtml(m.nim)}" class="kel-assign-sel px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg font-bold">${choices.map(g => `<option value="${escapeHtml(g)}" ${curr === g ? "selected" : ""}>${escapeHtml(g)}</option>`).join("")}</select></div>`;
       }).join("");
     }
-    async function submitAcakKelompokOtomatis() {
-      const res = await callApi("acakKelompokOtomatis", {
-        id_mk: document.getElementById("dosen-select-mk").value,
-        kelas: document.getElementById("dosen-select-kelas").value,
-        pertemuan_ke: document.getElementById("kel-lingkup-pertemuan").value,
-        jumlah_kelompok: Number(document.getElementById("kel-auto-jumlah").value) || 4
-      }, "Membagi kelompok acak...");
-      showToast(res.message, "success"); await loadDashboardDosen(); renderKelompokDinamisRows();
+    function submitAcakKelompokOtomatis() {
+      const scope = dataLingkupKelompok();
+      if (!scope) return;
+      const jumlah = Number(document.getElementById("kel-auto-jumlah").value);
+      if (!Number.isInteger(jumlah) || jumlah < 2 || jumlah > 15) return showToast("Jumlah kelompok harus antara 2 dan 15.", "error");
+      showConfirmModal("Acak ulang kelompok?", "Pembagian pada lingkup ini akan diganti. Kelompok penerima tugas dan nilai yang sudah ada dapat berubah.", async () => {
+        const res = await callApi("acakKelompokOtomatis", { ...scope, jumlah_kelompok: jumlah }, "Membagi kelompok acak...");
+        showToast(res.message, "success"); await loadDashboardDosen(); renderKelompokDinamisRows();
+      });
     }
-    async function submitKelompokMappingManual() {
+    function submitKelompokMappingManual() {
+      const scope = dataLingkupKelompok();
+      if (!scope) return;
       const assignments = [];
       document.querySelectorAll(".kel-assign-sel").forEach(sel => {
         assignments.push({ nim: sel.getAttribute("data-kel-nim"), nama_kelompok: sel.value });
       });
-      const res = await callApi("simpanKelompokMapping", {
-        id_mk: document.getElementById("dosen-select-mk").value,
-        kelas: document.getElementById("dosen-select-kelas").value,
-        pertemuan_ke: document.getElementById("kel-lingkup-pertemuan").value,
-        assignments
-      }, "Menyimpan pembagian kelompok...");
-      showToast(res.message, "success"); await loadDashboardDosen();
+      if (!assignments.length) return showToast("Belum ada mahasiswa di kelas ini.", "error");
+      showConfirmModal("Simpan perubahan kelompok?", "Pembagian pada lingkup ini akan diganti. Kelompok penerima tugas dan nilai yang sudah ada dapat berubah.", async () => {
+        const res = await callApi("simpanKelompokMapping", { ...scope, assignments }, "Menyimpan pembagian kelompok...");
+        showToast(res.message, "success"); await loadDashboardDosen(); renderKelompokDinamisRows();
+      });
+    }
+    function resetKelompokDinamis() {
+      const scope = dataLingkupKelompok();
+      if (!scope) return;
+      const fallback = scope.pertemuan_ke === "SEMUA" ? "kelompok pada data mahasiswa" : "default MK, atau kelompok pada data mahasiswa";
+      showConfirmModal("Reset pembagian kelompok?", `Pengaturan ${scope.pertemuan_ke === "SEMUA" ? "default MK" : `pertemuan ${scope.pertemuan_ke}`} akan dihapus dan kembali menggunakan ${fallback}. Kelompok penerima tugas dan nilai dapat berubah.`, async () => {
+        const res = await callApi("resetKelompokMapping", scope, "Mereset kelompok...");
+        showToast(res.message, "success"); await loadDashboardDosen(); renderKelompokDinamisRows();
+      });
+    }
+    function hasilKelompokTersimpan() {
+      const scope = dataLingkupKelompok();
+      if (!scope) return null;
+      const students = state.dosenData?.rekap_nilai || [];
+      if (!students.length) { showToast("Belum ada mahasiswa di kelas ini.", "error"); return null; }
+      const pert = scope.pertemuan_ke === "SEMUA" ? undefined : Number(scope.pertemuan_ke);
+      const groups = new Map();
+      students.forEach(m => {
+        const group = resolveStudentGroupClient(scope.id_mk, scope.kelas, pert, m.nim, m.kelompok);
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(m);
+      });
+      return { scope, groups: [...groups.entries()].sort((a, b) => a[0].localeCompare(b[0], "id", { numeric: true })), namaMk: state.dosenData.mata_kuliah?.Nama_MK || scope.id_mk };
+    }
+    function unduhKelompokCsv() {
+      const hasil = hasilKelompokTersimpan();
+      if (!hasil) return;
+      const rows = [["Kode MK", "Mata Kuliah", "Kelas", "Lingkup", "Kelompok", "NIM", "Nama"]];
+      hasil.groups.forEach(([group, students]) => students.forEach(m => rows.push([hasil.scope.id_mk, hasil.namaMk, hasil.scope.kelas, hasil.scope.pertemuan_ke, group, m.nim, m.nama])));
+      const cell = value => {
+        let text = String(value ?? "");
+        if (/^[\s]*[=+\-@\t\r]/.test(text)) text = "'" + text;
+        return `"${text.replace(/"/g, '""')}"`;
+      };
+      const url = URL.createObjectURL(new Blob(["\uFEFF" + rows.map(row => row.map(cell).join(",")).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+      const link = document.createElement("a"); link.href = url; link.download = "Pembagian_Kelompok.csv"; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function tampilkanKelompok(untukCetak) {
+      const hasil = hasilKelompokTersimpan();
+      if (!hasil) return;
+      const popup = window.open("", "_blank");
+      if (!popup) return showToast("Izinkan pop-up untuk menampilkan pembagian kelompok.", "error");
+      const e = escapeHtml;
+      const title = hasil.scope.pertemuan_ke === "SEMUA" ? "Default MK" : `Pertemuan ${hasil.scope.pertemuan_ke}`;
+      const cards = hasil.groups.map(([group, students]) => `<section><h2>${e(group)}</h2><ol>${students.map(m => `<li>${e(m.nama)} (${e(m.nim)})</li>`).join("")}</ol></section>`).join("");
+      popup.document.open();
+      popup.document.write(`<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Pembagian Kelompok</title><style>body{font:${untukCetak ? "14px" : "22px"} Arial,sans-serif;margin:24px;color:#111}h1{font-size:1.4em}h2{font-size:1.1em;margin:0}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:15px}section{border:1px solid #999;border-radius:8px;padding:14px;break-inside:avoid}li{margin:5px 0}@media print{button{display:none}body{font-size:12px}}</style></head><body><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><h1>Pembagian Kelompok</h1><p>${e(hasil.namaMk)} • ${e(hasil.scope.kelas)} • ${e(title)}</p><main>${cards}</main></body></html>`);
+      popup.document.close();
     }
     function openNilaiTugasModal(sub, tugas) {
       document.getElementById("nilai-id-submisi").value = sub.ID_Submisi; document.getElementById("nilai-skor-utama").value = sub.Nilai !== "" ? sub.Nilai : ""; document.getElementById("nilai-feedback").value = sub.Feedback || "";
