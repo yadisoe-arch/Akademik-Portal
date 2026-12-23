@@ -1536,6 +1536,10 @@
             <span>Kunci tahap jika lewat tenggat</span>
           </label>
         </div>
+        <label class="flex items-start gap-2 text-xs font-semibold text-slate-700 p-3 bg-sky-50 border border-sky-200 rounded-xl">
+          <input id="tahap-prasyarat" type="checkbox" checked class="mt-0.5 rounded text-sky-600" />
+          <span>Jadikan tahap ini syarat membuka tahap sesudahnya.<span class="block font-normal mt-1">Lepaskan centang pada semua tahap untuk membuka urutan alur. Jadwal dan tenggat tetap berlaku. Urutan mencakup pertemuan sebelumnya.</span></span>
+        </label>
         <div><label class="block text-xs font-bold text-slate-700 mb-1">Perintah / Instruksi Tahapan</label><textarea id="tahap-instruksi" rows="3" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl"></textarea></div>
         <div class="flex justify-end gap-2 pt-2"><button type="button" onclick="closeModal('modal-tahap-belajar')" class="px-4 py-2 text-xs font-bold text-slate-600 rounded-xl">Batal</button><button type="submit" class="px-4 py-2 bg-sky-600 text-white text-xs font-bold rounded-xl">Simpan Tahap</button></div>
       </form>
@@ -3280,6 +3284,7 @@
                   <span class="px-2 py-0.5 rounded-md bg-sky-100 text-sky-800 text-[10px] font-bold uppercase">${escapeHtml(m.parsed.meta.jenis)}</span>
                   <span class="text-[11px] text-slate-500">${m.parsed.meta.durasi} mnt • ${escapeHtml(m.parsed.meta.moda)}</span>
                   ${dlText}
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-50 border border-indigo-200 text-indigo-900 text-[10px] font-bold">${m.parsed.meta.prasyarat_tahap === false ? "Tidak mengunci tahap berikutnya" : "Syarat tahap berikutnya"}</span>
                 </div>
                 <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(m.Judul_Materi)}</h4>
                 <p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(m.parsed.instruksi || "-")}</p>
@@ -5128,10 +5133,8 @@
       const container = document.getElementById("mhs-alur-container");
       if (list.length === 0) { container.innerHTML = `<div class="p-6 bg-white rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada tahapan belajar yang diterbitkan.</div>`; return; }
 
-      let previousDone = true;
       container.innerHTML = list.map(m => {
-        const unlocked = previousDone;
-        if (!m.selesai) previousDone = false;
+        const unlocked = !Boolean(m.terkunci_urutan);
 
         const isDiskusi = m.parsed.meta.jenis === "Diskusi";
         const isTugas = m.parsed.meta.jenis === "Tugas";
@@ -5150,7 +5153,7 @@
           kunci_deadline: m.parsed.meta.kunci_deadline !== false
         });
         const stepLocked = Boolean(m.terkunci_akses) || Boolean(m.terkunci_urutan) || !stepDecision.allowed;
-        const stepLockReason = m.alasan_kunci_urutan || m.alasan_kunci || stepDecision.reason;
+        const stepLockReason = m.alasan_urutan || m.alasan_kunci || stepDecision.reason;
         const linkedTaskLocked = linkedT ? (Boolean(linkedT.deadline_terkunci) || !evaluateClassActivityAccessClient(state.mhsData.pengaturan_kelas, {
           jenis: "tugas",
           deadline: linkedT.deadline,
@@ -5165,7 +5168,7 @@
         }).allowed) : false;
 
         if (unlocked) {
-          if (m.URL_Konten) {
+          if (m.URL_Konten && !stepLocked) {
             actionButtons += `<button onclick="openInAppViewer('${escapeHtml(m.Judul_Materi)}', '${m.URL_Konten}', '${m.ID_Materi}')" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-lg">Buka Materi</button>`;
           }
           if (stepLocked) {
@@ -5229,7 +5232,7 @@
               </div>
             ` : ""}
             ${gateNote ? `<p class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg">${escapeHtml(gateNote)}</p>` : ""}
-            ${unlocked ? `<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">${actionButtons}</div>` : `<p class="text-[11px] text-slate-500 italic">Selesaikan tahap sebelumnya untuk membuka aktivitas ini.</p>`}
+            ${unlocked ? `<div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/70">${actionButtons}</div>` : `<p class="text-[11px] text-slate-500 italic">${escapeHtml(m.alasan_urutan || "Selesaikan tahap prasyarat sebelumnya untuk membuka aktivitas ini.")}</p>`}
           </div>
         `;
       }).join("");
@@ -5554,6 +5557,7 @@
       document.getElementById("tahap-id-materi").value = ""; document.getElementById("tahap-judul").value = ""; document.getElementById("tahap-url").value = ""; document.getElementById("tahap-instruksi").value = "";
       document.getElementById("tahap-deadline").value = "";
       document.getElementById("tahap-kunci-deadline").checked = true;
+      document.getElementById("tahap-prasyarat").checked = true;
       onTahapJenisChange(); openModal("modal-tahap-belajar");
     }
     function openModalEditTahap(m) {
@@ -5564,6 +5568,7 @@
       document.getElementById("tahap-judul").value = m.Judul_Materi; document.getElementById("tahap-url").value = m.URL_Konten || ""; document.getElementById("tahap-instruksi").value = m.parsed.instruksi || "";
       document.getElementById("tahap-deadline").value = String(m.parsed.meta.deadline || "").replace(" ", "T").slice(0, 16);
       document.getElementById("tahap-kunci-deadline").checked = m.parsed.meta.kunci_deadline !== false;
+      document.getElementById("tahap-prasyarat").checked = m.parsed.meta.prasyarat_tahap !== false;
       onTahapJenisChange(m.parsed.meta.ref_id || ""); openModal("modal-tahap-belajar");
     }
     function onTahapJenisChange(selectedRef = "") {
@@ -5604,6 +5609,7 @@
         moda: document.getElementById("tahap-moda").value,
         deadline: dlRaw ? dlRaw.replace("T", " ") : "",
         kunci_deadline: document.getElementById("tahap-kunci-deadline").checked,
+        prasyarat_tahap: document.getElementById("tahap-prasyarat").checked,
         ref_id: refId
       };
       if (jenis === "Diskusi") { meta.min_posts = 1; meta.min_replies = 2; }
