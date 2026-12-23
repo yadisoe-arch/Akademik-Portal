@@ -1979,21 +1979,22 @@
       <div class="flex items-center gap-3"><span id="cbt-timer-badge" class="font-mono-code font-extrabold text-sm px-3 py-1.5 rounded-xl bg-rose-600 text-white">00:00</span><button id="cbt-submit-button" onclick="confirmFinishCbt()" disabled class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl">Selesai &amp; Kirim</button></div>
     </div>
 
-    <div id="modal-cbt-integrity" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
-      <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
-        <h3 class="text-base font-extrabold text-slate-900">Pakta Integritas Ujian</h3>
-        <p class="text-xs leading-relaxed text-slate-600">Sebelum ujian dimulai, nyatakan bahwa pengerjaan dilakukan secara jujur dan mandiri.</p>
-        <label class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
-          <input id="cbt-integrity-confirmation" type="checkbox" class="mt-0.5 rounded text-amber-600" />
-          <span>Saya menyatakan jawaban ujian ini adalah hasil pemikiran sendiri dan bebas dari plagiarisme.</span>
-        </label>
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-cbt-integrity')" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600">Batal</button>
-          <button type="button" onclick="beginCbtExam()" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white">Setuju &amp; Mulai Ujian</button>
-        </div>
+    <div id="cbt-questions-container" class="flex-1 overflow-y-auto max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-5 bg-slate-50"></div>
+  </div>
+
+  <div id="modal-cbt-integrity" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[60] flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl space-y-4">
+      <h3 class="text-base font-extrabold text-slate-900">Pakta Integritas Ujian</h3>
+      <p class="text-xs leading-relaxed text-slate-600">Sebelum ujian dimulai, nyatakan bahwa pengerjaan dilakukan secara jujur dan mandiri.</p>
+      <label class="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+        <input id="cbt-integrity-confirmation" type="checkbox" class="mt-0.5 rounded text-amber-600" />
+        <span>Saya menyatakan jawaban ujian ini adalah hasil pemikiran sendiri dan bebas dari plagiarisme.</span>
+      </label>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('modal-cbt-integrity')" class="rounded-xl px-4 py-2 text-xs font-bold text-slate-600">Batal</button>
+        <button type="button" onclick="beginCbtExam()" class="rounded-xl bg-purple-600 px-4 py-2 text-xs font-bold text-white">Setuju &amp; Mulai Ujian</button>
       </div>
     </div>
-    <div id="cbt-questions-container" class="flex-1 overflow-y-auto max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-5 bg-slate-50"></div>
   </div>
 
   <div id="modal-vccn-verifikasi" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
